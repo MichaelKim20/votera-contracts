@@ -1,0 +1,14 @@
+{
+  "name": "commons-budget",
+  "version": "1.0.0",
+  "description": "commons-budget",
+  "repository": "https://github.com/bosagora/commons-budget",
+  "author": "BOSagora Foundation",
+  "license": "MIT",
+  "private": true,
+  "workspaces": {
+    "packages": [
+      "packages/*"
+    ]
+  }
+}
