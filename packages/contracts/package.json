@@ -15,7 +15,8 @@
         "lint-fix": "tslint --fix --config tslint.json \\\"{src,test}/**/*.ts\\\"",
         "formatting:check": "prettier '**/*.{json,sol,ts,js,md}' -c",
         "formatting:write": "prettier '**/*.{json,sol,ts,js,md}' --write",
-        "test:01": "hardhat test test/01-ParticipantStorage.test.ts"
+        "test:01": "hardhat test test/01-ParticipantStorage.test.ts",
+        "test:02": "hardhat test test/02-ProposalStorage.test.ts"
     },
     "repository": {
         "type": "git",

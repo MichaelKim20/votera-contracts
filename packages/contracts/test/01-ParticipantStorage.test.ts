@@ -2,7 +2,6 @@ import "@nomiclabs/hardhat-ethers";
 import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 
-import { Amount } from "../src/utils/Amount";
 import { ContractUtils } from "../src/utils/ContractUtils";
 import { ParticipantStorage } from "../typechain-types";
 import { Deployments } from "./helper/Deployments";
@@ -10,12 +9,11 @@ import { Deployments } from "./helper/Deployments";
 import chai, { expect } from "chai";
 import { solidity } from "ethereum-waffle";
 
-import { Wallet } from "ethers";
-import * as hre from "hardhat";
+import { AddressZero } from "@ethersproject/constants";
 
 chai.use(solidity);
 
-describe("Te// st for ParticipantStorage", () => {
+describe("Test st for ParticipantStorage", () => {
     const deployments = new Deployments();
     let participantStorage: ParticipantStorage;
     let proposalId: string;
@@ -42,6 +40,8 @@ describe("Te// st for ParticipantStorage", () => {
         expect(await participantStorage.getParticipant(0)).to.be.equal(deployments.accounts.voters[0].address);
         expect(await participantStorage.getParticipant(1)).to.be.equal(deployments.accounts.voters[1].address);
         expect(await participantStorage.getParticipant(2)).to.be.equal(deployments.accounts.voters[2].address);
+        expect(await participantStorage.getParticipant(3)).to.be.equal(AddressZero);
+        expect(await participantStorage.getParticipant(4)).to.be.equal(AddressZero);
     });
 
     it("removeParticipant", async () => {
@@ -88,6 +88,7 @@ describe("Te// st for ParticipantStorage", () => {
         expect(await participantStorage.getItemOfProposal(proposalId, 2)).to.be.equal(
             deployments.accounts.voters[5].address
         );
+        expect(await participantStorage.getItemOfProposal(proposalId, 3)).to.be.equal(AddressZero);
     });
 
     it("isParticipantOfProposal", async () => {
@@ -108,6 +109,15 @@ describe("Te// st for ParticipantStorage", () => {
         ).to.be.equal(false);
         expect(
             await participantStorage.isParticipantOfProposal(proposalId, deployments.accounts.voters[2].address)
+        ).to.be.equal(false);
+    });
+
+    it("not exist proposal", async () => {
+        const notExistProposalId = ContractUtils.getRandomId();
+        expect(await participantStorage.getLengthOfProposal(notExistProposalId)).to.be.equal(0);
+        expect(await participantStorage.getItemOfProposal(notExistProposalId, 0)).to.be.equal(AddressZero);
+        expect(
+            await participantStorage.isParticipantOfProposal(notExistProposalId, deployments.accounts.voters[3].address)
         ).to.be.equal(false);
     });
 });

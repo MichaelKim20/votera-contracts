@@ -8,7 +8,7 @@ import { BaseContract, Wallet } from "ethers";
 import { HardhatAccount } from "../../src/HardhatAccount";
 import { Amount, BOACoin } from "../../src/utils/Amount";
 
-import { ParticipantStorage } from "../../typechain-types";
+import { ParticipantStorage, ProposalStorage } from "../../typechain-types";
 
 import * as fs from "fs";
 
@@ -74,7 +74,7 @@ export class Deployments {
     }
 
     public async doDeployAll() {
-        const deployers: FnDeployer[] = [deployParticipantStorage];
+        const deployers: FnDeployer[] = [deployParticipantStorage, deployProposalStorage];
         for (const elem of deployers) {
             try {
                 await elem(this.accounts, this);
@@ -91,6 +91,19 @@ async function deployParticipantStorage(accounts: IAccount, deployment: Deployme
 
     const factory = await ethers.getContractFactory("ParticipantStorage");
     const contract = (await factory.connect(accounts.deployer).deploy()) as ParticipantStorage;
+    await contract.deployed();
+    await contract.deployTransaction.wait();
+
+    deployment.addContract(contractName, contract.address, contract);
+    console.log(`Deployed ${contractName} to ${contract.address}`);
+}
+
+async function deployProposalStorage(accounts: IAccount, deployment: Deployments) {
+    const contractName = "ProposalStorage";
+    console.log(`Deploy ${contractName}...`);
+
+    const factory = await ethers.getContractFactory("ProposalStorage");
+    const contract = (await factory.connect(accounts.deployer).deploy()) as ProposalStorage;
     await contract.deployed();
     await contract.deployTransaction.wait();
 

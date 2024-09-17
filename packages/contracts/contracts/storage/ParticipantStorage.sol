@@ -46,7 +46,7 @@ contract ParticipantStorage is IParticipantStorage {
     }
 
     function createParticipantPackage(bytes32 proposalId) external override {
-        require(!_participantPackages[proposalId].enabled, "E101");
+        require(!_participantPackages[proposalId].enabled, "E1101");
 
         ParticipantPackage storage package = _participantPackages[proposalId];
         package.enabled = true;
