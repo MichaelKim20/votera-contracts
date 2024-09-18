@@ -1,25 +1,24 @@
 // SPDX-License-Identifier: UNLICENSED
-pragma solidity ^0.8.0;
+pragma solidity ^0.8.2;
 
 import "./IProposalStorage.sol";
 
 contract ProposalStorage is IProposalStorage {
-    ProposalData[] private _proposals;
-    mapping(bytes32 => uint256) private _indexes;
+    bytes32[] private _keys;
+    mapping(bytes32 => ProposalData) private _proposals;
 
     function isAvailableProposalId(bytes32 proposalId) external view override returns (bool) {
-        uint256 idx = _indexes[proposalId];
-        if (idx >= _proposals.length || _proposals[_indexes[proposalId]].states == ProposalStates.INVALID) return true;
+        if (_proposals[proposalId].proposalId == bytes32(0x00)) return true;
         else return false;
     }
 
     function createProposal(ProposalCreateData calldata data) external override {
-        uint256 idx = _indexes[data.proposalId];
-        require(idx >= _proposals.length || _proposals[idx].states == ProposalStates.INVALID, "E1201");
-        require(data.proposer != address(0x0), "E1202");
-        require(data.proposalType == ProposalType.FUND || data.proposalType == ProposalType.SYSTEM, "E1203");
+        require(data.proposalId != bytes32(0x0), "E1003");
+        require(_proposals[data.proposalId].proposalId == bytes32(0x00), "E1004");
+        require(data.proposer != address(0x0), "E1203");
+        require(data.proposalType == ProposalType.FUND || data.proposalType == ProposalType.SYSTEM, "E1204");
 
-        ProposalData memory proposal;
+        ProposalData storage proposal = _proposals[data.proposalId];
         proposal.states = ProposalStates.CREATED;
         proposal.proposalType = data.proposalType;
         proposal.proposer = data.proposer;
@@ -31,48 +30,49 @@ contract ProposalStorage is IProposalStorage {
         proposal.beginVote = data.beginVote;
         proposal.endVote = data.endVote;
 
-        _proposals.push(proposal);
-        _indexes[proposal.proposalId] = _proposals.length - 1;
+        _keys.push(data.proposalId);
     }
 
     function getItemById(bytes32 proposalId) external view override returns (ProposalData memory) {
-        uint256 idx = _indexes[proposalId];
-        if (_proposals[idx].proposalId == proposalId) {
-            return _proposals[idx];
-        } else {
-            ProposalData memory blank;
-            return blank;
-        }
+        require(_proposals[proposalId].proposalId == proposalId, "E1001");
+        return _proposals[proposalId];
     }
 
     function getItemByIndex(uint256 idx) external view override returns (ProposalData memory) {
-        if (idx < _proposals.length) {
-            return _proposals[idx];
+        require(idx < _keys.length, "E1002");
+        return _proposals[_keys[idx]];
+    }
+
+    function getItemList(uint256 startIndex, uint256 endIndex) external view override returns (ProposalData[] memory) {
+        uint256 length = _keys.length;
+        uint256 first;
+        uint256 last;
+        if (startIndex <= endIndex) {
+            first = (startIndex <= length - 1) ? startIndex : length;
+            last = (endIndex <= length) ? endIndex : length;
         } else {
-            ProposalData memory blank;
-            return blank;
+            first = (endIndex <= length - 1) ? endIndex : length;
+            last = (startIndex <= length) ? startIndex : length;
         }
+        ProposalData[] memory res = new ProposalData[](last - first);
+        for (uint256 idx = first; idx < last; idx++) {
+            bytes32 proposalId = _keys[idx];
+            res[idx - first] = _proposals[proposalId];
+        }
+        return res;
     }
 
     function getLength() external view override returns (uint256) {
-        return _proposals.length;
+        return _keys.length;
     }
 
     function updateProposalStates(bytes32 proposalId, ProposalStates states) external {
-        uint256 idx = _indexes[proposalId];
-        if (_proposals[idx].proposalId == proposalId) {
-            _proposals[idx].states = states;
-        } else {
-            revert("E1204");
-        }
+        require(_proposals[proposalId].proposalId == proposalId, "E1001");
+        _proposals[proposalId].states = states;
     }
 
     function updateProposalResult(bytes32 proposalId, ProposalResult result) external {
-        uint256 idx = _indexes[proposalId];
-        if (_proposals[idx].proposalId == proposalId) {
-            _proposals[idx].proposalResult = result;
-        } else {
-            revert("E1204");
-        }
+        require(_proposals[proposalId].proposalId == proposalId, "E1001");
+        _proposals[proposalId].proposalResult = result;
     }
 }

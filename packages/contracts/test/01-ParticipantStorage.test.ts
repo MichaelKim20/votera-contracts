@@ -8,12 +8,9 @@ import { Deployments } from "./helper/Deployments";
 
 import chai, { expect } from "chai";
 import { solidity } from "ethereum-waffle";
-
-import { AddressZero } from "@ethersproject/constants";
-
 chai.use(solidity);
 
-describe("Test st for ParticipantStorage", () => {
+describe("Test for ParticipantStorage", () => {
     const deployments = new Deployments();
     let participantStorage: ParticipantStorage;
     let proposalId: string;
@@ -40,8 +37,8 @@ describe("Test st for ParticipantStorage", () => {
         expect(await participantStorage.getParticipant(0)).to.be.equal(deployments.accounts.voters[0].address);
         expect(await participantStorage.getParticipant(1)).to.be.equal(deployments.accounts.voters[1].address);
         expect(await participantStorage.getParticipant(2)).to.be.equal(deployments.accounts.voters[2].address);
-        expect(await participantStorage.getParticipant(3)).to.be.equal(AddressZero);
-        expect(await participantStorage.getParticipant(4)).to.be.equal(AddressZero);
+        await expect(participantStorage.getParticipant(3)).to.be.revertedWith("E1002");
+        await expect(participantStorage.getParticipant(4)).to.be.revertedWith("E1002");
     });
 
     it("removeParticipant", async () => {
@@ -60,7 +57,7 @@ describe("Test st for ParticipantStorage", () => {
         expect(await participantStorage.isAvailableProposalId(proposalId)).to.be.equal(true);
     });
 
-    it("createParticipantPackage", async () => {
+    it("createParticipant", async () => {
         await participantStorage.addParticipant(deployments.accounts.voters[3].address);
         expect(await participantStorage.getLength()).to.be.equal(1);
 
@@ -70,54 +67,69 @@ describe("Test st for ParticipantStorage", () => {
         await participantStorage.addParticipant(deployments.accounts.voters[5].address);
         expect(await participantStorage.getLength()).to.be.equal(3);
 
-        await participantStorage.createParticipantPackage(proposalId);
+        await participantStorage.createParticipant(proposalId);
         expect(await participantStorage.isAvailableProposalId(proposalId)).to.be.equal(false);
     });
 
-    it("getLengthOfProposal", async () => {
-        expect(await participantStorage.getLengthOfProposal(proposalId)).to.be.equal(3);
+    it("getVoterLength", async () => {
+        expect(await participantStorage.getVoterLength(proposalId)).to.be.equal(3);
     });
 
-    it("getItemOfProposal", async () => {
-        expect(await participantStorage.getItemOfProposal(proposalId, 0)).to.be.equal(
+    it("getVoterByIndex", async () => {
+        expect(await participantStorage.getVoterByIndex(proposalId, 0)).to.be.equal(
             deployments.accounts.voters[3].address
         );
-        expect(await participantStorage.getItemOfProposal(proposalId, 1)).to.be.equal(
+        expect(await participantStorage.getVoterByIndex(proposalId, 1)).to.be.equal(
             deployments.accounts.voters[4].address
         );
-        expect(await participantStorage.getItemOfProposal(proposalId, 2)).to.be.equal(
+        expect(await participantStorage.getVoterByIndex(proposalId, 2)).to.be.equal(
             deployments.accounts.voters[5].address
         );
-        expect(await participantStorage.getItemOfProposal(proposalId, 3)).to.be.equal(AddressZero);
+        await expect(participantStorage.getVoterByIndex(proposalId, 3)).to.be.revertedWith("E1002");
     });
 
-    it("isParticipantOfProposal", async () => {
-        expect(
-            await participantStorage.isParticipantOfProposal(proposalId, deployments.accounts.voters[3].address)
-        ).to.be.equal(true);
-        expect(
-            await participantStorage.isParticipantOfProposal(proposalId, deployments.accounts.voters[4].address)
-        ).to.be.equal(true);
-        expect(
-            await participantStorage.isParticipantOfProposal(proposalId, deployments.accounts.voters[5].address)
-        ).to.be.equal(true);
-        expect(
-            await participantStorage.isParticipantOfProposal(proposalId, deployments.accounts.voters[0].address)
-        ).to.be.equal(false);
-        expect(
-            await participantStorage.isParticipantOfProposal(proposalId, deployments.accounts.voters[1].address)
-        ).to.be.equal(false);
-        expect(
-            await participantStorage.isParticipantOfProposal(proposalId, deployments.accounts.voters[2].address)
-        ).to.be.equal(false);
+    it("getVoterList", async () => {
+        expect(await participantStorage.getVoterList(proposalId, 0, 1)).to.have.all.members([
+            deployments.accounts.voters[3].address,
+        ]);
+        expect(await participantStorage.getVoterList(proposalId, 0, 2)).to.have.all.members([
+            deployments.accounts.voters[3].address,
+            deployments.accounts.voters[4].address,
+        ]);
+        expect(await participantStorage.getVoterList(proposalId, 1, 2)).to.have.all.members([
+            deployments.accounts.voters[4].address,
+        ]);
+        expect(await participantStorage.getVoterList(proposalId, 1, 3)).to.have.all.members([
+            deployments.accounts.voters[4].address,
+            deployments.accounts.voters[5].address,
+        ]);
+        expect(await participantStorage.getVoterList(proposalId, 0, 3)).to.have.all.members([
+            deployments.accounts.voters[3].address,
+            deployments.accounts.voters[4].address,
+            deployments.accounts.voters[5].address,
+        ]);
+        expect(await participantStorage.getVoterList(proposalId, 0, 4)).to.have.all.members([
+            deployments.accounts.voters[3].address,
+            deployments.accounts.voters[4].address,
+            deployments.accounts.voters[5].address,
+        ]);
+    });
+
+    it("isVoter", async () => {
+        expect(await participantStorage.isVoter(proposalId, deployments.accounts.voters[3].address)).to.be.equal(true);
+        expect(await participantStorage.isVoter(proposalId, deployments.accounts.voters[4].address)).to.be.equal(true);
+        expect(await participantStorage.isVoter(proposalId, deployments.accounts.voters[5].address)).to.be.equal(true);
+        expect(await participantStorage.isVoter(proposalId, deployments.accounts.voters[0].address)).to.be.equal(false);
+        expect(await participantStorage.isVoter(proposalId, deployments.accounts.voters[1].address)).to.be.equal(false);
+        expect(await participantStorage.isVoter(proposalId, deployments.accounts.voters[2].address)).to.be.equal(false);
     });
 
     it("not exist proposal", async () => {
         const notExistProposalId = ContractUtils.getRandomId();
-        expect(await participantStorage.getLengthOfProposal(notExistProposalId)).to.be.equal(0);
-        expect(await participantStorage.getItemOfProposal(notExistProposalId, 0)).to.be.equal(AddressZero);
-        expect(
-            await participantStorage.isParticipantOfProposal(notExistProposalId, deployments.accounts.voters[3].address)
-        ).to.be.equal(false);
+        await expect(participantStorage.getVoterLength(notExistProposalId)).to.be.revertedWith("E1001");
+        await expect(participantStorage.getVoterByIndex(notExistProposalId, 0)).to.be.revertedWith("E1001");
+        await expect(
+            participantStorage.isVoter(notExistProposalId, deployments.accounts.voters[3].address)
+        ).to.be.revertedWith("E1001");
     });
 });

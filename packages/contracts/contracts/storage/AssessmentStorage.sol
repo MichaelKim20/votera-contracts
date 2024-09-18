@@ -1,0 +1,121 @@
+// SPDX-License-Identifier: UNLICENSED
+pragma solidity ^0.8.2;
+
+import "./IAssessmentStorage.sol";
+
+contract AssessmentStorage is IAssessmentStorage {
+    bytes32[] private _keys;
+    mapping(bytes32 => AssessmentData) private _assessments;
+
+    function isAvailableProposalId(bytes32 proposalId) external view override returns (bool) {
+        if (_assessments[proposalId].proposalId == bytes32(0x00)) return true;
+        else return false;
+    }
+
+    function createAssessment(bytes32 proposalId) external override {
+        require(proposalId != bytes32(0x0), "E1003");
+        require(_assessments[proposalId].proposalId == bytes32(0x00), "E1004");
+
+        AssessmentData storage assessment = _assessments[proposalId];
+        assessment.proposalId = proposalId;
+
+        _keys.push(proposalId);
+    }
+
+    function getLength() external view override returns (uint256) {
+        return _keys.length;
+    }
+
+    function getSummary(bytes32 proposalId) external view override returns (uint256[5] memory) {
+        require(_assessments[proposalId].proposalId == proposalId, "E1001");
+        return _assessments[proposalId].summary;
+    }
+
+    function setBallot(bytes32 proposalId, address voter, uint256[5] calldata items) external override {
+        require(voter != address(0x0), "E1303");
+        require(_assessments[proposalId].proposalId == proposalId, "E1001");
+        BallotData storage ballot = _assessments[proposalId].ballots[voter];
+        if (ballot.voter == voter) {
+            for (uint256 idx = 0; idx < _assessments[proposalId].ballots[voter].items.length; idx++) {
+                _assessments[proposalId].summary[idx] -= _assessments[proposalId].ballots[voter].items[idx];
+            }
+        } else {
+            ballot.voter = voter;
+            _assessments[proposalId].keys.push(voter);
+        }
+        ballot.timestamp = block.timestamp;
+        for (uint256 idx = 0; idx < items.length; idx++) {
+            ballot.items[idx] = items[idx];
+            _assessments[proposalId].summary[idx] += items[idx];
+        }
+    }
+
+    function getBallot(bytes32 proposalId, address voter) external view override returns (BallotData memory) {
+        require(_assessments[proposalId].proposalId == proposalId, "E1001");
+        BallotData memory ballot = _assessments[proposalId].ballots[voter];
+        return ballot;
+    }
+
+    function getBallotList(
+        bytes32 proposalId,
+        uint256 startIndex,
+        uint256 endIndex
+    ) external view override returns (BallotData[] memory) {
+        require(_assessments[proposalId].proposalId == proposalId, "E1001");
+        uint256 length = _assessments[proposalId].keys.length;
+        uint256 first;
+        uint256 last;
+        if (startIndex <= endIndex) {
+            first = (startIndex <= length - 1) ? startIndex : length;
+            last = (endIndex <= length) ? endIndex : length;
+        } else {
+            first = (endIndex <= length - 1) ? endIndex : length;
+            last = (startIndex <= length) ? startIndex : length;
+        }
+        BallotData[] memory res = new BallotData[](last - first);
+        for (uint256 idx = first; idx < last; idx++) {
+            address voter = _assessments[proposalId].keys[idx];
+            res[idx - first] = _assessments[proposalId].ballots[voter];
+        }
+        return res;
+    }
+
+    function getBallotLength(bytes32 proposalId) external view override returns (uint256) {
+        require(_assessments[proposalId].proposalId == proposalId, "E1001");
+        return _assessments[proposalId].keys.length;
+    }
+
+    function addComment(bytes32 proposalId, address writer, string calldata message) external override {
+        require(writer != address(0x0), "E1303");
+        require(_assessments[proposalId].proposalId == proposalId, "E1001");
+        _assessments[proposalId].comments.push(CommentData(message, writer, block.timestamp));
+    }
+
+    function getCommentList(
+        bytes32 proposalId,
+        uint256 startIndex,
+        uint256 endIndex
+    ) external view override returns (CommentData[] memory) {
+        require(_assessments[proposalId].proposalId == proposalId, "E1001");
+        uint256 length = _assessments[proposalId].comments.length;
+        uint256 first;
+        uint256 last;
+        if (startIndex <= endIndex) {
+            first = (startIndex <= length - 1) ? startIndex : length;
+            last = (endIndex <= length) ? endIndex : length;
+        } else {
+            first = (endIndex <= length - 1) ? endIndex : length;
+            last = (startIndex <= length) ? startIndex : length;
+        }
+        CommentData[] memory res = new CommentData[](last - first);
+        for (uint256 idx = first; idx < last; idx++) {
+            res[idx - first] = _assessments[proposalId].comments[idx];
+        }
+        return res;
+    }
+
+    function getCommentLength(bytes32 proposalId) external view override returns (uint256) {
+        require(_assessments[proposalId].proposalId == proposalId, "E1001");
+        return _assessments[proposalId].comments.length;
+    }
+}

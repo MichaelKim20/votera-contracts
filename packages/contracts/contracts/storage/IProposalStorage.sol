@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: UNLICENSED
-pragma solidity ^0.8.0;
+pragma solidity ^0.8.2;
 
 interface IProposalStorage {
     enum ProposalStates {
@@ -52,7 +52,8 @@ interface IProposalStorage {
 
     function isAvailableProposalId(bytes32 proposalId) external view returns (bool);
     function createProposal(ProposalCreateData calldata data) external;
-    function getItemById(bytes32 id) external view returns (ProposalData memory);
+    function getItemById(bytes32 proposalId) external view returns (ProposalData memory);
     function getItemByIndex(uint256 idx) external view returns (ProposalData memory);
+    function getItemList(uint256 startIndex, uint256 endIndex) external view returns (ProposalData[] memory);
     function getLength() external view returns (uint256);
 }

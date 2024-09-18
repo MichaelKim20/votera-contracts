@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: UNLICENSED
-pragma solidity ^0.8.0;
+pragma solidity ^0.8.2;
 
 interface IParticipantStorage {
     function getParticipant(uint256 idx) external view returns (address);
@@ -12,11 +12,17 @@ interface IParticipantStorage {
 
     function isAvailableProposalId(bytes32 proposalId) external view returns (bool);
 
-    function createParticipantPackage(bytes32 proposalId) external;
+    function createParticipant(bytes32 proposalId) external;
 
-    function getItemOfProposal(bytes32 proposalId, uint256 idx) external view returns (address);
+    function getVoterByIndex(bytes32 proposalId, uint256 idx) external view returns (address);
 
-    function getLengthOfProposal(bytes32 proposalId) external view returns (uint256);
+    function getVoterList(
+        bytes32 proposalId,
+        uint256 startIndex,
+        uint256 endIndex
+    ) external view returns (address[] memory);
 
-    function isParticipantOfProposal(bytes32 proposalId, address item) external view returns (bool);
+    function getVoterLength(bytes32 proposalId) external view returns (uint256);
+
+    function isVoter(bytes32 proposalId, address item) external view returns (bool);
 }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: UNLICENSED
-pragma solidity ^0.8.0;
+pragma solidity ^0.8.2;
 
 import "./IParticipantStorage.sol";
 
@@ -8,16 +8,18 @@ contract ParticipantStorage is IParticipantStorage {
     mapping(address => uint256) private _indexes;
 
     function getParticipant(uint256 idx) external view override returns (address) {
-        if (idx < _participants.length) return _participants[idx];
-        else return address(0x0);
+        require(idx < _participants.length, "E1002");
+        return _participants[idx];
     }
 
     function addParticipant(address item) external override {
+        require(item != address(0x0), "E1101");
         _participants.push(item);
         _indexes[item] = _participants.length - 1;
     }
 
     function removeParticipant(address item) external override {
+        require(item != address(0x0), "E1101");
         uint256 idx = _indexes[item];
         if (_participants[idx] == item) {
             if (_participants.length > 0) {
@@ -35,21 +37,23 @@ contract ParticipantStorage is IParticipantStorage {
     }
 
     struct ParticipantPackage {
-        bool enabled;
+        bytes32 proposalId;
         address[] participants;
         mapping(address => bool) exists;
     }
     mapping(bytes32 => ParticipantPackage) private _participantPackages;
 
     function isAvailableProposalId(bytes32 proposalId) external view override returns (bool) {
-        return !_participantPackages[proposalId].enabled;
+        if (_participantPackages[proposalId].proposalId == bytes32(0x00)) return true;
+        else return false;
     }
 
-    function createParticipantPackage(bytes32 proposalId) external override {
-        require(!_participantPackages[proposalId].enabled, "E1101");
+    function createParticipant(bytes32 proposalId) external override {
+        require(proposalId != bytes32(0x0), "E1003");
+        require(_participantPackages[proposalId].proposalId == bytes32(0x00), "E1004");
 
         ParticipantPackage storage package = _participantPackages[proposalId];
-        package.enabled = true;
+        package.proposalId = proposalId;
         package.participants = new address[](_participants.length);
         for (uint i = 0; i < _participants.length; i++) {
             package.participants[i] = _participants[i];
@@ -57,31 +61,42 @@ contract ParticipantStorage is IParticipantStorage {
         }
     }
 
-    function getItemOfProposal(bytes32 proposalId, uint256 idx) external view override returns (address) {
-        if (_participantPackages[proposalId].enabled) {
-            if (idx < _participantPackages[proposalId].participants.length) {
-                return _participantPackages[proposalId].participants[idx];
-            } else {
-                return address(0x0);
-            }
-        } else {
-            return address(0x0);
-        }
+    function getVoterByIndex(bytes32 proposalId, uint256 idx) external view override returns (address) {
+        require(_participantPackages[proposalId].proposalId == proposalId, "E1001");
+        require(idx < _participantPackages[proposalId].participants.length, "E1002");
+        return _participantPackages[proposalId].participants[idx];
     }
 
-    function getLengthOfProposal(bytes32 proposalId) external view override returns (uint256) {
-        if (_participantPackages[proposalId].enabled) {
-            return _participantPackages[proposalId].participants.length;
+    function getVoterList(
+        bytes32 proposalId,
+        uint256 startIndex,
+        uint256 endIndex
+    ) external view override returns (address[] memory) {
+        require(_participantPackages[proposalId].proposalId == proposalId, "E1001");
+        uint256 length = _participantPackages[proposalId].participants.length;
+        uint256 first;
+        uint256 last;
+        if (startIndex <= endIndex) {
+            first = (startIndex <= length - 1) ? startIndex : length;
+            last = (endIndex <= length) ? endIndex : length;
         } else {
-            return 0;
+            first = (endIndex <= length - 1) ? endIndex : length;
+            last = (startIndex <= length) ? startIndex : length;
         }
+        address[] memory res = new address[](last - first);
+        for (uint256 idx = first; idx < last; idx++) {
+            res[idx - first] = _participantPackages[proposalId].participants[idx];
+        }
+        return res;
     }
 
-    function isParticipantOfProposal(bytes32 proposalId, address item) external view override returns (bool) {
-        if (_participantPackages[proposalId].enabled) {
-            return _participantPackages[proposalId].exists[item];
-        } else {
-            return false;
-        }
+    function getVoterLength(bytes32 proposalId) external view override returns (uint256) {
+        require(_participantPackages[proposalId].proposalId == proposalId, "E1001");
+        return _participantPackages[proposalId].participants.length;
+    }
+
+    function isVoter(bytes32 proposalId, address item) external view override returns (bool) {
+        require(_participantPackages[proposalId].proposalId == proposalId, "E1001");
+        return _participantPackages[proposalId].exists[item];
     }
 }
