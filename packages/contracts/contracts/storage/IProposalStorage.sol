@@ -3,20 +3,30 @@ pragma solidity ^0.8.2;
 
 interface IProposalStorage {
     enum ProposalStates {
-        INVALID, // Not exist data
-        CREATED, // Created
-        REJECTED, // proposal rejected by assessment before vote
-        ACCEPTED, // proposal accepted by assessment before vote
-        FINISHED // Vote Finished
+        INVALID,
+        CREATED,
+        FINISHED_ASSESSMENT,
+        FINISHED_VOTE,
+        FINISHED_WITHDRAWAL
     }
 
-    // The result of the proposal
-    enum ProposalResult {
-        NONE, // Not yet decided
-        APPROVED, // Approved with sufficient positive votes
-        REJECTED, // Rejected with insufficient positive votes
-        INVALID_QUORUM, // Invalid due to the lack of the number sufficient for a quorum
-        ASSESSMENT_FAILED // Not passed for the assessment
+    enum AssessmentResult {
+        NONE,
+        APPROVED,
+        REJECTED
+    }
+
+    enum VoteResult {
+        NONE,
+        APPROVED,
+        REJECTED,
+        INVALID_QUORUM
+    }
+
+    enum WithdrawalStates {
+        NONE,
+        NOT_ALLOWED,
+        FINISHED
     }
 
     enum ProposalType {
@@ -26,20 +36,18 @@ interface IProposalStorage {
 
     struct ProposalCreateData {
         ProposalType proposalType;
-        address proposer;
         string title;
+        address proposer;
         bytes32 proposalId;
         uint256 fundAmount;
-        uint256 beginAssess;
-        uint256 endAssess;
-        uint256 beginVote;
-        uint256 endVote;
+        uint256 assessmentPeriod;
+        uint256 votePeriod;
     }
 
     struct ProposalData {
         ProposalType proposalType;
-        address proposer;
         string title;
+        address proposer;
         bytes32 proposalId;
         uint256 fundAmount;
         uint256 beginAssess;
@@ -47,7 +55,9 @@ interface IProposalStorage {
         uint256 beginVote;
         uint256 endVote;
         ProposalStates states;
-        ProposalResult proposalResult;
+        AssessmentResult assessmentResult;
+        VoteResult voteResult;
+        WithdrawalStates withdrawalStatus;
     }
 
     function isAvailableProposalId(bytes32 proposalId) external view returns (bool);

@@ -2,8 +2,13 @@
 pragma solidity ^0.8.2;
 
 import "./IVoteStorage.sol";
+import "./Storage.sol";
 
-contract VoteStorage is IVoteStorage {
+import "../controller/IAssessmentController.sol";
+import "../controller/IReceptionController.sol";
+import "../controller/IVoteController.sol";
+
+contract VoteStorage is Storage, IVoteStorage {
     bytes32[] private _keys;
     mapping(bytes32 => VoteData) private _votes;
 
@@ -12,7 +17,7 @@ contract VoteStorage is IVoteStorage {
         else return false;
     }
 
-    function createVote(bytes32 proposalId) external override {
+    function createVote(bytes32 proposalId) external override onlyReceptionController {
         require(proposalId != bytes32(0x0), "E1003");
         require(_votes[proposalId].proposalId == bytes32(0x00), "E1004");
 
@@ -31,7 +36,7 @@ contract VoteStorage is IVoteStorage {
         return _votes[proposalId].summary;
     }
 
-    function setBallot(bytes32 proposalId, address voter, Candidate choice) external override {
+    function setBallot(bytes32 proposalId, address voter, Candidate choice) external override onlyVoteController {
         require(voter != address(0x0), "E1303");
         require(_votes[proposalId].proposalId == proposalId, "E1001");
         BallotData storage ballot = _votes[proposalId].ballots[voter];

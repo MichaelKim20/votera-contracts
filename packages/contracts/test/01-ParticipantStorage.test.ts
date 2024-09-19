@@ -19,17 +19,27 @@ describe("Test for ParticipantStorage", () => {
         await deployments.doDeployAll();
         participantStorage = deployments.getContract("ParticipantStorage") as ParticipantStorage;
 
+        await participantStorage.setAssessmentController(deployments.accounts.owner.address);
+        await participantStorage.setReceptionController(deployments.accounts.owner.address);
+        await participantStorage.setVoteController(deployments.accounts.owner.address);
+
         expect(await participantStorage.getLength()).to.be.equal(0);
     });
 
     it("addParticipant", async () => {
-        await participantStorage.addParticipant(deployments.accounts.voters[0].address);
+        await participantStorage
+            .connect(deployments.accounts.owner)
+            .addParticipant(deployments.accounts.voters[0].address);
         expect(await participantStorage.getLength()).to.be.equal(1);
 
-        await participantStorage.addParticipant(deployments.accounts.voters[1].address);
+        await participantStorage
+            .connect(deployments.accounts.owner)
+            .addParticipant(deployments.accounts.voters[1].address);
         expect(await participantStorage.getLength()).to.be.equal(2);
 
-        await participantStorage.addParticipant(deployments.accounts.voters[2].address);
+        await participantStorage
+            .connect(deployments.accounts.owner)
+            .addParticipant(deployments.accounts.voters[2].address);
         expect(await participantStorage.getLength()).to.be.equal(3);
     });
 
@@ -58,16 +68,22 @@ describe("Test for ParticipantStorage", () => {
     });
 
     it("createParticipant", async () => {
-        await participantStorage.addParticipant(deployments.accounts.voters[3].address);
+        await participantStorage
+            .connect(deployments.accounts.owner)
+            .addParticipant(deployments.accounts.voters[3].address);
         expect(await participantStorage.getLength()).to.be.equal(1);
 
-        await participantStorage.addParticipant(deployments.accounts.voters[4].address);
+        await participantStorage
+            .connect(deployments.accounts.owner)
+            .addParticipant(deployments.accounts.voters[4].address);
         expect(await participantStorage.getLength()).to.be.equal(2);
 
-        await participantStorage.addParticipant(deployments.accounts.voters[5].address);
+        await participantStorage
+            .connect(deployments.accounts.owner)
+            .addParticipant(deployments.accounts.voters[5].address);
         expect(await participantStorage.getLength()).to.be.equal(3);
 
-        await participantStorage.createParticipant(proposalId);
+        await participantStorage.connect(deployments.accounts.owner).createParticipant(proposalId);
         expect(await participantStorage.isAvailableProposalId(proposalId)).to.be.equal(false);
     });
 

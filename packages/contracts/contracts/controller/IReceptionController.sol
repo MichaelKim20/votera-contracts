@@ -1,0 +1,25 @@
+// SPDX-License-Identifier: UNLICENSED
+pragma solidity ^0.8.2;
+
+import "../storage/IProposalStorage.sol";
+
+interface IReceptionController {
+    struct ProposalCreateData {
+        IProposalStorage.ProposalType proposalType;
+        string title;
+        bytes32 proposalId;
+        uint256 fundAmount;
+        uint256 assessmentPeriod;
+        uint256 votePeriod;
+    }
+
+    function isAvailableProposalId(bytes32 proposalId) external view returns (bool);
+    function addProposal(ProposalCreateData calldata data) external;
+    function getProposalById(bytes32 proposalId) external view returns (IProposalStorage.ProposalData memory);
+    function getProposalByIndex(uint256 idx) external view returns (IProposalStorage.ProposalData memory);
+    function getProposalList(
+        uint256 startIndex,
+        uint256 endIndex
+    ) external view returns (IProposalStorage.ProposalData[] memory);
+    function getLength() external view returns (uint256);
+}

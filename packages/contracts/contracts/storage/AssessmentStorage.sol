@@ -2,8 +2,13 @@
 pragma solidity ^0.8.2;
 
 import "./IAssessmentStorage.sol";
+import "./Storage.sol";
 
-contract AssessmentStorage is IAssessmentStorage {
+import "../controller/IAssessmentController.sol";
+import "../controller/IReceptionController.sol";
+import "../controller/IVoteController.sol";
+
+contract AssessmentStorage is Storage, IAssessmentStorage {
     bytes32[] private _keys;
     mapping(bytes32 => AssessmentData) private _assessments;
 
@@ -12,7 +17,7 @@ contract AssessmentStorage is IAssessmentStorage {
         else return false;
     }
 
-    function createAssessment(bytes32 proposalId) external override {
+    function createAssessment(bytes32 proposalId) external override onlyReceptionController {
         require(proposalId != bytes32(0x0), "E1003");
         require(_assessments[proposalId].proposalId == bytes32(0x00), "E1004");
 
@@ -31,7 +36,11 @@ contract AssessmentStorage is IAssessmentStorage {
         return _assessments[proposalId].summary;
     }
 
-    function setBallot(bytes32 proposalId, address voter, uint256[5] calldata items) external override {
+    function setBallot(
+        bytes32 proposalId,
+        address voter,
+        uint256[5] calldata items
+    ) external override onlyAssessmentController {
         require(voter != address(0x0), "E1303");
         require(_assessments[proposalId].proposalId == proposalId, "E1001");
         BallotData storage ballot = _assessments[proposalId].ballots[voter];
@@ -85,7 +94,11 @@ contract AssessmentStorage is IAssessmentStorage {
         return _assessments[proposalId].keys.length;
     }
 
-    function addComment(bytes32 proposalId, address writer, string calldata message) external override {
+    function addComment(
+        bytes32 proposalId,
+        address writer,
+        string calldata message
+    ) external override onlyAssessmentController {
         require(writer != address(0x0), "E1303");
         require(_assessments[proposalId].proposalId == proposalId, "E1001");
         _assessments[proposalId].comments.push(CommentData(message, writer, block.timestamp));

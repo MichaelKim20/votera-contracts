@@ -2,8 +2,13 @@
 pragma solidity ^0.8.2;
 
 import "./IProposalStorage.sol";
+import "./Storage.sol";
 
-contract ProposalStorage is IProposalStorage {
+import "../controller/IAssessmentController.sol";
+import "../controller/IReceptionController.sol";
+import "../controller/IVoteController.sol";
+
+contract ProposalStorage is Storage, IProposalStorage {
     bytes32[] private _keys;
     mapping(bytes32 => ProposalData) private _proposals;
 
@@ -12,7 +17,7 @@ contract ProposalStorage is IProposalStorage {
         else return false;
     }
 
-    function createProposal(ProposalCreateData calldata data) external override {
+    function createProposal(ProposalCreateData calldata data) external override onlyReceptionController {
         require(data.proposalId != bytes32(0x0), "E1003");
         require(_proposals[data.proposalId].proposalId == bytes32(0x00), "E1004");
         require(data.proposer != address(0x0), "E1203");
@@ -21,14 +26,27 @@ contract ProposalStorage is IProposalStorage {
         ProposalData storage proposal = _proposals[data.proposalId];
         proposal.states = ProposalStates.CREATED;
         proposal.proposalType = data.proposalType;
-        proposal.proposer = data.proposer;
         proposal.title = data.title;
+        proposal.proposer = data.proposer;
         proposal.proposalId = data.proposalId;
-        proposal.fundAmount = data.fundAmount;
-        proposal.beginAssess = data.beginAssess;
-        proposal.endAssess = data.endAssess;
-        proposal.beginVote = data.beginVote;
-        proposal.endVote = data.endVote;
+
+        uint256 ONE_DAY = 86400;
+
+        if (data.proposalType == ProposalType.FUND) {
+            proposal.beginAssess = block.timestamp;
+            proposal.endAssess = block.timestamp + ONE_DAY * data.assessmentPeriod;
+            proposal.beginVote = proposal.endAssess;
+            proposal.endVote = proposal.beginVote + ONE_DAY * data.votePeriod;
+            proposal.fundAmount = data.fundAmount;
+        } else {
+            proposal.states = ProposalStates.FINISHED_ASSESSMENT;
+            proposal.assessmentResult = AssessmentResult.APPROVED;
+            proposal.beginAssess = 0;
+            proposal.endAssess = 0;
+            proposal.beginVote = block.timestamp;
+            proposal.endVote = proposal.beginVote + ONE_DAY * data.votePeriod;
+            proposal.fundAmount = 0;
+        }
 
         _keys.push(data.proposalId);
     }
@@ -64,15 +82,5 @@ contract ProposalStorage is IProposalStorage {
 
     function getLength() external view override returns (uint256) {
         return _keys.length;
-    }
-
-    function updateProposalStates(bytes32 proposalId, ProposalStates states) external {
-        require(_proposals[proposalId].proposalId == proposalId, "E1001");
-        _proposals[proposalId].states = states;
-    }
-
-    function updateProposalResult(bytes32 proposalId, ProposalResult result) external {
-        require(_proposals[proposalId].proposalId == proposalId, "E1001");
-        _proposals[proposalId].proposalResult = result;
     }
 }

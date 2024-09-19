@@ -9,6 +9,9 @@ import { Deployments } from "./helper/Deployments";
 
 import chai, { expect } from "chai";
 import { solidity } from "ethereum-waffle";
+import { BigNumber } from "@ethersproject/bignumber";
+import type { PromiseOrValue } from "../typechain-types/common";
+import type { BigNumberish, BytesLike } from "ethers";
 chai.use(solidity);
 
 describe("Test for ProposalStorage", () => {
@@ -21,10 +24,8 @@ describe("Test for ProposalStorage", () => {
             title: "proposal1",
             proposalId: ContractUtils.getRandomId(),
             fundAmount: Amount.make(1000000, 18).value,
-            beginAssess: ContractUtils.getTimeStamp() + 86400 * 5,
-            endAssess: ContractUtils.getTimeStamp() + 86400 * (5 + 7),
-            beginVote: ContractUtils.getTimeStamp() + 86400 * (5 + 7),
-            endVote: ContractUtils.getTimeStamp() + 86400 * (5 + 7 + 14),
+            assessmentPeriod: BigNumber.from(7),
+            votePeriod: BigNumber.from(14),
         },
         {
             proposalType: 1,
@@ -32,10 +33,8 @@ describe("Test for ProposalStorage", () => {
             title: "proposal2",
             proposalId: ContractUtils.getRandomId(),
             fundAmount: Amount.make(1000000, 18).value,
-            beginAssess: ContractUtils.getTimeStamp() + 86400 * 5,
-            endAssess: ContractUtils.getTimeStamp() + 86400 * (5 + 7),
-            beginVote: ContractUtils.getTimeStamp() + 86400 * (5 + 7),
-            endVote: ContractUtils.getTimeStamp() + 86400 * (5 + 7 + 14),
+            assessmentPeriod: BigNumber.from(7),
+            votePeriod: BigNumber.from(14),
         },
         {
             proposalType: 1,
@@ -43,16 +42,18 @@ describe("Test for ProposalStorage", () => {
             title: "proposal3",
             proposalId: ContractUtils.getRandomId(),
             fundAmount: Amount.make(1000000, 18).value,
-            beginAssess: ContractUtils.getTimeStamp() + 86400 * 5,
-            endAssess: ContractUtils.getTimeStamp() + 86400 * (5 + 7),
-            beginVote: ContractUtils.getTimeStamp() + 86400 * (5 + 7),
-            endVote: ContractUtils.getTimeStamp() + 86400 * (5 + 7 + 14),
+            assessmentPeriod: BigNumber.from(7),
+            votePeriod: BigNumber.from(14),
         },
     ];
 
     it("deploy", async () => {
         await deployments.doDeployAll();
         proposalStorage = deployments.getContract("ProposalStorage") as ProposalStorage;
+
+        await proposalStorage.setAssessmentController(deployments.accounts.owner.address);
+        await proposalStorage.setReceptionController(deployments.accounts.owner.address);
+        await proposalStorage.setVoteController(deployments.accounts.owner.address);
 
         expect(await proposalStorage.getLength()).to.be.equal(0);
     });
@@ -62,7 +63,7 @@ describe("Test for ProposalStorage", () => {
     });
 
     it("createProposal", async () => {
-        await proposalStorage.createProposal(proposalCreateData[0]);
+        await proposalStorage.connect(deployments.accounts.owner).createProposal(proposalCreateData[0]);
         expect(await proposalStorage.isAvailableProposalId(proposalCreateData[0].proposalId)).to.be.equal(false);
     });
 
@@ -88,9 +89,9 @@ describe("Test for ProposalStorage", () => {
     });
 
     it("createProposal others", async () => {
-        await proposalStorage.createProposal(proposalCreateData[1]);
+        await proposalStorage.connect(deployments.accounts.owner).createProposal(proposalCreateData[1]);
         expect(await proposalStorage.isAvailableProposalId(proposalCreateData[1].proposalId)).to.be.equal(false);
-        await proposalStorage.createProposal(proposalCreateData[2]);
+        await proposalStorage.connect(deployments.accounts.owner).createProposal(proposalCreateData[2]);
         expect(await proposalStorage.isAvailableProposalId(proposalCreateData[2].proposalId)).to.be.equal(false);
     });
 

@@ -2,8 +2,13 @@
 pragma solidity ^0.8.2;
 
 import "./IParticipantStorage.sol";
+import "./Storage.sol";
 
-contract ParticipantStorage is IParticipantStorage {
+import "../controller/IAssessmentController.sol";
+import "../controller/IReceptionController.sol";
+import "../controller/IVoteController.sol";
+
+contract ParticipantStorage is Storage, IParticipantStorage {
     address[] private _participants;
     mapping(address => uint256) private _indexes;
 
@@ -48,7 +53,7 @@ contract ParticipantStorage is IParticipantStorage {
         else return false;
     }
 
-    function createParticipant(bytes32 proposalId) external override {
+    function createParticipant(bytes32 proposalId) external override onlyReceptionController {
         require(proposalId != bytes32(0x0), "E1003");
         require(_participantPackages[proposalId].proposalId == bytes32(0x00), "E1004");
 

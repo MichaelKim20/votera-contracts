@@ -23,6 +23,10 @@ describe("Test for AssessmentStorage", () => {
         await deployments.doDeployAll();
         assessmentStorage = deployments.getContract("AssessmentStorage") as AssessmentStorage;
 
+        await assessmentStorage.setAssessmentController(deployments.accounts.owner.address);
+        await assessmentStorage.setReceptionController(deployments.accounts.owner.address);
+        await assessmentStorage.setVoteController(deployments.accounts.owner.address);
+
         expect(await assessmentStorage.getLength()).to.be.equal(0);
     });
 
@@ -33,7 +37,7 @@ describe("Test for AssessmentStorage", () => {
 
     it("createAssessment", async () => {
         expect(await assessmentStorage.isAvailableProposalId(proposalId)).to.be.equal(true);
-        await assessmentStorage.createAssessment(proposalId);
+        await assessmentStorage.connect(deployments.accounts.owner).createAssessment(proposalId);
         expect(await assessmentStorage.isAvailableProposalId(proposalId)).to.be.equal(false);
     });
 
@@ -43,13 +47,13 @@ describe("Test for AssessmentStorage", () => {
 
     it("setBallot", async () => {
         await assessmentStorage
-            .connect(deployments.accounts.voters[0])
+            .connect(deployments.accounts.owner)
             .setBallot(proposalId, deployments.accounts.voters[0].address, [5, 5, 5, 5, 5]);
         await assessmentStorage
-            .connect(deployments.accounts.voters[1])
+            .connect(deployments.accounts.owner)
             .setBallot(proposalId, deployments.accounts.voters[1].address, [6, 6, 6, 6, 6]);
         await assessmentStorage
-            .connect(deployments.accounts.voters[2])
+            .connect(deployments.accounts.owner)
             .setBallot(proposalId, deployments.accounts.voters[2].address, [7, 7, 7, 7, 7]);
     });
 
@@ -122,13 +126,13 @@ describe("Test for AssessmentStorage", () => {
 
     it("addComment", async () => {
         await assessmentStorage
-            .connect(deployments.accounts.voters[0])
+            .connect(deployments.accounts.owner)
             .addComment(proposalId, deployments.accounts.voters[0].address, "0");
         await assessmentStorage
-            .connect(deployments.accounts.voters[1])
+            .connect(deployments.accounts.owner)
             .addComment(proposalId, deployments.accounts.voters[1].address, "1");
         await assessmentStorage
-            .connect(deployments.accounts.voters[2])
+            .connect(deployments.accounts.owner)
             .addComment(proposalId, deployments.accounts.voters[2].address, "2");
     });
 

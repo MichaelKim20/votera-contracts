@@ -23,6 +23,10 @@ describe("Test for VoteStorage", () => {
         await deployments.doDeployAll();
         voteStorage = deployments.getContract("VoteStorage") as VoteStorage;
 
+        await voteStorage.setAssessmentController(deployments.accounts.owner.address);
+        await voteStorage.setReceptionController(deployments.accounts.owner.address);
+        await voteStorage.setVoteController(deployments.accounts.owner.address);
+
         expect(await voteStorage.getLength()).to.be.equal(0);
     });
 
@@ -33,7 +37,7 @@ describe("Test for VoteStorage", () => {
 
     it("createVote", async () => {
         expect(await voteStorage.isAvailableProposalId(proposalId)).to.be.equal(true);
-        await voteStorage.createVote(proposalId);
+        await voteStorage.connect(deployments.accounts.owner).createVote(proposalId);
         expect(await voteStorage.isAvailableProposalId(proposalId)).to.be.equal(false);
     });
 
@@ -43,13 +47,13 @@ describe("Test for VoteStorage", () => {
 
     it("setBallot", async () => {
         await voteStorage
-            .connect(deployments.accounts.voters[0])
+            .connect(deployments.accounts.owner)
             .setBallot(proposalId, deployments.accounts.voters[0].address, 0);
         await voteStorage
-            .connect(deployments.accounts.voters[1])
+            .connect(deployments.accounts.owner)
             .setBallot(proposalId, deployments.accounts.voters[1].address, 1);
         await voteStorage
-            .connect(deployments.accounts.voters[2])
+            .connect(deployments.accounts.owner)
             .setBallot(proposalId, deployments.accounts.voters[2].address, 2);
     });
 
