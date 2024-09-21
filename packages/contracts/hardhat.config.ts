@@ -7,7 +7,6 @@ import "solidity-coverage";
 import "solidity-docgen";
 
 import * as dotenv from "dotenv";
-import { Wallet } from "ethers";
 
 dotenv.config({ path: "env/.env" });
 
@@ -35,21 +34,19 @@ function getAccounts() {
     ) {
         accounts.push(process.env.DEPLOYER);
     } else {
-        process.env.DEPLOYER = Wallet.createRandom().privateKey;
+        process.env.DEPLOYER = "0xd08230ff50b053557d0d38eb26694817b254c4d6cb6a383c17d7745cdbbd847e";
         accounts.push(process.env.DEPLOYER);
     }
 
     if (process.env.OWNER !== undefined && process.env.OWNER.trim() !== "" && reg_bytes64.test(process.env.OWNER)) {
         accounts.push(process.env.OWNER);
     } else {
-        process.env.OWNER = Wallet.createRandom().privateKey;
+        process.env.OWNER = "0x49493146c487c0c4f77b87a8bfa07e334fb8d12d944b05431520ad949598a5ed";
         accounts.push(process.env.OWNER);
     }
 
     accounts.push(
         ...[
-            "0xd08230ff50b053557d0d38eb26694817b254c4d6cb6a383c17d7745cdbbd847e",
-            "0x49493146c487c0c4f77b87a8bfa07e334fb8d12d944b05431520ad949598a5ed",
             "0x7ca325a11f5cfe1bd7ef855da5648401d4656befe7d5de3593ec6124af5dea80",
             "0x3c4d6de316cd98a06f9e0cfa089f588a72476a09e5973d63954c62760bce082f",
             "0xc860ffc63ee52cb62c09c8bc33a17f229c8166a76dad1313ea34043cbc105255",
