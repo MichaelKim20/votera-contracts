@@ -1,5 +1,5 @@
 {
-    "name": "commons-budget-contracts",
+    "name": "votera-contracts",
     "version": "1.0.0",
     "description": "",
     "files": [
@@ -10,7 +10,6 @@
         "clean": "hardhat clean",
         "build": "hardhat compile",
         "build:npm": "rollup --config rollup.config.ts",
-        "deploy:devnet": "hardhat run deploy/bosagora_devnet/deploy.ts --network bosagora_devnet",
         "lint": "tslint --config tslint.json \\\"{src,test}/**/*.ts\\\"",
         "lint-fix": "tslint --fix --config tslint.json \\\"{src,test}/**/*.ts\\\"",
         "formatting:check": "prettier '**/*.{json,sol,ts,js,md}' -c",
@@ -22,14 +21,14 @@
     },
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/bosagora/commons-budget"
+        "url": "git+https://github.com/bosagora/votera-contracts"
     },
     "author": "BOSagora Foundation",
-    "license": "MIT",
+    "license": "LGPL-3.0",
     "bugs": {
-        "url": "https://github.com/bosagora/commons-budget/issues"
+        "url": "https://github.com/bosagora/votera-contracts/issues"
     },
-    "homepage": "https://github.com/bosagora/commons-budget#readme",
+    "homepage": "https://github.com/bosagora/votera-contracts#readme",
     "devDependencies": {
         "@ethersproject/bignumber": "^5.7.0",
         "@ethersproject/constants": "^5.7.0",

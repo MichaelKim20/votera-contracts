@@ -1,5 +1,5 @@
 {
-    "name": "commons-budget-contracts-lib",
+    "name": "votera-contracts-lib",
     "version": "1.0.0",
     "description": "",
     "main": "dist/bundle-cjs.js",
@@ -15,14 +15,14 @@
     },
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/bosagora/commons-budget"
+        "url": "git+https://github.com/bosagora/votera-contracts"
     },
     "author": "BOSagora Foundation",
-    "license": "MIT",
+    "license": "LGPL-3.0",
     "bugs": {
-        "url": "https://github.com/bosagora/commons-budget/issues"
+        "url": "https://github.com/bosagora/votera-contracts/issues"
     },
-    "homepage": "https://github.com/bosagora/commons-budget#readme",
+    "homepage": "https://github.com/bosagora/votera-contracts#readme",
     "devDependencies": {
         "@rollup/plugin-json": "^4.1.0",
         "@rollup/plugin-typescript": "^8.3.1",

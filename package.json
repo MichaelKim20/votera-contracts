@@ -2,9 +2,9 @@
   "name": "commons-budget",
   "version": "1.0.0",
   "description": "commons-budget",
-  "repository": "https://github.com/bosagora/commons-budget",
+  "repository": "https://github.com/bosagora/votera-contracts",
   "author": "BOSagora Foundation",
-  "license": "MIT",
+  "license": "LGPL-3.0",
   "private": true,
   "workspaces": {
     "packages": [
