@@ -1,14 +1,22 @@
 import "@nomiclabs/hardhat-ethers";
 import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
-import { HardhatAccount } from "../../src/HardhatAccount";
-import { AssessmentStorage, ParticipantStorage, ProposalStorage, VoteStorage } from "../../typechain-types";
+import { HardhatAccount } from "../../../src/HardhatAccount";
+import {
+    AssessmentController,
+    AssessmentStorage,
+    ParticipantStorage,
+    ProposalStorage,
+    ReceptionController,
+    VoteController,
+    VoteStorage,
+} from "../../../typechain-types";
 
 import { BaseContract, Wallet } from "ethers";
 import { ethers, upgrades } from "hardhat";
 
 import * as fs from "fs";
-import { Amount } from "../../src/utils/Amount";
+import { Amount } from "../../../src/utils/Amount";
 
 interface IDeployedContract {
     name: string;
@@ -78,6 +86,9 @@ export class Deployments {
             deployProposalStorage,
             deployAssessmentStorage,
             deployVoteStorage,
+            deployReceptionController,
+            deployAssessmentController,
+            deployVoteController,
         ];
         for (const elem of deployers) {
             try {
@@ -143,6 +154,63 @@ async function deployVoteStorage(accounts: IAccount, deployment: Deployments) {
 
     const factory = await ethers.getContractFactory("VoteStorage");
     const contract = (await factory.connect(accounts.deployer).deploy()) as VoteStorage;
+    await contract.deployed();
+    await contract.deployTransaction.wait();
+
+    deployment.addContract(contractName, contract.address, contract);
+    console.log(`Deployed ${contractName} to ${contract.address}`);
+}
+
+async function deployReceptionController(accounts: IAccount, deployment: Deployments) {
+    const contractName = "ReceptionController";
+    console.log(`Deploy ${contractName}...`);
+
+    const storageAddresses = {
+        proposal: deployment.getContractAddress("ProposalStorage"),
+        assessment: deployment.getContractAddress("AssessmentStorage"),
+        participant: deployment.getContractAddress("ParticipantStorage"),
+        vote: deployment.getContractAddress("VoteStorage"),
+    };
+    const factory = await ethers.getContractFactory("ReceptionController");
+    const contract = (await factory.connect(accounts.deployer).deploy(storageAddresses)) as ReceptionController;
+    await contract.deployed();
+    await contract.deployTransaction.wait();
+
+    deployment.addContract(contractName, contract.address, contract);
+    console.log(`Deployed ${contractName} to ${contract.address}`);
+}
+
+async function deployAssessmentController(accounts: IAccount, deployment: Deployments) {
+    const contractName = "AssessmentController";
+    console.log(`Deploy ${contractName}...`);
+
+    const storageAddresses = {
+        proposal: deployment.getContractAddress("ProposalStorage"),
+        assessment: deployment.getContractAddress("AssessmentStorage"),
+        participant: deployment.getContractAddress("ParticipantStorage"),
+        vote: deployment.getContractAddress("VoteStorage"),
+    };
+    const factory = await ethers.getContractFactory("AssessmentController");
+    const contract = (await factory.connect(accounts.deployer).deploy(storageAddresses)) as AssessmentController;
+    await contract.deployed();
+    await contract.deployTransaction.wait();
+
+    deployment.addContract(contractName, contract.address, contract);
+    console.log(`Deployed ${contractName} to ${contract.address}`);
+}
+
+async function deployVoteController(accounts: IAccount, deployment: Deployments) {
+    const contractName = "VoteController";
+    console.log(`Deploy ${contractName}...`);
+
+    const storageAddresses = {
+        proposal: deployment.getContractAddress("ProposalStorage"),
+        assessment: deployment.getContractAddress("AssessmentStorage"),
+        participant: deployment.getContractAddress("ParticipantStorage"),
+        vote: deployment.getContractAddress("VoteStorage"),
+    };
+    const factory = await ethers.getContractFactory("VoteController");
+    const contract = (await factory.connect(accounts.deployer).deploy(storageAddresses)) as AssessmentController;
     await contract.deployed();
     await contract.deployTransaction.wait();
 
