@@ -14,10 +14,10 @@
         "lint-fix": "tslint --fix --config tslint.json \\\"{src,test}/**/*.ts\\\"",
         "formatting:check": "prettier '**/*.{json,sol,ts,js,md}' -c",
         "formatting:write": "prettier '**/*.{json,sol,ts,js,md}' --write",
-        "test:01-ParticipantStorage": "hardhat test test/01-ParticipantStorage.test.ts",
-        "test:02-ProposalStorage": "hardhat test test/02-ProposalStorage.test.ts",
-        "test:03-AssessmentStorage": "hardhat test test/03-AssessmentStorage.test.ts",
-        "test:04-VoteStorage": "hardhat test test/04-VoteStorage.test.ts"
+        "test:01-ParticipantStorage": "hardhat test test/storages/01-ParticipantStorage.test.ts",
+        "test:02-ProposalStorage": "hardhat test test/storages/02-ProposalStorage.test.ts",
+        "test:03-AssessmentStorage": "hardhat test test/storages/03-AssessmentStorage.test.ts",
+        "test:04-VoteStorage": "hardhat test test/storages/04-VoteStorage.test.ts"
     },
     "repository": {
         "type": "git",

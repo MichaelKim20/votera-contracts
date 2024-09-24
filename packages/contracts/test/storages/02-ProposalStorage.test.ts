@@ -2,16 +2,15 @@ import "@nomiclabs/hardhat-ethers";
 import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 
-import { Amount } from "../src/utils/Amount";
-import { ContractUtils } from "../src/utils/ContractUtils";
-import { ProposalStorage } from "../typechain-types";
+import { Amount } from "../../src/utils/Amount";
+import { ContractUtils } from "../../src/utils/ContractUtils";
+import { ProposalStorage } from "../../typechain-types";
 import { Deployments } from "./helper/Deployments";
+
+import { BigNumber } from "@ethersproject/bignumber";
 
 import chai, { expect } from "chai";
 import { solidity } from "ethereum-waffle";
-import { BigNumber } from "@ethersproject/bignumber";
-import type { PromiseOrValue } from "../typechain-types/common";
-import type { BigNumberish, BytesLike } from "ethers";
 chai.use(solidity);
 
 describe("Test for ProposalStorage", () => {

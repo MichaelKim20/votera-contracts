@@ -34,7 +34,7 @@ export class Deployments {
 
         const raws = HardhatAccount.keys.map((m) => new Wallet(m, ethers.provider));
         const [deployer, owner, user01, user02, user03, user04, user05, user06, user07, user08, user09, user10] = raws;
-        const voters: any = JSON.parse(fs.readFileSync("./test/helper/votes.json", "utf8")).map(
+        const voters: any = JSON.parse(fs.readFileSync("./test/data/votes.json", "utf8")).map(
             (m: { privateKey: string }) => m.privateKey
         );
         this.accounts = {

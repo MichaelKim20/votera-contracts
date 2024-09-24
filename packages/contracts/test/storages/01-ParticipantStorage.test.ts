@@ -2,8 +2,8 @@ import "@nomiclabs/hardhat-ethers";
 import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 
-import { ContractUtils } from "../src/utils/ContractUtils";
-import { ParticipantStorage } from "../typechain-types";
+import { ContractUtils } from "../../src/utils/ContractUtils";
+import { ParticipantStorage } from "../../typechain-types";
 import { Deployments } from "./helper/Deployments";
 
 import chai, { expect } from "chai";

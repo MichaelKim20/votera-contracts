@@ -1,0 +1,151 @@
+import "@nomiclabs/hardhat-ethers";
+import "@nomiclabs/hardhat-waffle";
+import "@openzeppelin/hardhat-upgrades";
+import { HardhatAccount } from "../../../src/HardhatAccount";
+import { AssessmentStorage, ParticipantStorage, ProposalStorage, VoteStorage } from "../../../typechain-types";
+
+import { BaseContract, Wallet } from "ethers";
+import { ethers, upgrades } from "hardhat";
+
+import * as fs from "fs";
+import { Amount } from "../../../src/utils/Amount";
+
+interface IDeployedContract {
+    name: string;
+    address: string;
+    contract: BaseContract;
+}
+
+export interface IAccount {
+    deployer: Wallet;
+    owner: Wallet;
+    users: Wallet[];
+    voters: Wallet[];
+}
+
+type FnDeployer = (accounts: IAccount, deployment: Deployments) => void;
+
+export class Deployments {
+    public deployments: Map<string, IDeployedContract>;
+    public accounts: IAccount;
+
+    constructor() {
+        this.deployments = new Map<string, IDeployedContract>();
+
+        const raws = HardhatAccount.keys.map((m) => new Wallet(m, ethers.provider));
+        const [deployer, owner, user01, user02, user03, user04, user05, user06, user07, user08, user09, user10] = raws;
+        const voters: any = JSON.parse(fs.readFileSync("./test/data/votes.json", "utf8")).map(
+            (m: { privateKey: string }) => m.privateKey
+        );
+        this.accounts = {
+            deployer,
+            owner,
+            users: [user01, user02, user03, user04, user05, user06, user07, user08, user09, user10],
+            voters: voters.map((m: string) => new Wallet(m, ethers.provider)),
+        };
+    }
+
+    public addContract(name: string, address: string, contract: BaseContract) {
+        this.deployments.set(name, {
+            name,
+            address,
+            contract,
+        });
+    }
+
+    public getContract(name: string): BaseContract | undefined {
+        const info = this.deployments.get(name);
+        if (info !== undefined) {
+            return info.contract;
+        } else {
+            return undefined;
+        }
+    }
+
+    public getContractAddress(name: string): string | undefined {
+        const info = this.deployments.get(name);
+        if (info !== undefined) {
+            return info.address;
+        } else {
+            return undefined;
+        }
+    }
+
+    public async doDeployAll() {
+        const deployers: FnDeployer[] = [
+            transferToVoter,
+            deployParticipantStorage,
+            deployProposalStorage,
+            deployAssessmentStorage,
+            deployVoteStorage,
+        ];
+        for (const elem of deployers) {
+            try {
+                await elem(this.accounts, this);
+            } catch (error) {
+                console.log(error);
+            }
+        }
+    }
+}
+
+async function transferToVoter(accounts: IAccount, deployment: Deployments) {
+    for (const target of accounts.voters) {
+        await accounts.owner.sendTransaction({
+            to: target.address,
+            value: Amount.make("1000000", 18).value,
+        });
+    }
+}
+
+async function deployParticipantStorage(accounts: IAccount, deployment: Deployments) {
+    const contractName = "ParticipantStorage";
+    console.log(`Deploy ${contractName}...`);
+
+    const factory = await ethers.getContractFactory("ParticipantStorage");
+    const contract = (await factory.connect(accounts.deployer).deploy()) as ParticipantStorage;
+    await contract.deployed();
+    await contract.deployTransaction.wait();
+
+    deployment.addContract(contractName, contract.address, contract);
+    console.log(`Deployed ${contractName} to ${contract.address}`);
+}
+
+async function deployProposalStorage(accounts: IAccount, deployment: Deployments) {
+    const contractName = "ProposalStorage";
+    console.log(`Deploy ${contractName}...`);
+
+    const factory = await ethers.getContractFactory("ProposalStorage");
+    const contract = (await factory.connect(accounts.deployer).deploy()) as ProposalStorage;
+    await contract.deployed();
+    await contract.deployTransaction.wait();
+
+    deployment.addContract(contractName, contract.address, contract);
+    console.log(`Deployed ${contractName} to ${contract.address}`);
+}
+
+async function deployAssessmentStorage(accounts: IAccount, deployment: Deployments) {
+    const contractName = "AssessmentStorage";
+    console.log(`Deploy ${contractName}...`);
+
+    const factory = await ethers.getContractFactory("AssessmentStorage");
+    const contract = (await factory.connect(accounts.deployer).deploy()) as AssessmentStorage;
+    await contract.deployed();
+    await contract.deployTransaction.wait();
+
+    deployment.addContract(contractName, contract.address, contract);
+    console.log(`Deployed ${contractName} to ${contract.address}`);
+}
+
+async function deployVoteStorage(accounts: IAccount, deployment: Deployments) {
+    const contractName = "VoteStorage";
+    console.log(`Deploy ${contractName}...`);
+
+    const factory = await ethers.getContractFactory("VoteStorage");
+    const contract = (await factory.connect(accounts.deployer).deploy()) as VoteStorage;
+    await contract.deployed();
+    await contract.deployTransaction.wait();
+
+    deployment.addContract(contractName, contract.address, contract);
+    console.log(`Deployed ${contractName} to ${contract.address}`);
+}
