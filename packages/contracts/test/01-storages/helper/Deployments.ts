@@ -2,7 +2,13 @@ import "@nomiclabs/hardhat-ethers";
 import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 import { HardhatAccount } from "../../../src/HardhatAccount";
-import { AssessmentStorage, ParticipantStorage, ProposalStorage, VoteStorage } from "../../../typechain-types";
+import {
+    AssessmentStorage,
+    ParamStorage,
+    ParticipantStorage,
+    ProposalStorage,
+    VoteStorage,
+} from "../../../typechain-types";
 
 import { BaseContract, Wallet } from "ethers";
 import { ethers, upgrades } from "hardhat";
@@ -78,6 +84,7 @@ export class Deployments {
             deployProposalStorage,
             deployAssessmentStorage,
             deployVoteStorage,
+            deployParamStorage,
         ];
         for (const elem of deployers) {
             try {
@@ -143,6 +150,19 @@ async function deployVoteStorage(accounts: IAccount, deployment: Deployments) {
 
     const factory = await ethers.getContractFactory("VoteStorage");
     const contract = (await factory.connect(accounts.deployer).deploy()) as VoteStorage;
+    await contract.deployed();
+    await contract.deployTransaction.wait();
+
+    deployment.addContract(contractName, contract.address, contract);
+    console.log(`Deployed ${contractName} to ${contract.address}`);
+}
+
+async function deployParamStorage(accounts: IAccount, deployment: Deployments) {
+    const contractName = "ParamStorage";
+    console.log(`Deploy ${contractName}...`);
+
+    const factory = await ethers.getContractFactory("ParamStorage");
+    const contract = (await factory.connect(accounts.deployer).deploy()) as ParamStorage;
     await contract.deployed();
     await contract.deployTransaction.wait();
 

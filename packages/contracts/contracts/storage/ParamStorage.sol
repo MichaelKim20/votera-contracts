@@ -1,0 +1,53 @@
+// SPDX-License-Identifier: UNLICENSED
+pragma solidity ^0.8.2;
+
+import "./IParamStorage.sol";
+import "@openzeppelin/contracts/access/Ownable.sol";
+
+contract ParamStorage is Ownable, IParamStorage {
+    mapping(string => ParamValue) private params;
+
+    constructor() Ownable() {
+        setParam("FundProposalFee", 1, 1000);
+        setParam("SystemProposalFee", 100e18, 1);
+        setParam("VoteQuorumFactor", 33333333, 1000000000);
+        setParam("VoterFee", 100e18, 1);
+    }
+
+    function setFundProposalFee(uint256 value, uint256 multiple) external override onlyOwner {
+        setParam("FundProposalFee", value, multiple);
+    }
+
+    function getFundProposalFee() external view override returns (ParamValue memory param) {
+        return params["FundProposalFee"];
+    }
+
+    function setSystemProposalFee(uint256 value, uint256 multiple) external override onlyOwner {
+        setParam("SystemProposalFee", value, multiple);
+    }
+
+    function getSystemProposalFee() external view override returns (ParamValue memory param) {
+        return params["SystemProposalFee"];
+    }
+
+    function setVoteQuorumFactor(uint256 value, uint256 multiple) external override onlyOwner {
+        setParam("VoteQuorumFactor", value, multiple);
+    }
+
+    function getVoteQuorumFactor() external view override returns (ParamValue memory param) {
+        return params["VoteQuorumFactor"];
+    }
+
+    function setVoterFee(uint256 value, uint256 multiple) external override onlyOwner {
+        setParam("VoterFee", value, multiple);
+    }
+
+    function getVoterFee() external view override returns (ParamValue memory param) {
+        return params["VoterFee"];
+    }
+
+    function setParam(string memory name, uint256 value, uint256 multiple) internal {
+        params[name].value = value;
+        params[name].multiple = multiple;
+    }
+}

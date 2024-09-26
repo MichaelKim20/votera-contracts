@@ -18,6 +18,7 @@
         "test:02-ProposalStorage": "hardhat test test/01-storages/02-ProposalStorage.test.ts",
         "test:03-AssessmentStorage": "hardhat test test/01-storages/03-AssessmentStorage.test.ts",
         "test:04-VoteStorage": "hardhat test test/01-storages/04-VoteStorage.test.ts",
+        "test:05-ParamStorage": "hardhat test test/01-storages/05-ParamStorage.test.ts",
         "test:01-ReceptionController": "hardhat test test/02-controller/01-ReceptionController.test.ts",
         "test:02-AssessmentController": "hardhat test test/02-controller/02-AssessmentController.test.ts",
         "test:03-VoteController": "hardhat test test/02-controller/03-VoteController.test.ts"
