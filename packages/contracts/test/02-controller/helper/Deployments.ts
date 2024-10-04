@@ -5,10 +5,10 @@ import { HardhatAccount } from "../../../src/HardhatAccount";
 import {
     AssessmentController,
     AssessmentStorage,
+    CommonsBudget,
     ParticipantStorage,
     ProposalStorage,
     ReceptionController,
-    VoteController,
     VoteStorage,
 } from "../../../typechain-types";
 
@@ -16,7 +16,7 @@ import { BaseContract, Wallet } from "ethers";
 import { ethers, upgrades } from "hardhat";
 
 import * as fs from "fs";
-import { Amount } from "../../../src/utils/Amount";
+import { Amount, BOACoin } from "../../../src/utils/Amount";
 
 interface IDeployedContract {
     name: string;
@@ -82,6 +82,7 @@ export class Deployments {
     public async doDeployAll() {
         const deployers: FnDeployer[] = [
             transferToVoter,
+            deployCommonsBudget,
             deployParticipantStorage,
             deployProposalStorage,
             deployAssessmentStorage,
@@ -107,6 +108,27 @@ async function transferToVoter(accounts: IAccount, deployment: Deployments) {
             value: Amount.make("1000000", 18).value,
         });
     }
+}
+
+async function deployCommonsBudget(accounts: IAccount, deployment: Deployments) {
+    const contractName = "CommonsBudget";
+    console.log(`Deploy ${contractName}...`);
+
+    const factory = await ethers.getContractFactory("CommonsBudget");
+    const contract = (await factory.connect(accounts.deployer).deploy()) as CommonsBudget;
+    await contract.deployed();
+    await contract.deployTransaction.wait();
+
+    deployment.addContract(contractName, contract.address, contract);
+    console.log(`Deployed ${contractName} to ${contract.address}`);
+
+    await accounts.owner.sendTransaction({
+        to: contract.address,
+        value: Amount.make("1000000000", 18).value,
+    });
+
+    const balance = new BOACoin(await ethers.provider.getBalance(contract.address));
+    console.log(`Balance of Commons Budget: ${balance.toDisplayString(true, 2)}`);
 }
 
 async function deployParticipantStorage(accounts: IAccount, deployment: Deployments) {
@@ -165,14 +187,15 @@ async function deployReceptionController(accounts: IAccount, deployment: Deploym
     const contractName = "ReceptionController";
     console.log(`Deploy ${contractName}...`);
 
-    const storageAddresses = {
+    const contractAddresses = {
         proposal: deployment.getContractAddress("ProposalStorage"),
         assessment: deployment.getContractAddress("AssessmentStorage"),
         participant: deployment.getContractAddress("ParticipantStorage"),
         vote: deployment.getContractAddress("VoteStorage"),
+        commonsBudget: deployment.getContractAddress("CommonsBudget"),
     };
     const factory = await ethers.getContractFactory("ReceptionController");
-    const contract = (await factory.connect(accounts.deployer).deploy(storageAddresses)) as ReceptionController;
+    const contract = (await factory.connect(accounts.deployer).deploy(contractAddresses)) as ReceptionController;
     await contract.deployed();
     await contract.deployTransaction.wait();
 
@@ -184,14 +207,15 @@ async function deployAssessmentController(accounts: IAccount, deployment: Deploy
     const contractName = "AssessmentController";
     console.log(`Deploy ${contractName}...`);
 
-    const storageAddresses = {
+    const contractAddresses = {
         proposal: deployment.getContractAddress("ProposalStorage"),
         assessment: deployment.getContractAddress("AssessmentStorage"),
         participant: deployment.getContractAddress("ParticipantStorage"),
         vote: deployment.getContractAddress("VoteStorage"),
+        commonsBudget: deployment.getContractAddress("CommonsBudget"),
     };
     const factory = await ethers.getContractFactory("AssessmentController");
-    const contract = (await factory.connect(accounts.deployer).deploy(storageAddresses)) as AssessmentController;
+    const contract = (await factory.connect(accounts.deployer).deploy(contractAddresses)) as AssessmentController;
     await contract.deployed();
     await contract.deployTransaction.wait();
 
@@ -203,14 +227,15 @@ async function deployVoteController(accounts: IAccount, deployment: Deployments)
     const contractName = "VoteController";
     console.log(`Deploy ${contractName}...`);
 
-    const storageAddresses = {
+    const contractAddresses = {
         proposal: deployment.getContractAddress("ProposalStorage"),
         assessment: deployment.getContractAddress("AssessmentStorage"),
         participant: deployment.getContractAddress("ParticipantStorage"),
         vote: deployment.getContractAddress("VoteStorage"),
+        commonsBudget: deployment.getContractAddress("CommonsBudget"),
     };
     const factory = await ethers.getContractFactory("VoteController");
-    const contract = (await factory.connect(accounts.deployer).deploy(storageAddresses)) as AssessmentController;
+    const contract = (await factory.connect(accounts.deployer).deploy(contractAddresses)) as AssessmentController;
     await contract.deployed();
     await contract.deployTransaction.wait();
 

@@ -11,7 +11,7 @@ import "../storage/IParticipantStorage.sol";
 import "../storage/IVoteStorage.sol";
 
 contract ReceptionController is Controller, IReceptionController {
-    constructor(StorageAddresses memory addresses) Controller(addresses) {
+    constructor(ContractAddresses memory addresses) Controller(addresses) {
         IStorage(addresses.assessment).setReceptionController(address(this));
         IStorage(addresses.participant).setReceptionController(address(this));
         IStorage(addresses.vote).setReceptionController(address(this));
