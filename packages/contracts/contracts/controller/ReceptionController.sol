@@ -23,7 +23,17 @@ contract ReceptionController is Controller, IReceptionController {
         return proposalStorage.isAvailableProposalId(proposalId);
     }
 
-    function addProposal(ProposalCreateData calldata data) external override {
+    function addProposal(ProposalCreateData calldata data) external payable override {
+        uint256 appropriateFee;
+        if (data.proposalType == IProposalStorage.ProposalType.SYSTEM) {
+            IParamStorage.ParamValue memory value = paramStorage.getSystemProposalFee();
+            appropriateFee = value.value / value.multiple;
+        } else {
+            IParamStorage.ParamValue memory value = paramStorage.getFundProposalFee();
+            appropriateFee = (data.fundAmount * value.value) / value.multiple;
+        }
+        require(msg.value >= appropriateFee, "E5001");
+        payable(address(commonsBudget)).transfer(msg.value);
         IProposalStorage.ProposalCreateData memory createData;
         createData.proposalType = data.proposalType;
         createData.title = data.title;
