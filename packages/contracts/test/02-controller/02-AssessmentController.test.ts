@@ -29,6 +29,7 @@ describe("Test for AssessmentController", () => {
             fundAmount: Amount.make(1000000, 18).value,
             assessmentPeriod: BigNumber.from(7),
             votePeriod: BigNumber.from(14),
+            documentId: ContractUtils.getRandomId(),
         },
     ];
     it("deploy", async () => {

@@ -11,6 +11,7 @@ interface IReceptionController {
         uint256 fundAmount;
         uint256 assessmentPeriod;
         uint256 votePeriod;
+        bytes32 documentId;
     }
 
     function isAvailableProposalId(bytes32 proposalId) external view returns (bool);

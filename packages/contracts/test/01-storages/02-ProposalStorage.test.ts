@@ -25,6 +25,7 @@ describe("Test for ProposalStorage", () => {
             fundAmount: Amount.make(1000000, 18).value,
             assessmentPeriod: BigNumber.from(7),
             votePeriod: BigNumber.from(14),
+            documentId: ContractUtils.getRandomId(),
         },
         {
             proposalType: 1,
@@ -34,6 +35,7 @@ describe("Test for ProposalStorage", () => {
             fundAmount: Amount.make(1000000, 18).value,
             assessmentPeriod: BigNumber.from(7),
             votePeriod: BigNumber.from(14),
+            documentId: ContractUtils.getRandomId(),
         },
         {
             proposalType: 1,
@@ -43,6 +45,7 @@ describe("Test for ProposalStorage", () => {
             fundAmount: Amount.make(1000000, 18).value,
             assessmentPeriod: BigNumber.from(7),
             votePeriod: BigNumber.from(14),
+            documentId: ContractUtils.getRandomId(),
         },
     ];
 

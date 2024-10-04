@@ -42,6 +42,7 @@ interface IProposalStorage {
         uint256 fundAmount;
         uint256 assessmentPeriod;
         uint256 votePeriod;
+        bytes32 documentId;
     }
 
     struct ProposalData {
@@ -50,6 +51,7 @@ interface IProposalStorage {
         address proposer;
         bytes32 proposalId;
         uint256 fundAmount;
+        bytes32 documentId;
         uint256 beginAssess;
         uint256 endAssess;
         uint256 beginVote;

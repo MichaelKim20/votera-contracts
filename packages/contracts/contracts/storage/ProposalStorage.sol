@@ -29,6 +29,7 @@ contract ProposalStorage is Storage, IProposalStorage {
         proposal.title = data.title;
         proposal.proposer = data.proposer;
         proposal.proposalId = data.proposalId;
+        proposal.documentId = data.documentId;
 
         uint256 ONE_DAY = 86400;
 
