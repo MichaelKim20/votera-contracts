@@ -6,6 +6,7 @@ import {
     AssessmentController,
     AssessmentStorage,
     CommonsBudget,
+    ParamStorage,
     ParticipantStorage,
     ProposalStorage,
     ReceptionController,
@@ -83,6 +84,7 @@ export class Deployments {
         const deployers: FnDeployer[] = [
             transferToVoter,
             deployCommonsBudget,
+            deployParamStorage,
             deployParticipantStorage,
             deployProposalStorage,
             deployAssessmentStorage,
@@ -129,6 +131,19 @@ async function deployCommonsBudget(accounts: IAccount, deployment: Deployments) 
 
     const balance = new BOACoin(await ethers.provider.getBalance(contract.address));
     console.log(`Balance of Commons Budget: ${balance.toDisplayString(true, 2)}`);
+}
+
+async function deployParamStorage(accounts: IAccount, deployment: Deployments) {
+    const contractName = "ParamStorage";
+    console.log(`Deploy ${contractName}...`);
+
+    const factory = await ethers.getContractFactory("ParamStorage");
+    const contract = (await factory.connect(accounts.deployer).deploy()) as ParamStorage;
+    await contract.deployed();
+    await contract.deployTransaction.wait();
+
+    deployment.addContract(contractName, contract.address, contract);
+    console.log(`Deployed ${contractName} to ${contract.address}`);
 }
 
 async function deployParticipantStorage(accounts: IAccount, deployment: Deployments) {
@@ -188,6 +203,7 @@ async function deployReceptionController(accounts: IAccount, deployment: Deploym
     console.log(`Deploy ${contractName}...`);
 
     const contractAddresses = {
+        param: deployment.getContractAddress("ParamStorage"),
         proposal: deployment.getContractAddress("ProposalStorage"),
         assessment: deployment.getContractAddress("AssessmentStorage"),
         participant: deployment.getContractAddress("ParticipantStorage"),
@@ -208,6 +224,7 @@ async function deployAssessmentController(accounts: IAccount, deployment: Deploy
     console.log(`Deploy ${contractName}...`);
 
     const contractAddresses = {
+        param: deployment.getContractAddress("ParamStorage"),
         proposal: deployment.getContractAddress("ProposalStorage"),
         assessment: deployment.getContractAddress("AssessmentStorage"),
         participant: deployment.getContractAddress("ParticipantStorage"),
@@ -228,6 +245,7 @@ async function deployVoteController(accounts: IAccount, deployment: Deployments)
     console.log(`Deploy ${contractName}...`);
 
     const contractAddresses = {
+        param: deployment.getContractAddress("ParamStorage"),
         proposal: deployment.getContractAddress("ProposalStorage"),
         assessment: deployment.getContractAddress("AssessmentStorage"),
         participant: deployment.getContractAddress("ParticipantStorage"),

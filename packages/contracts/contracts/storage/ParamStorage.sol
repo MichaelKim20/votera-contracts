@@ -2,9 +2,11 @@
 pragma solidity ^0.8.2;
 
 import "./IParamStorage.sol";
+import "./Storage.sol";
+
 import "@openzeppelin/contracts/access/Ownable.sol";
 
-contract ParamStorage is Ownable, IParamStorage {
+contract ParamStorage is Ownable, Storage, IParamStorage {
     mapping(string => ParamValue) private params;
 
     constructor() Ownable() {
