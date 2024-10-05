@@ -29,7 +29,7 @@ contract Component {
     string public constant KEY_VOTE_STORAGE = "VoteStorage";
 
     constructor(address addr) {
-        require(addr != address(0x0), "E9000");
+        require(addr != address(0x0), "E1000");
         addressStorage = AddressStorage(addr);
     }
 

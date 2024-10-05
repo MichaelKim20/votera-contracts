@@ -19,10 +19,10 @@ contract ProposalStorage is Component, IProposalStorage {
     }
 
     function createProposal(ProposalCreateData calldata data) external override onlyReceptionController {
-        require(data.proposalId != bytes32(0x0), "E1003");
-        require(_proposals[data.proposalId].proposalId == bytes32(0x00), "E1004");
-        require(data.proposer != address(0x0), "E1203");
-        require(data.proposalType == ProposalType.FUND || data.proposalType == ProposalType.SYSTEM, "E1204");
+        require(data.proposalId != bytes32(0x0), "E2003");
+        require(_proposals[data.proposalId].proposalId == bytes32(0x00), "E2004");
+        require(data.proposer != address(0x0), "E2203");
+        require(data.proposalType == ProposalType.FUND || data.proposalType == ProposalType.SYSTEM, "E2204");
 
         ProposalData storage proposal = _proposals[data.proposalId];
         proposal.states = ProposalStates.CREATED;
@@ -54,12 +54,12 @@ contract ProposalStorage is Component, IProposalStorage {
     }
 
     function getItemById(bytes32 proposalId) external view override returns (ProposalData memory) {
-        require(_proposals[proposalId].proposalId == proposalId, "E1001");
+        require(_proposals[proposalId].proposalId == proposalId, "E2001");
         return _proposals[proposalId];
     }
 
     function getItemByIndex(uint256 idx) external view override returns (ProposalData memory) {
-        require(idx < _keys.length, "E1002");
+        require(idx < _keys.length, "E2002");
         return _proposals[_keys[idx]];
     }
 

@@ -25,7 +25,7 @@ contract ReceptionController is Component, IReceptionController {
             IParamStorage.ParamValue memory value = getParamStorage().getFundProposalFee();
             appropriateFee = (data.fundAmount * value.value) / value.multiple;
         }
-        require(msg.value >= appropriateFee, "E5001");
+        require(msg.value >= appropriateFee, "E3001");
         payable(address(getCommonsBudget())).transfer(msg.value);
         IProposalStorage.ProposalCreateData memory createData;
         createData.proposalType = data.proposalType;

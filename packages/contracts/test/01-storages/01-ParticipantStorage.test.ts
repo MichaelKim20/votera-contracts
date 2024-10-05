@@ -49,8 +49,8 @@ describe("Test for ParticipantStorage", () => {
         expect(await participantStorage.getParticipant(0)).to.be.equal(deployments.accounts.voters[0].address);
         expect(await participantStorage.getParticipant(1)).to.be.equal(deployments.accounts.voters[1].address);
         expect(await participantStorage.getParticipant(2)).to.be.equal(deployments.accounts.voters[2].address);
-        await expect(participantStorage.getParticipant(3)).to.be.revertedWith("E1002");
-        await expect(participantStorage.getParticipant(4)).to.be.revertedWith("E1002");
+        await expect(participantStorage.getParticipant(3)).to.be.revertedWith("E2002");
+        await expect(participantStorage.getParticipant(4)).to.be.revertedWith("E2002");
     });
 
     it("removeParticipant", async () => {
@@ -103,7 +103,7 @@ describe("Test for ParticipantStorage", () => {
         expect(await participantStorage.getVoterByIndex(proposalId, 2)).to.be.equal(
             deployments.accounts.voters[5].address
         );
-        await expect(participantStorage.getVoterByIndex(proposalId, 3)).to.be.revertedWith("E1002");
+        await expect(participantStorage.getVoterByIndex(proposalId, 3)).to.be.revertedWith("E2002");
     });
 
     it("getVoterList", async () => {
@@ -144,10 +144,10 @@ describe("Test for ParticipantStorage", () => {
 
     it("not exist proposal", async () => {
         const notExistProposalId = ContractUtils.getRandomId();
-        await expect(participantStorage.getVoterLength(notExistProposalId)).to.be.revertedWith("E1001");
-        await expect(participantStorage.getVoterByIndex(notExistProposalId, 0)).to.be.revertedWith("E1001");
+        await expect(participantStorage.getVoterLength(notExistProposalId)).to.be.revertedWith("E2001");
+        await expect(participantStorage.getVoterByIndex(notExistProposalId, 0)).to.be.revertedWith("E2001");
         await expect(
             participantStorage.isVoter(notExistProposalId, deployments.accounts.voters[3].address)
-        ).to.be.revertedWith("E1001");
+        ).to.be.revertedWith("E2001");
     });
 });

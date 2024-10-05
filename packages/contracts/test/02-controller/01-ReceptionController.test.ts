@@ -69,7 +69,7 @@ describe("Test for ReceptionController - Business proposal ", () => {
         const fee = proposalCreateData[0].fundAmount.div(1000).sub(BOACoin.make(1).value);
         await expect(
             receptionController.connect(deployments.accounts.owner).addProposal(proposalCreateData[0], { value: fee })
-        ).to.be.revertedWith("E5001");
+        ).to.be.revertedWith("E3001");
     });
 
     it("createProposal", async () => {
@@ -103,9 +103,9 @@ describe("Test for ReceptionController - Business proposal ", () => {
 
     it("not exists item", async () => {
         const notExistId = ContractUtils.getRandomId();
-        await expect(receptionController.getProposalById(notExistId)).to.be.revertedWith("E1001");
+        await expect(receptionController.getProposalById(notExistId)).to.be.revertedWith("E2001");
         const notExistIndex = (await receptionController.getLength()).toNumber() + 1;
-        await expect(receptionController.getProposalByIndex(notExistIndex)).to.be.revertedWith("E1002");
+        await expect(receptionController.getProposalByIndex(notExistIndex)).to.be.revertedWith("E2002");
     });
 
     it("createProposal others", async () => {
@@ -202,7 +202,7 @@ describe("Test for ReceptionController - System proposal ", () => {
         const fee = BOACoin.make(99).value;
         await expect(
             receptionController.connect(deployments.accounts.owner).addProposal(proposalCreateData[0], { value: fee })
-        ).to.be.revertedWith("E5001");
+        ).to.be.revertedWith("E3001");
     });
 
     it("createProposal", async () => {
@@ -236,9 +236,9 @@ describe("Test for ReceptionController - System proposal ", () => {
 
     it("not exists item", async () => {
         const notExistId = ContractUtils.getRandomId();
-        await expect(receptionController.getProposalById(notExistId)).to.be.revertedWith("E1001");
+        await expect(receptionController.getProposalById(notExistId)).to.be.revertedWith("E2001");
         const notExistIndex = (await receptionController.getLength()).toNumber() + 1;
-        await expect(receptionController.getProposalByIndex(notExistIndex)).to.be.revertedWith("E1002");
+        await expect(receptionController.getProposalByIndex(notExistIndex)).to.be.revertedWith("E2002");
     });
 
     it("createProposal others", async () => {
