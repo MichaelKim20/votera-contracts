@@ -3,7 +3,7 @@ import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 
 import { ContractUtils } from "../../src/utils/ContractUtils";
-import { ReceptionController, VoteController } from "../../typechain-types";
+import { AddressStorage, ReceptionController, VoteController } from "../../typechain-types";
 import { Deployments } from "./helper/Deployments";
 
 import { BigNumber } from "@ethersproject/bignumber";
@@ -17,6 +17,7 @@ chai.use(solidity);
 
 describe("Test for VoteController", () => {
     const deployments = new Deployments();
+    let addressStorage: AddressStorage;
     let receptionController: ReceptionController;
     let voteController: VoteController;
 
@@ -34,6 +35,7 @@ describe("Test for VoteController", () => {
     ];
     it("deploy", async () => {
         await deployments.doDeployAll();
+        addressStorage = deployments.getContract("AddressStorage") as AddressStorage;
         receptionController = deployments.getContract("ReceptionController") as ReceptionController;
         voteController = deployments.getContract("VoteController") as VoteController;
 

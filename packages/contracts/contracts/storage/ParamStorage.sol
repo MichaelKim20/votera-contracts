@@ -1,15 +1,16 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.2;
 
-import "./IParamStorage.sol";
-import "./Storage.sol";
-
 import "@openzeppelin/contracts/access/Ownable.sol";
 
-contract ParamStorage is Ownable, Storage, IParamStorage {
+import "../component/Component.sol";
+
+import "./IParamStorage.sol";
+
+contract ParamStorage is Ownable, Component, IParamStorage {
     mapping(string => ParamValue) private params;
 
-    constructor() Ownable() {
+    constructor(address addr) Component(addr) Ownable() {
         setParam("FundProposalFee", 1, 1000);
         setParam("SystemProposalFee", 100e18, 1);
         setParam("VoteQuorumFactor", 33333333, 1000000000);

@@ -2,7 +2,7 @@ import "@nomiclabs/hardhat-ethers";
 import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 
-import { ParamStorage } from "../../typechain-types";
+import { AddressStorage, ParamStorage } from "../../typechain-types";
 import { Deployments } from "./helper/Deployments";
 
 import chai, { expect } from "chai";
@@ -12,11 +12,16 @@ chai.use(solidity);
 
 describe("Test for ParamStorage", () => {
     const deployments = new Deployments();
+    let addressStorage: AddressStorage;
     let paramStorage: ParamStorage;
 
     it("deploy", async () => {
         await deployments.doDeployAll();
+        addressStorage = deployments.getContract("AddressStorage") as AddressStorage;
         paramStorage = deployments.getContract("ParamStorage") as ParamStorage;
+        await addressStorage.setAddress("AssessmentController", deployments.accounts.owner.address);
+        await addressStorage.setAddress("ReceptionController", deployments.accounts.owner.address);
+        await addressStorage.setAddress("VoteController", deployments.accounts.owner.address);
     });
 
     it("FundProposalFee", async () => {

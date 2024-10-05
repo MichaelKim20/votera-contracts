@@ -1,17 +1,18 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.2;
 
-import "./IParticipantStorage.sol";
-import "./Storage.sol";
-
+import "../component/Component.sol";
 import "../controller/IAssessmentController.sol";
 import "../controller/IReceptionController.sol";
 import "../controller/IVoteController.sol";
 
-contract ParticipantStorage is Storage, IParticipantStorage {
+import "./IParticipantStorage.sol";
+
+contract ParticipantStorage is Component, IParticipantStorage {
     address[] private _participants;
     mapping(address => uint256) private _indexes;
 
+    constructor(address addr) Component(addr) {}
     function getParticipant(uint256 idx) external view override returns (address) {
         require(idx < _participants.length, "E1002");
         return _participants[idx];

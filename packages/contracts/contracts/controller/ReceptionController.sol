@@ -2,38 +2,31 @@
 pragma solidity ^0.8.2;
 
 import "./IReceptionController.sol";
-import "./Controller.sol";
 
-import "../storage/IStorage.sol";
 import "../storage/IProposalStorage.sol";
 import "../storage/IAssessmentStorage.sol";
 import "../storage/IParticipantStorage.sol";
 import "../storage/IVoteStorage.sol";
+import "../component/Component.sol";
 
-contract ReceptionController is Controller, IReceptionController {
-    constructor(ContractAddresses memory addresses) Controller(addresses) {
-        IStorage(addresses.param).setReceptionController(address(this));
-        IStorage(addresses.assessment).setReceptionController(address(this));
-        IStorage(addresses.participant).setReceptionController(address(this));
-        IStorage(addresses.vote).setReceptionController(address(this));
-        IStorage(addresses.proposal).setReceptionController(address(this));
-    }
+contract ReceptionController is Component, IReceptionController {
+    constructor(address addr) Component(addr) {}
 
     function isAvailableProposalId(bytes32 proposalId) external view override returns (bool) {
-        return proposalStorage.isAvailableProposalId(proposalId);
+        return getProposalStorage().isAvailableProposalId(proposalId);
     }
 
     function addProposal(ProposalCreateData calldata data) external payable override {
         uint256 appropriateFee;
         if (data.proposalType == IProposalStorage.ProposalType.SYSTEM) {
-            IParamStorage.ParamValue memory value = paramStorage.getSystemProposalFee();
+            IParamStorage.ParamValue memory value = getParamStorage().getSystemProposalFee();
             appropriateFee = value.value / value.multiple;
         } else {
-            IParamStorage.ParamValue memory value = paramStorage.getFundProposalFee();
+            IParamStorage.ParamValue memory value = getParamStorage().getFundProposalFee();
             appropriateFee = (data.fundAmount * value.value) / value.multiple;
         }
         require(msg.value >= appropriateFee, "E5001");
-        payable(address(commonsBudget)).transfer(msg.value);
+        payable(address(getCommonsBudget())).transfer(msg.value);
         IProposalStorage.ProposalCreateData memory createData;
         createData.proposalType = data.proposalType;
         createData.title = data.title;
@@ -43,28 +36,28 @@ contract ReceptionController is Controller, IReceptionController {
         createData.votePeriod = data.votePeriod;
         createData.proposer = msg.sender;
 
-        proposalStorage.createProposal(createData);
-        assessmentStorage.createAssessment(createData.proposalId);
-        participantStorage.createParticipant(createData.proposalId);
-        voteStorage.createVote(createData.proposalId);
+        getProposalStorage().createProposal(createData);
+        getAssessmentStorage().createAssessment(createData.proposalId);
+        getParticipantStorage().createParticipant(createData.proposalId);
+        getVoteStorage().createVote(createData.proposalId);
     }
 
     function getProposalById(bytes32 proposalId) external view override returns (IProposalStorage.ProposalData memory) {
-        return proposalStorage.getItemById(proposalId);
+        return getProposalStorage().getItemById(proposalId);
     }
 
     function getProposalByIndex(uint256 idx) external view override returns (IProposalStorage.ProposalData memory) {
-        return proposalStorage.getItemByIndex(idx);
+        return getProposalStorage().getItemByIndex(idx);
     }
 
     function getProposalList(
         uint256 startIndex,
         uint256 endIndex
     ) external view override returns (IProposalStorage.ProposalData[] memory) {
-        return proposalStorage.getItemList(startIndex, endIndex);
+        return getProposalStorage().getItemList(startIndex, endIndex);
     }
 
     function getLength() external view override returns (uint256) {
-        return proposalStorage.getLength();
+        return getProposalStorage().getLength();
     }
 }

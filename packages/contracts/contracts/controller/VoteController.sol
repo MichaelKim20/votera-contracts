@@ -2,36 +2,28 @@
 pragma solidity ^0.8.2;
 
 import "./IVoteController.sol";
-import "./Controller.sol";
 
-import "../storage/IStorage.sol";
 import "../storage/IProposalStorage.sol";
 import "../storage/IAssessmentStorage.sol";
 import "../storage/IParticipantStorage.sol";
 import "../storage/IVoteStorage.sol";
+import "../component/Component.sol";
 
-contract VoteController is Controller, IVoteController {
-    constructor(ContractAddresses memory addresses) Controller(addresses) {
-        IStorage(addresses.param).setVoteController(address(this));
-        IStorage(addresses.assessment).setVoteController(address(this));
-        IStorage(addresses.participant).setVoteController(address(this));
-        IStorage(addresses.vote).setVoteController(address(this));
-        IStorage(addresses.proposal).setVoteController(address(this));
-    }
-
+contract VoteController is Component, IVoteController {
+    constructor(address addr) Component(addr) {}
     function getSummary(bytes32 proposalId) external view override returns (uint256[3] memory) {
-        return voteStorage.getSummary(proposalId);
+        return getVoteStorage().getSummary(proposalId);
     }
 
     function setBallot(bytes32 proposalId, IVoteStorage.Candidate choice) external override {
-        voteStorage.setBallot(proposalId, msg.sender, choice);
+        getVoteStorage().setBallot(proposalId, msg.sender, choice);
     }
 
     function getBallot(
         bytes32 proposalId,
         address voter
     ) external view override returns (IVoteStorage.BallotData memory) {
-        return voteStorage.getBallot(proposalId, voter);
+        return getVoteStorage().getBallot(proposalId, voter);
     }
 
     function getBallotList(
@@ -39,10 +31,10 @@ contract VoteController is Controller, IVoteController {
         uint256 startIndex,
         uint256 endIndex
     ) external view override returns (IVoteStorage.BallotData[] memory) {
-        return voteStorage.getBallotList(proposalId, startIndex, endIndex);
+        return getVoteStorage().getBallotList(proposalId, startIndex, endIndex);
     }
 
     function getBallotLength(bytes32 proposalId) external view override returns (uint256) {
-        return voteStorage.getBallotLength(proposalId);
+        return getVoteStorage().getBallotLength(proposalId);
     }
 }

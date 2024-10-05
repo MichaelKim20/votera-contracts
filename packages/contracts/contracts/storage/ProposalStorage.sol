@@ -1,17 +1,18 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.2;
 
-import "./IProposalStorage.sol";
-import "./Storage.sol";
-
+import "../component/Component.sol";
 import "../controller/IAssessmentController.sol";
 import "../controller/IReceptionController.sol";
 import "../controller/IVoteController.sol";
 
-contract ProposalStorage is Storage, IProposalStorage {
+import "./IProposalStorage.sol";
+
+contract ProposalStorage is Component, IProposalStorage {
     bytes32[] private _keys;
     mapping(bytes32 => ProposalData) private _proposals;
 
+    constructor(address addr) Component(addr) {}
     function isAvailableProposalId(bytes32 proposalId) external view override returns (bool) {
         if (_proposals[proposalId].proposalId == bytes32(0x00)) return true;
         else return false;

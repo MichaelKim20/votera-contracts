@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.2;
 
+import "../component/AddressStorage.sol";
 import "./ICommonsBudget.sol";
+import "../component/Component.sol";
 
-contract CommonsBudget is ICommonsBudget {
+contract CommonsBudget is Component, ICommonsBudget {
     event Received(address, uint256);
 
     receive() external payable {
         emit Received(msg.sender, msg.value);
     }
 
-    constructor() {}
+    constructor(address addr) Component(addr) {}
 }

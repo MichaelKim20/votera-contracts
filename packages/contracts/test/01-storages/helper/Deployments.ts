@@ -3,6 +3,7 @@ import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 import { HardhatAccount } from "../../../src/HardhatAccount";
 import {
+    AddressStorage,
     AssessmentStorage,
     ParamStorage,
     ParticipantStorage,
@@ -80,6 +81,7 @@ export class Deployments {
     public async doDeployAll() {
         const deployers: FnDeployer[] = [
             transferToVoter,
+            deployAddressStorage,
             deployParticipantStorage,
             deployProposalStorage,
             deployAssessmentStorage,
@@ -105,12 +107,27 @@ async function transferToVoter(accounts: IAccount, deployment: Deployments) {
     }
 }
 
+async function deployAddressStorage(accounts: IAccount, deployment: Deployments) {
+    const contractName = "AddressStorage";
+    console.log(`Deploy ${contractName}...`);
+
+    const factory = await ethers.getContractFactory("AddressStorage");
+    const contract = (await factory.connect(accounts.deployer).deploy()) as AddressStorage;
+    await contract.deployed();
+    await contract.deployTransaction.wait();
+
+    deployment.addContract(contractName, contract.address, contract);
+    console.log(`Deployed ${contractName} to ${contract.address}`);
+}
+
 async function deployParticipantStorage(accounts: IAccount, deployment: Deployments) {
     const contractName = "ParticipantStorage";
     console.log(`Deploy ${contractName}...`);
 
+    const addressStorageAddress = deployment.getContractAddress("AddressStorage");
+
     const factory = await ethers.getContractFactory("ParticipantStorage");
-    const contract = (await factory.connect(accounts.deployer).deploy()) as ParticipantStorage;
+    const contract = (await factory.connect(accounts.deployer).deploy(addressStorageAddress)) as ParticipantStorage;
     await contract.deployed();
     await contract.deployTransaction.wait();
 
@@ -122,8 +139,10 @@ async function deployProposalStorage(accounts: IAccount, deployment: Deployments
     const contractName = "ProposalStorage";
     console.log(`Deploy ${contractName}...`);
 
+    const addressStorageAddress = deployment.getContractAddress("AddressStorage");
+
     const factory = await ethers.getContractFactory("ProposalStorage");
-    const contract = (await factory.connect(accounts.deployer).deploy()) as ProposalStorage;
+    const contract = (await factory.connect(accounts.deployer).deploy(addressStorageAddress)) as ProposalStorage;
     await contract.deployed();
     await contract.deployTransaction.wait();
 
@@ -135,8 +154,10 @@ async function deployAssessmentStorage(accounts: IAccount, deployment: Deploymen
     const contractName = "AssessmentStorage";
     console.log(`Deploy ${contractName}...`);
 
+    const addressStorageAddress = deployment.getContractAddress("AddressStorage");
+
     const factory = await ethers.getContractFactory("AssessmentStorage");
-    const contract = (await factory.connect(accounts.deployer).deploy()) as AssessmentStorage;
+    const contract = (await factory.connect(accounts.deployer).deploy(addressStorageAddress)) as AssessmentStorage;
     await contract.deployed();
     await contract.deployTransaction.wait();
 
@@ -148,8 +169,10 @@ async function deployVoteStorage(accounts: IAccount, deployment: Deployments) {
     const contractName = "VoteStorage";
     console.log(`Deploy ${contractName}...`);
 
+    const addressStorageAddress = deployment.getContractAddress("AddressStorage");
+
     const factory = await ethers.getContractFactory("VoteStorage");
-    const contract = (await factory.connect(accounts.deployer).deploy()) as VoteStorage;
+    const contract = (await factory.connect(accounts.deployer).deploy(addressStorageAddress)) as VoteStorage;
     await contract.deployed();
     await contract.deployTransaction.wait();
 
@@ -161,8 +184,10 @@ async function deployParamStorage(accounts: IAccount, deployment: Deployments) {
     const contractName = "ParamStorage";
     console.log(`Deploy ${contractName}...`);
 
+    const addressStorageAddress = deployment.getContractAddress("AddressStorage");
+
     const factory = await ethers.getContractFactory("ParamStorage");
-    const contract = (await factory.connect(accounts.deployer).deploy()) as ParamStorage;
+    const contract = (await factory.connect(accounts.deployer).deploy(addressStorageAddress)) as ParamStorage;
     await contract.deployed();
     await contract.deployTransaction.wait();
 

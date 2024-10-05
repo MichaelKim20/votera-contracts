@@ -3,7 +3,7 @@ import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 
 import { ContractUtils } from "../../src/utils/ContractUtils";
-import { ParticipantStorage } from "../../typechain-types";
+import { AddressStorage, ParticipantStorage } from "../../typechain-types";
 import { Deployments } from "./helper/Deployments";
 
 import chai, { expect } from "chai";
@@ -12,16 +12,18 @@ chai.use(solidity);
 
 describe("Test for ParticipantStorage", () => {
     const deployments = new Deployments();
+    let addressStorage: AddressStorage;
     let participantStorage: ParticipantStorage;
     let proposalId: string;
 
     it("deploy", async () => {
         await deployments.doDeployAll();
+        addressStorage = deployments.getContract("AddressStorage") as AddressStorage;
         participantStorage = deployments.getContract("ParticipantStorage") as ParticipantStorage;
 
-        await participantStorage.setAssessmentController(deployments.accounts.owner.address);
-        await participantStorage.setReceptionController(deployments.accounts.owner.address);
-        await participantStorage.setVoteController(deployments.accounts.owner.address);
+        await addressStorage.setAddress("AssessmentController", deployments.accounts.owner.address);
+        await addressStorage.setAddress("ReceptionController", deployments.accounts.owner.address);
+        await addressStorage.setAddress("VoteController", deployments.accounts.owner.address);
 
         expect(await participantStorage.getLength()).to.be.equal(0);
     });

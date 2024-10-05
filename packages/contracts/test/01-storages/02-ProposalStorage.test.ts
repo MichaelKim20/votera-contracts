@@ -4,7 +4,7 @@ import "@openzeppelin/hardhat-upgrades";
 
 import { Amount } from "../../src/utils/Amount";
 import { ContractUtils } from "../../src/utils/ContractUtils";
-import { ProposalStorage } from "../../typechain-types";
+import { AddressStorage, ProposalStorage } from "../../typechain-types";
 import { Deployments } from "./helper/Deployments";
 
 import { BigNumber } from "@ethersproject/bignumber";
@@ -15,6 +15,7 @@ chai.use(solidity);
 
 describe("Test for ProposalStorage", () => {
     const deployments = new Deployments();
+    let addressStorage: AddressStorage;
     let proposalStorage: ProposalStorage;
     const proposalCreateData = [
         {
@@ -51,11 +52,12 @@ describe("Test for ProposalStorage", () => {
 
     it("deploy", async () => {
         await deployments.doDeployAll();
+        addressStorage = deployments.getContract("AddressStorage") as AddressStorage;
         proposalStorage = deployments.getContract("ProposalStorage") as ProposalStorage;
 
-        await proposalStorage.setAssessmentController(deployments.accounts.owner.address);
-        await proposalStorage.setReceptionController(deployments.accounts.owner.address);
-        await proposalStorage.setVoteController(deployments.accounts.owner.address);
+        await addressStorage.setAddress("AssessmentController", deployments.accounts.owner.address);
+        await addressStorage.setAddress("ReceptionController", deployments.accounts.owner.address);
+        await addressStorage.setAddress("VoteController", deployments.accounts.owner.address);
 
         expect(await proposalStorage.getLength()).to.be.equal(0);
     });

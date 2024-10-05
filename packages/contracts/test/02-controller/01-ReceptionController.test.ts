@@ -4,7 +4,7 @@ import "@openzeppelin/hardhat-upgrades";
 
 import { Amount, BOACoin } from "../../src/utils/Amount";
 import { ContractUtils } from "../../src/utils/ContractUtils";
-import { CommonsBudget, ReceptionController } from "../../typechain-types";
+import { AddressStorage, CommonsBudget, ReceptionController } from "../../typechain-types";
 import { Deployments } from "./helper/Deployments";
 
 import { BigNumber } from "@ethersproject/bignumber";
@@ -16,6 +16,7 @@ chai.use(solidity);
 
 describe("Test for ReceptionController - Business proposal ", () => {
     const deployments = new Deployments();
+    let addressStorage: AddressStorage;
     let receptionController: ReceptionController;
     let commonsBudget: CommonsBudget;
     const proposalCreateData = [
@@ -53,6 +54,7 @@ describe("Test for ReceptionController - Business proposal ", () => {
 
     it("deploy", async () => {
         await deployments.doDeployAll();
+        addressStorage = deployments.getContract("AddressStorage") as AddressStorage;
         receptionController = deployments.getContract("ReceptionController") as ReceptionController;
         commonsBudget = deployments.getContract("CommonsBudget") as CommonsBudget;
 

@@ -3,7 +3,7 @@ import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 
 import { ContractUtils } from "../../src/utils/ContractUtils";
-import { AssessmentController, ReceptionController } from "../../typechain-types";
+import { AddressStorage, AssessmentController, ReceptionController } from "../../typechain-types";
 import { Deployments } from "./helper/Deployments";
 
 import { BigNumber } from "@ethersproject/bignumber";
@@ -17,6 +17,7 @@ chai.use(solidity);
 
 describe("Test for AssessmentController", () => {
     const deployments = new Deployments();
+    let addressStorage: AddressStorage;
     let receptionController: ReceptionController;
     let assessmentController: AssessmentController;
 
@@ -34,6 +35,7 @@ describe("Test for AssessmentController", () => {
     ];
     it("deploy", async () => {
         await deployments.doDeployAll();
+        addressStorage = deployments.getContract("AddressStorage") as AddressStorage;
         receptionController = deployments.getContract("ReceptionController") as ReceptionController;
         assessmentController = deployments.getContract("AssessmentController") as AssessmentController;
 
