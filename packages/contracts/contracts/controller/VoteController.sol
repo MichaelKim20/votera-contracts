@@ -42,4 +42,24 @@ contract VoteController is Component, IVoteController {
     function getBallotLength(bytes32 proposalId) external view override returns (uint256) {
         return getVoteStorage().getBallotLength(proposalId);
     }
+
+    function getVoterByIndex(bytes32 proposalId, uint256 idx) external view override returns (address) {
+        return getParticipantStorage().getVoterByIndex(proposalId, idx);
+    }
+
+    function getVoterList(
+        bytes32 proposalId,
+        uint256 startIndex,
+        uint256 endIndex
+    ) external view override returns (address[] memory) {
+        return getParticipantStorage().getVoterList(proposalId, startIndex, endIndex);
+    }
+
+    function getVoterLength(bytes32 proposalId) external view override returns (uint256) {
+        return getParticipantStorage().getVoterLength(proposalId);
+    }
+
+    function isVoter(bytes32 proposalId, address item) external view override returns (bool) {
+        return getParticipantStorage().isVoter(proposalId, item);
+    }
 }

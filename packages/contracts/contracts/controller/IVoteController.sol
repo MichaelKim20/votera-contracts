@@ -13,4 +13,13 @@ interface IVoteController {
         uint256 endIndex
     ) external view returns (IVoteStorage.BallotData[] memory);
     function getBallotLength(bytes32 proposalId) external view returns (uint256);
+
+    function getVoterByIndex(bytes32 proposalId, uint256 idx) external view returns (address);
+    function getVoterList(
+        bytes32 proposalId,
+        uint256 startIndex,
+        uint256 endIndex
+    ) external view returns (address[] memory);
+    function getVoterLength(bytes32 proposalId) external view returns (uint256);
+    function isVoter(bytes32 proposalId, address item) external view returns (bool);
 }

@@ -65,6 +65,73 @@ describe("Test for VoteController", () => {
         expect(await receptionController.getLength()).to.be.equal(1);
     });
 
+    it("getVoterLength", async () => {
+        expect(await voteController.getVoterLength(proposalCreateData[0].proposalId)).to.be.equal(
+            deployments.accounts.voters.length
+        );
+    });
+
+    it("getVoterByIndex", async () => {
+        expect(await voteController.getVoterByIndex(proposalCreateData[0].proposalId, 0)).to.be.equal(
+            deployments.accounts.voters[0].address
+        );
+        expect(await voteController.getVoterByIndex(proposalCreateData[0].proposalId, 1)).to.be.equal(
+            deployments.accounts.voters[1].address
+        );
+        expect(await voteController.getVoterByIndex(proposalCreateData[0].proposalId, 2)).to.be.equal(
+            deployments.accounts.voters[2].address
+        );
+    });
+
+    it("getVoterList", async () => {
+        expect(await voteController.getVoterList(proposalCreateData[0].proposalId, 0, 1)).to.have.all.members([
+            deployments.accounts.voters[0].address,
+        ]);
+        expect(await voteController.getVoterList(proposalCreateData[0].proposalId, 0, 2)).to.have.all.members([
+            deployments.accounts.voters[0].address,
+            deployments.accounts.voters[1].address,
+        ]);
+        expect(await voteController.getVoterList(proposalCreateData[0].proposalId, 1, 2)).to.have.all.members([
+            deployments.accounts.voters[1].address,
+        ]);
+        expect(await voteController.getVoterList(proposalCreateData[0].proposalId, 1, 3)).to.have.all.members([
+            deployments.accounts.voters[1].address,
+            deployments.accounts.voters[2].address,
+        ]);
+        expect(await voteController.getVoterList(proposalCreateData[0].proposalId, 0, 3)).to.have.all.members([
+            deployments.accounts.voters[0].address,
+            deployments.accounts.voters[1].address,
+            deployments.accounts.voters[2].address,
+        ]);
+        expect(await voteController.getVoterList(proposalCreateData[0].proposalId, 0, 4)).to.have.all.members([
+            deployments.accounts.voters[0].address,
+            deployments.accounts.voters[1].address,
+            deployments.accounts.voters[2].address,
+            deployments.accounts.voters[3].address,
+        ]);
+    });
+
+    it("isVoter", async () => {
+        expect(
+            await voteController.isVoter(proposalCreateData[0].proposalId, deployments.accounts.voters[3].address)
+        ).to.be.equal(true);
+        expect(
+            await voteController.isVoter(proposalCreateData[0].proposalId, deployments.accounts.voters[4].address)
+        ).to.be.equal(true);
+        expect(
+            await voteController.isVoter(proposalCreateData[0].proposalId, deployments.accounts.voters[5].address)
+        ).to.be.equal(true);
+        expect(
+            await voteController.isVoter(proposalCreateData[0].proposalId, deployments.accounts.users[0].address)
+        ).to.be.equal(false);
+        expect(
+            await voteController.isVoter(proposalCreateData[0].proposalId, deployments.accounts.users[1].address)
+        ).to.be.equal(false);
+        expect(
+            await voteController.isVoter(proposalCreateData[0].proposalId, deployments.accounts.users[2].address)
+        ).to.be.equal(false);
+    });
+
     it("postBallot", async () => {
         await voteController.connect(deployments.accounts.voters[0]).postBallot(proposalCreateData[0].proposalId, 0);
         await voteController.connect(deployments.accounts.voters[1]).postBallot(proposalCreateData[0].proposalId, 1);
