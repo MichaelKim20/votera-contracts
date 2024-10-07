@@ -48,6 +48,7 @@ contract AssessmentStorage is Component, IAssessmentStorage {
     ) external override onlyAssessmentController {
         require(voter != address(0x0), "E2303");
         require(_assessments[proposalId].proposalId == proposalId, "E2001");
+        require(getParticipantStorage().isVoter(proposalId, voter), "E2601");
 
         IProposalStorage.ProposalData memory proposalData = getProposalStorage().getProposal(proposalId);
         if (proposalData.period == IProposalStorage.ProposalPeriod.ASSESSMENT) {
@@ -110,6 +111,7 @@ contract AssessmentStorage is Component, IAssessmentStorage {
     ) external override onlyAssessmentController {
         require(writer != address(0x0), "E2303");
         require(_assessments[proposalId].proposalId == proposalId, "E2001");
+        require(getParticipantStorage().isVoter(proposalId, writer), "E2601");
 
         IProposalStorage.ProposalData memory proposalData = getProposalStorage().getProposal(proposalId);
         if (proposalData.period == IProposalStorage.ProposalPeriod.ASSESSMENT) {

@@ -13,6 +13,10 @@ contract VoteStorage is Component, IVoteStorage {
     bytes32[] private _keys;
     mapping(bytes32 => VoteData) private _votes;
 
+    // The difference for approval between the net percent of positive votes
+    // and the net percentage of negative votes
+    uint256 public constant approvalDiffPercent = 10;
+
     constructor(address addr) Component(addr) {
         addressStorage.setAddress(VoteraConst.VOTE_STORAGE_ID(), address(this));
     }
@@ -44,6 +48,7 @@ contract VoteStorage is Component, IVoteStorage {
     function postBallot(bytes32 proposalId, address voter, Candidate choice) external override onlyVoteController {
         require(voter != address(0x0), "E2303");
         require(_votes[proposalId].proposalId == proposalId, "E2001");
+        require(getParticipantStorage().isVoter(proposalId, voter), "E2601");
 
         IProposalStorage.ProposalData memory proposalData = getProposalStorage().getProposal(proposalId);
         if (proposalData.period == IProposalStorage.ProposalPeriod.VOTE) {
@@ -98,13 +103,15 @@ contract VoteStorage is Component, IVoteStorage {
     function getVoteResult(bytes32 proposalId) external view override returns (IProposalStorage.VoteResult) {
         require(_votes[proposalId].proposalId == proposalId, "E2001");
         uint256[3] memory summary = _votes[proposalId].summary;
-        uint256 length = _votes[proposalId].keys.length;
+        uint256 ballotCount = _votes[proposalId].keys.length;
+        uint256 voterCount = getParticipantStorage().getVoterLength(proposalId);
+        IParamStorage.ParamValue memory quorumFactor = getParamStorage().getVoteQuorumFactor();
 
-        if (length > 10) {
-            if (summary[1] > summary[2]) {
-                return IProposalStorage.VoteResult.APPROVED;
-            } else {
+        if (ballotCount * quorumFactor.multiple >= quorumFactor.value * voterCount) {
+            if ((summary[1] <= summary[2]) || ((summary[1] - summary[2]) * 100) / ballotCount < approvalDiffPercent) {
                 return IProposalStorage.VoteResult.REJECTED;
+            } else {
+                return IProposalStorage.VoteResult.APPROVED;
             }
         } else {
             return IProposalStorage.VoteResult.INVALID_QUORUM;

@@ -6,6 +6,7 @@ import { ContractUtils } from "../../src/utils/ContractUtils";
 import { AddressStorage, ParticipantStorage } from "../../typechain-types";
 import { Deployments } from "./helper/Deployments";
 
+import assert from "assert";
 import chai, { expect } from "chai";
 import { solidity } from "ethereum-waffle";
 import { VoteraComponentID } from "../../src/types";
@@ -25,8 +26,17 @@ describe("Test for ParticipantStorage", () => {
         await addressStorage.setAddress(VoteraComponentID.ASSESSMENT_CONTROLLER, deployments.accounts.owner.address);
         await addressStorage.setAddress(VoteraComponentID.RECEPTION_CONTROLLER, deployments.accounts.owner.address);
         await addressStorage.setAddress(VoteraComponentID.VOTE_CONTROLLER, deployments.accounts.owner.address);
+        await addressStorage.setAddress(VoteraComponentID.PARTICIPANT_MANAGER, deployments.accounts.owner.address);
 
         expect(await participantStorage.getLength()).to.be.equal(0);
+    });
+
+    it("addParticipant - fail", async () => {
+        await expect(
+            participantStorage
+                .connect(deployments.accounts.users[0])
+                .addParticipant(deployments.accounts.voters[0].address)
+        ).to.be.revertedWith("E1053");
     });
 
     it("addParticipant", async () => {
@@ -54,14 +64,52 @@ describe("Test for ParticipantStorage", () => {
         await expect(participantStorage.getParticipant(4)).to.be.revertedWith("E2002");
     });
 
+    it("getParticipantList", async () => {
+        assert.deepStrictEqual(await participantStorage.getParticipantList(0, 1), [
+            deployments.accounts.voters[0].address,
+        ]);
+        assert.deepStrictEqual(await participantStorage.getParticipantList(0, 2), [
+            deployments.accounts.voters[0].address,
+            deployments.accounts.voters[1].address,
+        ]);
+        assert.deepStrictEqual(await participantStorage.getParticipantList(1, 3), [
+            deployments.accounts.voters[1].address,
+            deployments.accounts.voters[2].address,
+        ]);
+        assert.deepStrictEqual(await participantStorage.getParticipantList(0, 3), [
+            deployments.accounts.voters[0].address,
+            deployments.accounts.voters[1].address,
+            deployments.accounts.voters[2].address,
+        ]);
+        assert.deepStrictEqual(await participantStorage.getParticipantList(0, 4), [
+            deployments.accounts.voters[0].address,
+            deployments.accounts.voters[1].address,
+            deployments.accounts.voters[2].address,
+        ]);
+    });
+
+    it("removeParticipant - fail", async () => {
+        await expect(
+            participantStorage
+                .connect(deployments.accounts.users[0])
+                .removeParticipant(deployments.accounts.voters[0].address)
+        ).to.be.revertedWith("E1053");
+    });
+
     it("removeParticipant", async () => {
-        await participantStorage.removeParticipant(deployments.accounts.voters[0].address);
+        await participantStorage
+            .connect(deployments.accounts.owner)
+            .removeParticipant(deployments.accounts.voters[0].address);
         expect(await participantStorage.getLength()).to.be.equal(2);
 
-        await participantStorage.removeParticipant(deployments.accounts.voters[1].address);
+        await participantStorage
+            .connect(deployments.accounts.owner)
+            .removeParticipant(deployments.accounts.voters[1].address);
         expect(await participantStorage.getLength()).to.be.equal(1);
 
-        await participantStorage.removeParticipant(deployments.accounts.voters[2].address);
+        await participantStorage
+            .connect(deployments.accounts.owner)
+            .removeParticipant(deployments.accounts.voters[2].address);
         expect(await participantStorage.getLength()).to.be.equal(0);
     });
 

@@ -8,6 +8,7 @@ import {
     AssessmentStorage,
     CommonsBudget,
     ParamStorage,
+    ParticipantManager,
     ParticipantStorage,
     ProposalStorage,
     ReceptionController,
@@ -94,6 +95,7 @@ export class Deployments {
             deployReceptionController,
             deployAssessmentController,
             deployVoteController,
+            deployParticipantManager,
         ];
         for (const elem of deployers) {
             try {
@@ -279,6 +281,24 @@ async function deployVoteController(accounts: IAccount, deployment: Deployments)
         const contract = (await factory
             .connect(accounts.deployer)
             .deploy(addressStorage.address)) as AssessmentController;
+        await contract.deployed();
+        await contract.deployTransaction.wait();
+
+        deployment.addContract(contractName, contract.address, contract);
+        console.log(`Deployed ${contractName} to ${contract.address}`);
+    }
+}
+
+async function deployParticipantManager(accounts: IAccount, deployment: Deployments) {
+    const contractName = "ParticipantManager";
+    console.log(`Deploy ${contractName}...`);
+
+    const addressStorage = deployment.getContract("AddressStorage") as AddressStorage;
+    if (addressStorage !== undefined) {
+        const factory = await ethers.getContractFactory("ParticipantManager");
+        const contract = (await factory
+            .connect(accounts.deployer)
+            .deploy(addressStorage.address)) as ParticipantManager;
         await contract.deployed();
         await contract.deployTransaction.wait();
 

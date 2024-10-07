@@ -5,7 +5,7 @@ import "@openzeppelin/hardhat-upgrades";
 import { Candidate, ProposalPeriod, ProposalType } from "../../src/types";
 import { Amount } from "../../src/utils/Amount";
 import { ContractUtils } from "../../src/utils/ContractUtils";
-import { AssessmentController, ReceptionController, VoteController } from "../../typechain-types";
+import { AssessmentController, ParticipantManager, ReceptionController, VoteController } from "../../typechain-types";
 import { Deployments } from "./helper/Deployments";
 
 import { time } from "@nomicfoundation/hardhat-network-helpers";
@@ -25,6 +25,7 @@ describe("Test for Transition", () => {
     let assessmentController: AssessmentController;
     let voteController: VoteController;
     let proposalDataStruct: IProposalStorage.ProposalDataStructOutput;
+    let participantManager: ParticipantManager;
 
     const proposalData = {
         proposalType: ProposalType.FUND,
@@ -42,8 +43,14 @@ describe("Test for Transition", () => {
         receptionController = deployments.getContract("ReceptionController") as ReceptionController;
         assessmentController = deployments.getContract("AssessmentController") as AssessmentController;
         voteController = deployments.getContract("VoteController") as VoteController;
+        participantManager = deployments.getContract("ParticipantManager") as ParticipantManager;
 
         expect(await receptionController.getLength()).to.be.equal(0);
+    });
+
+    it("addParticipant", async () => {
+        for (const voter of deployments.accounts.voters)
+            await participantManager.connect(deployments.accounts.owner).addParticipant(voter.address);
     });
 
     it("createProposal", async () => {

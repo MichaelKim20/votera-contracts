@@ -22,13 +22,13 @@ contract ParticipantStorage is Component, IParticipantStorage {
         return _participants[idx];
     }
 
-    function addParticipant(address item) external override {
+    function addParticipant(address item) external override onlyParticipantManager {
         require(item != address(0x0), "E2101");
         _participants.push(item);
         _indexes[item] = _participants.length - 1;
     }
 
-    function removeParticipant(address item) external override {
+    function removeParticipant(address item) external override onlyParticipantManager {
         require(item != address(0x0), "E2101");
         uint256 idx = _indexes[item];
         if (_participants[idx] == item) {

@@ -13,6 +13,8 @@ import "../controller/IVoteController.sol";
 
 import "../service/ICommonsBudget.sol";
 
+import "../manager/IParticipantManager.sol";
+
 import "./AddressStorage.sol";
 
 import "../lib/VoteraConst.sol";
@@ -50,6 +52,11 @@ contract Component {
         _;
     }
 
+    modifier onlyParticipantManager() {
+        require(msg.sender == addressStorage.getAddress(VoteraConst.PARTICIPANT_MANAGER_ID()), "E1053");
+        _;
+    }
+
     function getAssessmentStorage() internal view returns (IAssessmentStorage) {
         return IAssessmentStorage(addressStorage.getAddress(VoteraConst.ASSESSMENT_STORAGE_ID()));
     }
@@ -84,5 +91,9 @@ contract Component {
 
     function getCommonsBudget() internal view returns (ICommonsBudget) {
         return ICommonsBudget(addressStorage.getAddress(VoteraConst.COMMONS_BUDGET_ID()));
+    }
+
+    function getParticipantManager() internal view returns (IParticipantManager) {
+        return IParticipantManager(addressStorage.getAddress(VoteraConst.PARTICIPANT_MANAGER_ID()));
     }
 }

@@ -4,7 +4,7 @@ import "@openzeppelin/hardhat-upgrades";
 
 import { ProposalType } from "../../src/types";
 import { ContractUtils } from "../../src/utils/ContractUtils";
-import { AssessmentController, ReceptionController } from "../../typechain-types";
+import { AssessmentController, ParticipantManager, ReceptionController } from "../../typechain-types";
 import { Deployments } from "./helper/Deployments";
 
 import { BigNumber } from "@ethersproject/bignumber";
@@ -19,6 +19,7 @@ describe("Test for AssessmentController", () => {
     const deployments = new Deployments();
     let receptionController: ReceptionController;
     let assessmentController: AssessmentController;
+    let participantManager: ParticipantManager;
 
     const proposalCreateData = {
         proposalType: ProposalType.FUND,
@@ -35,12 +36,18 @@ describe("Test for AssessmentController", () => {
         await deployments.doDeployAll();
         receptionController = deployments.getContract("ReceptionController") as ReceptionController;
         assessmentController = deployments.getContract("AssessmentController") as AssessmentController;
+        participantManager = deployments.getContract("ParticipantManager") as ParticipantManager;
 
         expect(await receptionController.getLength()).to.be.equal(0);
     });
 
     it("isAvailableProposalId", async () => {
         expect(await receptionController.isAvailableProposalId(proposalCreateData.proposalId)).to.be.equal(true);
+    });
+
+    it("addParticipant", async () => {
+        for (const voter of deployments.accounts.voters)
+            await participantManager.connect(deployments.accounts.owner).addParticipant(voter.address);
     });
 
     it("createProposal", async () => {
