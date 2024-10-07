@@ -16,9 +16,9 @@ contract AssessmentController is Component, IAssessmentController {
         return getAssessmentStorage().getSummary(proposalId);
     }
 
-    function setBallot(bytes32 proposalId, uint256[5] calldata items) external override {
+    function postBallot(bytes32 proposalId, uint256[5] calldata items) external override {
         getProposalStorage().transition(proposalId);
-        getAssessmentStorage().setBallot(proposalId, msg.sender, items);
+        getAssessmentStorage().postBallot(proposalId, msg.sender, items);
     }
 
     function getBallot(
@@ -40,9 +40,9 @@ contract AssessmentController is Component, IAssessmentController {
         return getAssessmentStorage().getBallotLength(proposalId);
     }
 
-    function addComment(bytes32 proposalId, string calldata message) external override {
+    function postComment(bytes32 proposalId, string calldata message) external override {
         getProposalStorage().transition(proposalId);
-        getAssessmentStorage().addComment(proposalId, msg.sender, message);
+        getAssessmentStorage().postComment(proposalId, msg.sender, message);
     }
 
     function getCommentList(

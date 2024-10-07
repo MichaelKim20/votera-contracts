@@ -55,17 +55,20 @@ contract ProposalStorage is Component, IProposalStorage {
         _keys.push(data.proposalId);
     }
 
-    function getItemById(bytes32 proposalId) external view override returns (ProposalData memory) {
+    function getProposal(bytes32 proposalId) external view override returns (ProposalData memory) {
         require(_proposals[proposalId].proposalId == proposalId, "E2001");
         return _proposals[proposalId];
     }
 
-    function getItemByIndex(uint256 idx) external view override returns (ProposalData memory) {
+    function getProposalByIndex(uint256 idx) external view override returns (ProposalData memory) {
         require(idx < _keys.length, "E2002");
         return _proposals[_keys[idx]];
     }
 
-    function getItemList(uint256 startIndex, uint256 endIndex) external view override returns (ProposalData[] memory) {
+    function getProposalList(
+        uint256 startIndex,
+        uint256 endIndex
+    ) external view override returns (ProposalData[] memory) {
         uint256 length = _keys.length;
         uint256 first;
         uint256 last;
@@ -122,7 +125,7 @@ contract ProposalStorage is Component, IProposalStorage {
         if (proposal.period == ProposalPeriod.ASSESSMENT) {
             if (proposal.endAssess < block.timestamp) {
                 proposal.states == ProposalStates.FINISHED_ASSESSMENT;
-                proposal.assessmentResult = getAssessmentStorage().countVote(proposalId);
+                proposal.assessmentResult = getAssessmentStorage().getAssessmentResult(proposalId);
                 if (proposal.assessmentResult == AssessmentResult.APPROVED) {
                     proposal.period = ProposalPeriod.VOTE;
                 } else {
@@ -134,7 +137,7 @@ contract ProposalStorage is Component, IProposalStorage {
         if (proposal.period == ProposalPeriod.VOTE) {
             if (proposal.endVote < block.timestamp) {
                 proposal.states == ProposalStates.FINISHED_VOTE;
-                proposal.voteResult = getVoteStorage().countVote(proposalId);
+                proposal.voteResult = getVoteStorage().getVoteResult(proposalId);
 
                 if (proposal.voteResult == VoteResult.APPROVED) {
                     proposal.period = ProposalPeriod.WITHDRAWAL;

@@ -67,7 +67,9 @@ describe("Test for ReceptionController - Business proposal ", () => {
     it("createProposal - insufficient", async () => {
         const fee = proposalCreateData[0].fundAmount.div(1000).sub(BOACoin.make(1).value);
         await expect(
-            receptionController.connect(deployments.accounts.owner).addProposal(proposalCreateData[0], { value: fee })
+            receptionController
+                .connect(deployments.accounts.owner)
+                .createProposal(proposalCreateData[0], { value: fee })
         ).to.be.revertedWith("E3001");
     });
 
@@ -77,7 +79,7 @@ describe("Test for ReceptionController - Business proposal ", () => {
         const fee = proposalCreateData[0].fundAmount.div(1000);
         await receptionController
             .connect(deployments.accounts.owner)
-            .addProposal(proposalCreateData[0], { value: fee });
+            .createProposal(proposalCreateData[0], { value: fee });
         expect(await receptionController.isAvailableProposalId(proposalCreateData[0].proposalId)).to.be.equal(false);
 
         const balance2 = await ethers.provider.getBalance(commonsBudget.address);
@@ -89,7 +91,7 @@ describe("Test for ReceptionController - Business proposal ", () => {
     });
 
     it("getVoterByIndex", async () => {
-        expect((await receptionController.getProposalById(proposalCreateData[0].proposalId)).proposalId).to.be.equal(
+        expect((await receptionController.getProposal(proposalCreateData[0].proposalId)).proposalId).to.be.equal(
             proposalCreateData[0].proposalId
         );
     });
@@ -102,7 +104,7 @@ describe("Test for ReceptionController - Business proposal ", () => {
 
     it("not exists item", async () => {
         const notExistId = ContractUtils.getRandomId();
-        await expect(receptionController.getProposalById(notExistId)).to.be.revertedWith("E2001");
+        await expect(receptionController.getProposal(notExistId)).to.be.revertedWith("E2001");
         const notExistIndex = (await receptionController.getLength()).toNumber() + 1;
         await expect(receptionController.getProposalByIndex(notExistIndex)).to.be.revertedWith("E2002");
     });
@@ -111,12 +113,12 @@ describe("Test for ReceptionController - Business proposal ", () => {
         const fee1 = proposalCreateData[1].fundAmount.div(1000);
         await receptionController
             .connect(deployments.accounts.owner)
-            .addProposal(proposalCreateData[1], { value: fee1 });
+            .createProposal(proposalCreateData[1], { value: fee1 });
         expect(await receptionController.isAvailableProposalId(proposalCreateData[1].proposalId)).to.be.equal(false);
         const fee2 = proposalCreateData[2].fundAmount.div(1000);
         await receptionController
             .connect(deployments.accounts.owner)
-            .addProposal(proposalCreateData[2], { value: fee2 });
+            .createProposal(proposalCreateData[2], { value: fee2 });
         expect(await receptionController.isAvailableProposalId(proposalCreateData[2].proposalId)).to.be.equal(false);
     });
 
@@ -200,7 +202,9 @@ describe("Test for ReceptionController - System proposal ", () => {
     it("createProposal - insufficient", async () => {
         const fee = BOACoin.make(99).value;
         await expect(
-            receptionController.connect(deployments.accounts.owner).addProposal(proposalCreateData[0], { value: fee })
+            receptionController
+                .connect(deployments.accounts.owner)
+                .createProposal(proposalCreateData[0], { value: fee })
         ).to.be.revertedWith("E3001");
     });
 
@@ -210,7 +214,7 @@ describe("Test for ReceptionController - System proposal ", () => {
         const fee = BOACoin.make(100).value;
         await receptionController
             .connect(deployments.accounts.owner)
-            .addProposal(proposalCreateData[0], { value: fee });
+            .createProposal(proposalCreateData[0], { value: fee });
         expect(await receptionController.isAvailableProposalId(proposalCreateData[0].proposalId)).to.be.equal(false);
 
         const balance2 = await ethers.provider.getBalance(commonsBudget.address);
@@ -222,7 +226,7 @@ describe("Test for ReceptionController - System proposal ", () => {
     });
 
     it("getVoterByIndex", async () => {
-        expect((await receptionController.getProposalById(proposalCreateData[0].proposalId)).proposalId).to.be.equal(
+        expect((await receptionController.getProposal(proposalCreateData[0].proposalId)).proposalId).to.be.equal(
             proposalCreateData[0].proposalId
         );
     });
@@ -235,7 +239,7 @@ describe("Test for ReceptionController - System proposal ", () => {
 
     it("not exists item", async () => {
         const notExistId = ContractUtils.getRandomId();
-        await expect(receptionController.getProposalById(notExistId)).to.be.revertedWith("E2001");
+        await expect(receptionController.getProposal(notExistId)).to.be.revertedWith("E2001");
         const notExistIndex = (await receptionController.getLength()).toNumber() + 1;
         await expect(receptionController.getProposalByIndex(notExistIndex)).to.be.revertedWith("E2002");
     });
@@ -244,12 +248,12 @@ describe("Test for ReceptionController - System proposal ", () => {
         const fee1 = BOACoin.make(100).value;
         await receptionController
             .connect(deployments.accounts.owner)
-            .addProposal(proposalCreateData[1], { value: fee1 });
+            .createProposal(proposalCreateData[1], { value: fee1 });
         expect(await receptionController.isAvailableProposalId(proposalCreateData[1].proposalId)).to.be.equal(false);
         const fee2 = BOACoin.make(100).value;
         await receptionController
             .connect(deployments.accounts.owner)
-            .addProposal(proposalCreateData[2], { value: fee2 });
+            .createProposal(proposalCreateData[2], { value: fee2 });
         expect(await receptionController.isAvailableProposalId(proposalCreateData[2].proposalId)).to.be.equal(false);
     });
 

@@ -16,7 +16,7 @@ contract ReceptionController is Component, IReceptionController {
         return getProposalStorage().isAvailableProposalId(proposalId);
     }
 
-    function addProposal(ProposalCreateData calldata data) external payable override {
+    function createProposal(ProposalCreateData calldata data) external payable override {
         uint256 appropriateFee;
         if (data.proposalType == IProposalStorage.ProposalType.SYSTEM) {
             IParamStorage.ParamValue memory value = getParamStorage().getSystemProposalFee();
@@ -42,19 +42,19 @@ contract ReceptionController is Component, IReceptionController {
         getVoteStorage().createVote(createData.proposalId);
     }
 
-    function getProposalById(bytes32 proposalId) external view override returns (IProposalStorage.ProposalData memory) {
-        return getProposalStorage().getItemById(proposalId);
+    function getProposal(bytes32 proposalId) external view override returns (IProposalStorage.ProposalData memory) {
+        return getProposalStorage().getProposal(proposalId);
     }
 
     function getProposalByIndex(uint256 idx) external view override returns (IProposalStorage.ProposalData memory) {
-        return getProposalStorage().getItemByIndex(idx);
+        return getProposalStorage().getProposalByIndex(idx);
     }
 
     function getProposalList(
         uint256 startIndex,
         uint256 endIndex
     ) external view override returns (IProposalStorage.ProposalData[] memory) {
-        return getProposalStorage().getItemList(startIndex, endIndex);
+        return getProposalStorage().getProposalList(startIndex, endIndex);
     }
 
     function getLength() external view override returns (uint256) {

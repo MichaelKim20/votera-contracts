@@ -28,7 +28,7 @@ interface IVoteStorage {
     function getLength() external view returns (uint256);
 
     function getSummary(bytes32 proposalId) external view returns (uint256[3] memory);
-    function setBallot(bytes32 proposalId, address voter, Candidate choice) external;
+    function postBallot(bytes32 proposalId, address voter, Candidate choice) external;
     function getBallot(bytes32 proposalId, address voter) external view returns (BallotData memory);
     function getBallotList(
         bytes32 proposalId,
@@ -37,5 +37,5 @@ interface IVoteStorage {
     ) external view returns (BallotData[] memory);
     function getBallotLength(bytes32 proposalId) external view returns (uint256);
 
-    function countVote(bytes32 proposalId) external view returns (IProposalStorage.VoteResult);
+    function getVoteResult(bytes32 proposalId) external view returns (IProposalStorage.VoteResult);
 }

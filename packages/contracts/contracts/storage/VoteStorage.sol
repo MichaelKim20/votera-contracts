@@ -37,11 +37,11 @@ contract VoteStorage is Component, IVoteStorage {
         return _votes[proposalId].summary;
     }
 
-    function setBallot(bytes32 proposalId, address voter, Candidate choice) external override onlyVoteController {
+    function postBallot(bytes32 proposalId, address voter, Candidate choice) external override onlyVoteController {
         require(voter != address(0x0), "E2303");
         require(_votes[proposalId].proposalId == proposalId, "E2001");
 
-        IProposalStorage.ProposalData memory proposalData = getProposalStorage().getItemById(proposalId);
+        IProposalStorage.ProposalData memory proposalData = getProposalStorage().getProposal(proposalId);
         if (proposalData.period == IProposalStorage.ProposalPeriod.VOTE) {
             BallotData storage ballot = _votes[proposalId].ballots[voter];
             if (ballot.voter == voter) {
@@ -91,7 +91,7 @@ contract VoteStorage is Component, IVoteStorage {
         return _votes[proposalId].keys.length;
     }
 
-    function countVote(bytes32 proposalId) external view override returns (IProposalStorage.VoteResult) {
+    function getVoteResult(bytes32 proposalId) external view override returns (IProposalStorage.VoteResult) {
         require(_votes[proposalId].proposalId == proposalId, "E2001");
         uint256[3] memory summary = _votes[proposalId].summary;
         uint256 length = _votes[proposalId].keys.length;

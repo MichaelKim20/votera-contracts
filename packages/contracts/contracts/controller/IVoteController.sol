@@ -5,7 +5,7 @@ import "../storage/IVoteStorage.sol";
 
 interface IVoteController {
     function getSummary(bytes32 proposalId) external view returns (uint256[3] memory);
-    function setBallot(bytes32 proposalId, IVoteStorage.Candidate choice) external;
+    function postBallot(bytes32 proposalId, IVoteStorage.Candidate choice) external;
     function getBallot(bytes32 proposalId, address voter) external view returns (IVoteStorage.BallotData memory);
     function getBallotList(
         bytes32 proposalId,

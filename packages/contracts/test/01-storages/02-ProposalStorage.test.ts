@@ -76,21 +76,21 @@ describe("Test for ProposalStorage", () => {
         expect(await proposalStorage.getLength()).to.be.equal(1);
     });
 
-    it("getVoterByIndex", async () => {
-        expect((await proposalStorage.getItemById(proposalCreateData[0].proposalId)).proposalId).to.be.equal(
+    it("getProposal", async () => {
+        expect((await proposalStorage.getProposal(proposalCreateData[0].proposalId)).proposalId).to.be.equal(
             proposalCreateData[0].proposalId
         );
     });
 
-    it("getItemByIndex", async () => {
-        expect((await proposalStorage.getItemByIndex(0)).proposalId).to.be.equal(proposalCreateData[0].proposalId);
+    it("getProposalByIndex", async () => {
+        expect((await proposalStorage.getProposalByIndex(0)).proposalId).to.be.equal(proposalCreateData[0].proposalId);
     });
 
     it("not exists item", async () => {
         const notExistId = ContractUtils.getRandomId();
-        await expect(proposalStorage.getItemById(notExistId)).to.be.revertedWith("E2001");
+        await expect(proposalStorage.getProposal(notExistId)).to.be.revertedWith("E2001");
         const notExistIndex = (await proposalStorage.getLength()).toNumber() + 1;
-        await expect(proposalStorage.getItemByIndex(notExistIndex)).to.be.revertedWith("E2002");
+        await expect(proposalStorage.getProposalByIndex(notExistIndex)).to.be.revertedWith("E2002");
     });
 
     it("createProposal others", async () => {
@@ -100,27 +100,27 @@ describe("Test for ProposalStorage", () => {
         expect(await proposalStorage.isAvailableProposalId(proposalCreateData[2].proposalId)).to.be.equal(false);
     });
 
-    it("getItemList", async () => {
-        expect((await proposalStorage.getItemList(0, 1)).map((m) => m.title)).to.have.all.members([
+    it("getProposalList", async () => {
+        expect((await proposalStorage.getProposalList(0, 1)).map((m) => m.title)).to.have.all.members([
             proposalCreateData[0].title,
         ]);
-        expect((await proposalStorage.getItemList(0, 2)).map((m) => m.title)).to.have.all.members([
+        expect((await proposalStorage.getProposalList(0, 2)).map((m) => m.title)).to.have.all.members([
             proposalCreateData[0].title,
             proposalCreateData[1].title,
         ]);
-        expect((await proposalStorage.getItemList(1, 2)).map((m) => m.title)).to.have.all.members([
+        expect((await proposalStorage.getProposalList(1, 2)).map((m) => m.title)).to.have.all.members([
             proposalCreateData[1].title,
         ]);
-        expect((await proposalStorage.getItemList(1, 3)).map((m) => m.title)).to.have.all.members([
+        expect((await proposalStorage.getProposalList(1, 3)).map((m) => m.title)).to.have.all.members([
             proposalCreateData[1].title,
             proposalCreateData[2].title,
         ]);
-        expect((await proposalStorage.getItemList(0, 3)).map((m) => m.title)).to.have.all.members([
+        expect((await proposalStorage.getProposalList(0, 3)).map((m) => m.title)).to.have.all.members([
             proposalCreateData[0].title,
             proposalCreateData[1].title,
             proposalCreateData[2].title,
         ]);
-        expect((await proposalStorage.getItemList(0, 4)).map((m) => m.title)).to.have.all.members([
+        expect((await proposalStorage.getProposalList(0, 4)).map((m) => m.title)).to.have.all.members([
             proposalCreateData[0].title,
             proposalCreateData[1].title,
             proposalCreateData[2].title,

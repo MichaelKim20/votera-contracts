@@ -45,12 +45,12 @@ describe("Test for VoteController", () => {
         expect(await receptionController.isAvailableProposalId(proposalCreateData[0].proposalId)).to.be.equal(true);
     });
 
-    it("addProposal", async () => {
+    it("createProposal", async () => {
         const fee = proposalCreateData[0].fundAmount.div(1000);
         expect(await receptionController.isAvailableProposalId(proposalCreateData[0].proposalId)).to.be.equal(true);
         await receptionController
             .connect(deployments.accounts.owner)
-            .addProposal(proposalCreateData[0], { value: fee });
+            .createProposal(proposalCreateData[0], { value: fee });
         expect(await receptionController.isAvailableProposalId(proposalCreateData[0].proposalId)).to.be.equal(false);
     });
 
@@ -58,10 +58,10 @@ describe("Test for VoteController", () => {
         expect(await receptionController.getLength()).to.be.equal(1);
     });
 
-    it("setBallot", async () => {
-        await voteController.connect(deployments.accounts.voters[0]).setBallot(proposalCreateData[0].proposalId, 0);
-        await voteController.connect(deployments.accounts.voters[1]).setBallot(proposalCreateData[0].proposalId, 1);
-        await voteController.connect(deployments.accounts.voters[2]).setBallot(proposalCreateData[0].proposalId, 2);
+    it("postBallot", async () => {
+        await voteController.connect(deployments.accounts.voters[0]).postBallot(proposalCreateData[0].proposalId, 0);
+        await voteController.connect(deployments.accounts.voters[1]).postBallot(proposalCreateData[0].proposalId, 1);
+        await voteController.connect(deployments.accounts.voters[2]).postBallot(proposalCreateData[0].proposalId, 2);
     });
 
     it("getBallot", async () => {

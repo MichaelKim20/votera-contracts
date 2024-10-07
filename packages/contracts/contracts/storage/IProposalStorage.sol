@@ -72,9 +72,9 @@ interface IProposalStorage {
 
     function isAvailableProposalId(bytes32 proposalId) external view returns (bool);
     function createProposal(ProposalCreateData calldata data) external;
-    function getItemById(bytes32 proposalId) external view returns (ProposalData memory);
-    function getItemByIndex(uint256 idx) external view returns (ProposalData memory);
-    function getItemList(uint256 startIndex, uint256 endIndex) external view returns (ProposalData[] memory);
+    function getProposal(bytes32 proposalId) external view returns (ProposalData memory);
+    function getProposalByIndex(uint256 idx) external view returns (ProposalData memory);
+    function getProposalList(uint256 startIndex, uint256 endIndex) external view returns (ProposalData[] memory);
     function getLength() external view returns (uint256);
 
     function transition(bytes32 proposalId) external;

@@ -43,9 +43,11 @@ describe("Test for AssessmentController", () => {
         expect(await receptionController.isAvailableProposalId(proposalCreateData.proposalId)).to.be.equal(true);
     });
 
-    it("addProposal", async () => {
+    it("createProposal", async () => {
         const fee = proposalCreateData.fundAmount.div(1000);
-        await receptionController.connect(deployments.accounts.owner).addProposal(proposalCreateData, { value: fee });
+        await receptionController
+            .connect(deployments.accounts.owner)
+            .createProposal(proposalCreateData, { value: fee });
         expect(await receptionController.isAvailableProposalId(proposalCreateData.proposalId)).to.be.equal(false);
     });
 
@@ -53,16 +55,16 @@ describe("Test for AssessmentController", () => {
         expect(await receptionController.getLength()).to.be.equal(1);
     });
 
-    it("setBallot", async () => {
+    it("postBallot", async () => {
         await assessmentController
             .connect(deployments.accounts.voters[0])
-            .setBallot(proposalCreateData.proposalId, [5, 5, 5, 5, 5]);
+            .postBallot(proposalCreateData.proposalId, [5, 5, 5, 5, 5]);
         await assessmentController
             .connect(deployments.accounts.voters[1])
-            .setBallot(proposalCreateData.proposalId, [6, 6, 6, 6, 6]);
+            .postBallot(proposalCreateData.proposalId, [6, 6, 6, 6, 6]);
         await assessmentController
             .connect(deployments.accounts.voters[2])
-            .setBallot(proposalCreateData.proposalId, [7, 7, 7, 7, 7]);
+            .postBallot(proposalCreateData.proposalId, [7, 7, 7, 7, 7]);
     });
 
     it("getBallot", async () => {
@@ -162,16 +164,16 @@ describe("Test for AssessmentController", () => {
         );
     });
 
-    it("addComment", async () => {
+    it("postComment", async () => {
         await assessmentController
             .connect(deployments.accounts.voters[0])
-            .addComment(proposalCreateData.proposalId, "0");
+            .postComment(proposalCreateData.proposalId, "0");
         await assessmentController
             .connect(deployments.accounts.voters[1])
-            .addComment(proposalCreateData.proposalId, "1");
+            .postComment(proposalCreateData.proposalId, "1");
         await assessmentController
             .connect(deployments.accounts.voters[2])
-            .addComment(proposalCreateData.proposalId, "2");
+            .postComment(proposalCreateData.proposalId, "2");
     });
 
     it("getCommentLength", async () => {

@@ -6,7 +6,7 @@ import "../storage/IAssessmentStorage.sol";
 interface IAssessmentController {
     function getSummary(bytes32 proposalId) external view returns (uint256[5] memory);
 
-    function setBallot(bytes32 proposalId, uint256[5] calldata items) external;
+    function postBallot(bytes32 proposalId, uint256[5] calldata items) external;
     function getBallot(bytes32 proposalId, address voter) external view returns (IAssessmentStorage.BallotData memory);
     function getBallotList(
         bytes32 proposalId,
@@ -15,7 +15,7 @@ interface IAssessmentController {
     ) external view returns (IAssessmentStorage.BallotData[] memory);
     function getBallotLength(bytes32 proposalId) external view returns (uint256);
 
-    function addComment(bytes32 proposalId, string calldata message) external;
+    function postComment(bytes32 proposalId, string calldata message) external;
     function getCommentList(
         bytes32 proposalId,
         uint256 startIndex,

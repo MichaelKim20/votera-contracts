@@ -65,16 +65,16 @@ describe("Test for VoteStorage", () => {
         expect(await voteStorage.getLength()).to.be.equal(1);
     });
 
-    it("setBallot", async () => {
+    it("postBallot", async () => {
         await voteStorage
             .connect(deployments.accounts.owner)
-            .setBallot(proposalCreateData.proposalId, deployments.accounts.voters[0].address, 0);
+            .postBallot(proposalCreateData.proposalId, deployments.accounts.voters[0].address, 0);
         await voteStorage
             .connect(deployments.accounts.owner)
-            .setBallot(proposalCreateData.proposalId, deployments.accounts.voters[1].address, 1);
+            .postBallot(proposalCreateData.proposalId, deployments.accounts.voters[1].address, 1);
         await voteStorage
             .connect(deployments.accounts.owner)
-            .setBallot(proposalCreateData.proposalId, deployments.accounts.voters[2].address, 2);
+            .postBallot(proposalCreateData.proposalId, deployments.accounts.voters[2].address, 2);
     });
 
     it("getBallot", async () => {

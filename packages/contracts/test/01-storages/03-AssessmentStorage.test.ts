@@ -65,16 +65,16 @@ describe("Test for AssessmentStorage", () => {
         expect(await assessmentStorage.getLength()).to.be.equal(1);
     });
 
-    it("setBallot", async () => {
+    it("postBallot", async () => {
         await assessmentStorage
             .connect(deployments.accounts.owner)
-            .setBallot(proposalCreateData.proposalId, deployments.accounts.voters[0].address, [5, 5, 5, 5, 5]);
+            .postBallot(proposalCreateData.proposalId, deployments.accounts.voters[0].address, [5, 5, 5, 5, 5]);
         await assessmentStorage
             .connect(deployments.accounts.owner)
-            .setBallot(proposalCreateData.proposalId, deployments.accounts.voters[1].address, [6, 6, 6, 6, 6]);
+            .postBallot(proposalCreateData.proposalId, deployments.accounts.voters[1].address, [6, 6, 6, 6, 6]);
         await assessmentStorage
             .connect(deployments.accounts.owner)
-            .setBallot(proposalCreateData.proposalId, deployments.accounts.voters[2].address, [7, 7, 7, 7, 7]);
+            .postBallot(proposalCreateData.proposalId, deployments.accounts.voters[2].address, [7, 7, 7, 7, 7]);
     });
 
     it("getBallot", async () => {
@@ -150,16 +150,16 @@ describe("Test for AssessmentStorage", () => {
         );
     });
 
-    it("addComment", async () => {
+    it("postComment", async () => {
         await assessmentStorage
             .connect(deployments.accounts.owner)
-            .addComment(proposalCreateData.proposalId, deployments.accounts.voters[0].address, "0");
+            .postComment(proposalCreateData.proposalId, deployments.accounts.voters[0].address, "0");
         await assessmentStorage
             .connect(deployments.accounts.owner)
-            .addComment(proposalCreateData.proposalId, deployments.accounts.voters[1].address, "1");
+            .postComment(proposalCreateData.proposalId, deployments.accounts.voters[1].address, "1");
         await assessmentStorage
             .connect(deployments.accounts.owner)
-            .addComment(proposalCreateData.proposalId, deployments.accounts.voters[2].address, "2");
+            .postComment(proposalCreateData.proposalId, deployments.accounts.voters[2].address, "2");
     });
 
     it("getCommentLength", async () => {

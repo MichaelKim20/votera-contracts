@@ -15,8 +15,8 @@ interface IReceptionController {
     }
 
     function isAvailableProposalId(bytes32 proposalId) external view returns (bool);
-    function addProposal(ProposalCreateData calldata data) external payable;
-    function getProposalById(bytes32 proposalId) external view returns (IProposalStorage.ProposalData memory);
+    function createProposal(ProposalCreateData calldata data) external payable;
+    function getProposal(bytes32 proposalId) external view returns (IProposalStorage.ProposalData memory);
     function getProposalByIndex(uint256 idx) external view returns (IProposalStorage.ProposalData memory);
     function getProposalList(
         uint256 startIndex,

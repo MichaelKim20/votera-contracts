@@ -46,10 +46,10 @@ describe("Test for Transition", () => {
         expect(await receptionController.getLength()).to.be.equal(0);
     });
 
-    it("addProposal", async () => {
+    it("createProposal", async () => {
         const fee = proposalData.fundAmount.div(1000);
         expect(await receptionController.isAvailableProposalId(proposalData.proposalId)).to.be.equal(true);
-        await receptionController.connect(deployments.accounts.owner).addProposal(proposalData, { value: fee });
+        await receptionController.connect(deployments.accounts.owner).createProposal(proposalData, { value: fee });
         expect(await receptionController.isAvailableProposalId(proposalData.proposalId)).to.be.equal(false);
     });
 
@@ -58,7 +58,7 @@ describe("Test for Transition", () => {
     });
 
     it("check period", async () => {
-        proposalDataStruct = await receptionController.getProposalById(proposalData.proposalId);
+        proposalDataStruct = await receptionController.getProposal(proposalData.proposalId);
         expect(proposalDataStruct.endAssess.sub(proposalDataStruct.beginAssess).toNumber()).to.be.equal(
             proposalData.assessmentPeriod.toNumber() * 86400
         );
@@ -67,9 +67,9 @@ describe("Test for Transition", () => {
         );
     });
 
-    it("setBallot", async () => {
+    it("postBallot", async () => {
         for (const voter of deployments.accounts.voters) {
-            await assessmentController.connect(voter).setBallot(proposalData.proposalId, [5, 5, 5, 5, 5]);
+            await assessmentController.connect(voter).postBallot(proposalData.proposalId, [5, 5, 5, 5, 5]);
         }
     });
 
@@ -83,9 +83,9 @@ describe("Test for Transition", () => {
         }
     });
 
-    it("setBallot", async () => {
+    it("postBallot", async () => {
         for (const voter of deployments.accounts.voters) {
-            await assessmentController.connect(voter).setBallot(proposalData.proposalId, [6, 6, 6, 6, 6]);
+            await assessmentController.connect(voter).postBallot(proposalData.proposalId, [6, 6, 6, 6, 6]);
         }
     });
 
@@ -119,9 +119,9 @@ describe("Test for Transition", () => {
         expect(await receptionController.getPeriod(proposalData.proposalId)).to.be.equal(ProposalPeriod.VOTE);
     });
 
-    it("setBallot Assessment", async () => {
+    it("postBallot Assessment", async () => {
         for (const voter of deployments.accounts.voters) {
-            await voteController.connect(voter).setBallot(proposalData.proposalId, Candidate.YES);
+            await voteController.connect(voter).postBallot(proposalData.proposalId, Candidate.YES);
         }
     });
 
