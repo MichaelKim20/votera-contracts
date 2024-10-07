@@ -116,7 +116,7 @@ contract ProposalStorage is Component, IProposalStorage {
             }
         }
         if (period == ProposalPeriod.WITHDRAWAL) {
-            if (proposal.withdrawalStatus == WithdrawalStates.FINISHED) {
+            if (proposal.withdrawalStates == WithdrawalStates.FINISHED) {
                 period = ProposalPeriod.FINISHED;
             }
         }
@@ -153,10 +153,23 @@ contract ProposalStorage is Component, IProposalStorage {
         }
 
         if (proposal.period == ProposalPeriod.WITHDRAWAL) {
-            if (proposal.withdrawalStatus == WithdrawalStates.FINISHED) {
+            if (proposal.withdrawalStates == WithdrawalStates.FINISHED) {
                 proposal.states == ProposalStates.FINISHED_WITHDRAWAL;
                 proposal.period = ProposalPeriod.FINISHED;
             }
         }
+    }
+
+    function withdrawn(bytes32 proposalId) external override onlyCommonsBudget {
+        require(_proposals[proposalId].proposalId == proposalId, "E2001");
+        ProposalData storage proposal = _proposals[proposalId];
+
+        require(proposal.proposalType == ProposalType.FUND, "E2021");
+        require(proposal.period == ProposalPeriod.WITHDRAWAL, "E2022");
+        require(proposal.withdrawalStates == WithdrawalStates.NONE, "E2023");
+
+        proposal.withdrawalStates = WithdrawalStates.FINISHED;
+        proposal.states == ProposalStates.FINISHED_WITHDRAWAL;
+        proposal.period = ProposalPeriod.FINISHED;
     }
 }

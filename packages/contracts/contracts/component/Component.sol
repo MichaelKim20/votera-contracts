@@ -57,6 +57,11 @@ contract Component {
         _;
     }
 
+    modifier onlyCommonsBudget() {
+        require(msg.sender == addressStorage.getAddress(VoteraConst.COMMONS_BUDGET_ID()), "E1053");
+        _;
+    }
+
     function getAssessmentStorage() internal view returns (IAssessmentStorage) {
         return IAssessmentStorage(addressStorage.getAddress(VoteraConst.ASSESSMENT_STORAGE_ID()));
     }

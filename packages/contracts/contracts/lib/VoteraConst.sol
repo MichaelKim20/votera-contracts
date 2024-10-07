@@ -12,6 +12,7 @@ library VoteraConst {
     string public constant _PROPOSAL_STORAGE_ID = "ProposalStorage";
     string public constant _VOTE_STORAGE_ID = "VoteStorage";
     string public constant _PARTICIPANT_MANAGER_ID = "ParticipantManager";
+    string public constant _WITHDRAWAL_MANAGER_ID = "WithdrawalManager";
 
     function ASSESSMENT_CONTROLLER_ID() internal pure returns (string memory) {
         return _ASSESSMENT_CONTROLLER_ID;
@@ -51,5 +52,9 @@ library VoteraConst {
 
     function PARTICIPANT_MANAGER_ID() internal pure returns (string memory) {
         return _PARTICIPANT_MANAGER_ID;
+    }
+
+    function WITHDRAWAL_MANAGER_ID() internal pure returns (string memory) {
+        return _WITHDRAWAL_MANAGER_ID;
     }
 }

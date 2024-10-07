@@ -5,12 +5,20 @@ import "@openzeppelin/hardhat-upgrades";
 import { Candidate, ProposalPeriod, ProposalType } from "../../src/types";
 import { Amount } from "../../src/utils/Amount";
 import { ContractUtils } from "../../src/utils/ContractUtils";
-import { AssessmentController, ParticipantManager, ReceptionController, VoteController } from "../../typechain-types";
+import {
+    AssessmentController,
+    ParticipantManager,
+    ReceptionController,
+    VoteController,
+    WithdrawalManager,
+} from "../../typechain-types";
 import { Deployments } from "./helper/Deployments";
 
 import { time } from "@nomicfoundation/hardhat-network-helpers";
 
 import { BigNumber } from "@ethersproject/bignumber";
+
+import { ethers, upgrades } from "hardhat";
 
 import * as assert from "assert";
 import chai, { expect } from "chai";
@@ -26,6 +34,7 @@ describe("Test for Transition", () => {
     let voteController: VoteController;
     let proposalDataStruct: IProposalStorage.ProposalDataStructOutput;
     let participantManager: ParticipantManager;
+    let withdrawalManager: WithdrawalManager;
 
     const proposalData = {
         proposalType: ProposalType.FUND,
@@ -44,6 +53,7 @@ describe("Test for Transition", () => {
         assessmentController = deployments.getContract("AssessmentController") as AssessmentController;
         voteController = deployments.getContract("VoteController") as VoteController;
         participantManager = deployments.getContract("ParticipantManager") as ParticipantManager;
+        withdrawalManager = deployments.getContract("WithdrawalManager") as WithdrawalManager;
 
         expect(await receptionController.getLength()).to.be.equal(0);
     });
@@ -56,7 +66,7 @@ describe("Test for Transition", () => {
     it("createProposal", async () => {
         const fee = proposalData.fundAmount.div(1000);
         expect(await receptionController.isAvailableProposalId(proposalData.proposalId)).to.be.equal(true);
-        await receptionController.connect(deployments.accounts.owner).createProposal(proposalData, { value: fee });
+        await receptionController.connect(deployments.accounts.users[0]).createProposal(proposalData, { value: fee });
         expect(await receptionController.isAvailableProposalId(proposalData.proposalId)).to.be.equal(false);
     });
 
@@ -163,5 +173,15 @@ describe("Test for Transition", () => {
         expect(await receptionController.getPeriod(proposalData.proposalId)).to.be.equal(ProposalPeriod.VOTE);
         await receptionController.transition(proposalData.proposalId);
         expect(await receptionController.getPeriod(proposalData.proposalId)).to.be.equal(ProposalPeriod.WITHDRAWAL);
+    });
+
+    it("withdrawal", async () => {
+        expect(await withdrawalManager.canBeWithdrawn(proposalData.proposalId)).to.be.equal(true);
+        const balance1 = await ethers.provider.getBalance(deployments.accounts.users[0].address);
+        console.log(balance1, toString());
+        await withdrawalManager.connect(deployments.accounts.users[0]).withdraw(proposalData.proposalId);
+        const balance2 = await ethers.provider.getBalance(deployments.accounts.users[0].address);
+        console.log(balance2, toString());
+        expect(balance1.add(proposalData.fundAmount).sub(balance2).toNumber()).to.be.below(1e18);
     });
 });

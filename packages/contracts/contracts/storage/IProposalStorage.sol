@@ -67,7 +67,7 @@ interface IProposalStorage {
         ProposalStates states;
         AssessmentResult assessmentResult;
         VoteResult voteResult;
-        WithdrawalStates withdrawalStatus;
+        WithdrawalStates withdrawalStates;
     }
 
     function isAvailableProposalId(bytes32 proposalId) external view returns (bool);
@@ -80,4 +80,6 @@ interface IProposalStorage {
     function transition(bytes32 proposalId) external;
     function getPeriod(bytes32 proposalId) external view returns (ProposalPeriod);
     function getPeriodToTransition(bytes32 proposalId) external view returns (ProposalPeriod);
+
+    function withdrawn(bytes32 proposalId) external;
 }
