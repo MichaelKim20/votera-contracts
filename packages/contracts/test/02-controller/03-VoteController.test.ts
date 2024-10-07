@@ -2,14 +2,14 @@ import "@nomiclabs/hardhat-ethers";
 import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 
+import { ProposalType } from "../../src/types";
 import { ContractUtils } from "../../src/utils/ContractUtils";
-import { AddressStorage, ReceptionController, VoteController } from "../../typechain-types";
+import { ReceptionController, VoteController } from "../../typechain-types";
 import { Deployments } from "./helper/Deployments";
 
 import { BigNumber } from "@ethersproject/bignumber";
 
 import * as assert from "assert";
-
 import chai, { expect } from "chai";
 import { solidity } from "ethereum-waffle";
 import { Amount } from "../../src/utils/Amount";
@@ -17,13 +17,12 @@ chai.use(solidity);
 
 describe("Test for VoteController", () => {
     const deployments = new Deployments();
-    let addressStorage: AddressStorage;
     let receptionController: ReceptionController;
     let voteController: VoteController;
 
     const proposalCreateData = [
         {
-            proposalType: 1,
+            proposalType: ProposalType.SYSTEM,
             proposer: deployments.accounts.users[0].address,
             title: "proposal1",
             proposalId: ContractUtils.getRandomId(),
@@ -33,9 +32,9 @@ describe("Test for VoteController", () => {
             documentId: ContractUtils.getRandomId(),
         },
     ];
+
     it("deploy", async () => {
         await deployments.doDeployAll();
-        addressStorage = deployments.getContract("AddressStorage") as AddressStorage;
         receptionController = deployments.getContract("ReceptionController") as ReceptionController;
         voteController = deployments.getContract("VoteController") as VoteController;
 

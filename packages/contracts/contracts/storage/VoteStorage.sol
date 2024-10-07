@@ -40,16 +40,20 @@ contract VoteStorage is Component, IVoteStorage {
     function setBallot(bytes32 proposalId, address voter, Candidate choice) external override onlyVoteController {
         require(voter != address(0x0), "E2303");
         require(_votes[proposalId].proposalId == proposalId, "E2001");
-        BallotData storage ballot = _votes[proposalId].ballots[voter];
-        if (ballot.voter == voter) {
-            _votes[proposalId].summary[uint256(_votes[proposalId].ballots[voter].choice)] -= 1;
-        } else {
-            ballot.voter = voter;
-            _votes[proposalId].keys.push(voter);
+
+        IProposalStorage.ProposalData memory proposalData = getProposalStorage().getItemById(proposalId);
+        if (proposalData.period == IProposalStorage.ProposalPeriod.VOTE) {
+            BallotData storage ballot = _votes[proposalId].ballots[voter];
+            if (ballot.voter == voter) {
+                _votes[proposalId].summary[uint256(_votes[proposalId].ballots[voter].choice)] -= 1;
+            } else {
+                ballot.voter = voter;
+                _votes[proposalId].keys.push(voter);
+            }
+            ballot.timestamp = block.timestamp;
+            ballot.choice = choice;
+            _votes[proposalId].summary[uint256(choice)] += 1;
         }
-        ballot.timestamp = block.timestamp;
-        ballot.choice = choice;
-        _votes[proposalId].summary[uint256(choice)] += 1;
     }
 
     function getBallot(bytes32 proposalId, address voter) external view override returns (BallotData memory) {
@@ -85,5 +89,21 @@ contract VoteStorage is Component, IVoteStorage {
     function getBallotLength(bytes32 proposalId) external view override returns (uint256) {
         require(_votes[proposalId].proposalId == proposalId, "E2001");
         return _votes[proposalId].keys.length;
+    }
+
+    function countVote(bytes32 proposalId) external view override returns (IProposalStorage.VoteResult) {
+        require(_votes[proposalId].proposalId == proposalId, "E2001");
+        uint256[3] memory summary = _votes[proposalId].summary;
+        uint256 length = _votes[proposalId].keys.length;
+
+        if (length > 10) {
+            if (summary[1] > summary[2]) {
+                return IProposalStorage.VoteResult.APPROVED;
+            } else {
+                return IProposalStorage.VoteResult.REJECTED;
+            }
+        } else {
+            return IProposalStorage.VoteResult.INVALID_QUORUM;
+        }
     }
 }

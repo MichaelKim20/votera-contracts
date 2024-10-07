@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.2;
 
+import "./IProposalStorage.sol";
+
 interface IVoteStorage {
     enum Candidate {
         BLANK,
@@ -34,4 +36,6 @@ interface IVoteStorage {
         uint256 endIndex
     ) external view returns (BallotData[] memory);
     function getBallotLength(bytes32 proposalId) external view returns (uint256);
+
+    function countVote(bytes32 proposalId) external view returns (IProposalStorage.VoteResult);
 }

@@ -25,13 +25,20 @@ interface IProposalStorage {
 
     enum WithdrawalStates {
         NONE,
-        NOT_ALLOWED,
         FINISHED
     }
 
     enum ProposalType {
         SYSTEM,
         FUND
+    }
+
+    enum ProposalPeriod {
+        NONE,
+        ASSESSMENT,
+        VOTE,
+        WITHDRAWAL,
+        FINISHED
     }
 
     struct ProposalCreateData {
@@ -56,6 +63,7 @@ interface IProposalStorage {
         uint256 endAssess;
         uint256 beginVote;
         uint256 endVote;
+        ProposalPeriod period;
         ProposalStates states;
         AssessmentResult assessmentResult;
         VoteResult voteResult;
@@ -68,4 +76,8 @@ interface IProposalStorage {
     function getItemByIndex(uint256 idx) external view returns (ProposalData memory);
     function getItemList(uint256 startIndex, uint256 endIndex) external view returns (ProposalData[] memory);
     function getLength() external view returns (uint256);
+
+    function transition(bytes32 proposalId) external;
+    function getPeriod(bytes32 proposalId) external view returns (ProposalPeriod);
+    function getPeriodToTransition(bytes32 proposalId) external view returns (ProposalPeriod);
 }

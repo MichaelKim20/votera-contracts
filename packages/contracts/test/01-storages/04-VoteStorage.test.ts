@@ -2,8 +2,9 @@ import "@nomiclabs/hardhat-ethers";
 import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 
+import { ProposalType } from "../../src/types";
 import { ContractUtils } from "../../src/utils/ContractUtils";
-import { AddressStorage, VoteStorage } from "../../typechain-types";
+import { AddressStorage, ProposalStorage, VoteStorage } from "../../typechain-types";
 import { Deployments } from "./helper/Deployments";
 
 import { BigNumber } from "@ethersproject/bignumber";
@@ -12,35 +13,52 @@ import * as assert from "assert";
 
 import chai, { expect } from "chai";
 import { solidity } from "ethereum-waffle";
+import { Amount } from "../../src/utils/Amount";
 chai.use(solidity);
 
 describe("Test for VoteStorage", () => {
     const deployments = new Deployments();
     let addressStorage: AddressStorage;
+    let proposalStorage: ProposalStorage;
     let voteStorage: VoteStorage;
-    let proposalId: string;
+    const proposalCreateData = {
+        proposalType: ProposalType.SYSTEM,
+        proposer: deployments.accounts.users[0].address,
+        title: "proposal1",
+        proposalId: ContractUtils.getRandomId(),
+        fundAmount: Amount.make(1000000, 18).value,
+        assessmentPeriod: BigNumber.from(7),
+        votePeriod: BigNumber.from(14),
+        documentId: ContractUtils.getRandomId(),
+    };
 
     it("deploy", async () => {
         await deployments.doDeployAll();
         addressStorage = deployments.getContract("AddressStorage") as AddressStorage;
+        proposalStorage = deployments.getContract("ProposalStorage") as ProposalStorage;
         voteStorage = deployments.getContract("VoteStorage") as VoteStorage;
 
         await addressStorage.setAddress("AssessmentController", deployments.accounts.owner.address);
         await addressStorage.setAddress("ReceptionController", deployments.accounts.owner.address);
         await addressStorage.setAddress("VoteController", deployments.accounts.owner.address);
+        await addressStorage.setAddress("CommonsBudget", deployments.accounts.owner.address);
 
         expect(await voteStorage.getLength()).to.be.equal(0);
     });
 
     it("isAvailableProposalId", async () => {
-        proposalId = ContractUtils.getRandomId();
-        expect(await voteStorage.isAvailableProposalId(proposalId)).to.be.equal(true);
+        expect(await voteStorage.isAvailableProposalId(proposalCreateData.proposalId)).to.be.equal(true);
+    });
+
+    it("createProposal", async () => {
+        await proposalStorage.connect(deployments.accounts.owner).createProposal(proposalCreateData);
+        expect(await proposalStorage.isAvailableProposalId(proposalCreateData.proposalId)).to.be.equal(false);
     });
 
     it("createVote", async () => {
-        expect(await voteStorage.isAvailableProposalId(proposalId)).to.be.equal(true);
-        await voteStorage.connect(deployments.accounts.owner).createVote(proposalId);
-        expect(await voteStorage.isAvailableProposalId(proposalId)).to.be.equal(false);
+        expect(await voteStorage.isAvailableProposalId(proposalCreateData.proposalId)).to.be.equal(true);
+        await voteStorage.connect(deployments.accounts.owner).createVote(proposalCreateData.proposalId);
+        expect(await voteStorage.isAvailableProposalId(proposalCreateData.proposalId)).to.be.equal(false);
     });
 
     it("getLength", async () => {
@@ -50,66 +68,66 @@ describe("Test for VoteStorage", () => {
     it("setBallot", async () => {
         await voteStorage
             .connect(deployments.accounts.owner)
-            .setBallot(proposalId, deployments.accounts.voters[0].address, 0);
+            .setBallot(proposalCreateData.proposalId, deployments.accounts.voters[0].address, 0);
         await voteStorage
             .connect(deployments.accounts.owner)
-            .setBallot(proposalId, deployments.accounts.voters[1].address, 1);
+            .setBallot(proposalCreateData.proposalId, deployments.accounts.voters[1].address, 1);
         await voteStorage
             .connect(deployments.accounts.owner)
-            .setBallot(proposalId, deployments.accounts.voters[2].address, 2);
+            .setBallot(proposalCreateData.proposalId, deployments.accounts.voters[2].address, 2);
     });
 
     it("getBallot", async () => {
-        expect((await voteStorage.getBallot(proposalId, deployments.accounts.voters[0].address)).voter).to.be.equal(
-            deployments.accounts.voters[0].address
-        );
-        expect((await voteStorage.getBallot(proposalId, deployments.accounts.voters[1].address)).voter).to.be.equal(
-            deployments.accounts.voters[1].address
-        );
-        expect((await voteStorage.getBallot(proposalId, deployments.accounts.voters[2].address)).voter).to.be.equal(
-            deployments.accounts.voters[2].address
-        );
+        expect(
+            (await voteStorage.getBallot(proposalCreateData.proposalId, deployments.accounts.voters[0].address)).voter
+        ).to.be.equal(deployments.accounts.voters[0].address);
+        expect(
+            (await voteStorage.getBallot(proposalCreateData.proposalId, deployments.accounts.voters[1].address)).voter
+        ).to.be.equal(deployments.accounts.voters[1].address);
+        expect(
+            (await voteStorage.getBallot(proposalCreateData.proposalId, deployments.accounts.voters[2].address)).voter
+        ).to.be.equal(deployments.accounts.voters[2].address);
 
         assert.deepStrictEqual(
-            (await voteStorage.getBallot(proposalId, deployments.accounts.voters[0].address)).choice,
+            (await voteStorage.getBallot(proposalCreateData.proposalId, deployments.accounts.voters[0].address)).choice,
             0
         );
         assert.deepStrictEqual(
-            (await voteStorage.getBallot(proposalId, deployments.accounts.voters[1].address)).choice,
+            (await voteStorage.getBallot(proposalCreateData.proposalId, deployments.accounts.voters[1].address)).choice,
             1
         );
         assert.deepStrictEqual(
-            (await voteStorage.getBallot(proposalId, deployments.accounts.voters[2].address)).choice,
+            (await voteStorage.getBallot(proposalCreateData.proposalId, deployments.accounts.voters[2].address)).choice,
             2
         );
     });
 
     it("getSummary", async () => {
         assert.deepStrictEqual(
-            await voteStorage.getSummary(proposalId),
+            await voteStorage.getSummary(proposalCreateData.proposalId),
             [1, 1, 1].map((m) => BigNumber.from(m))
         );
     });
 
     it("getBallotLength", async () => {
-        expect(await voteStorage.getBallotLength(proposalId)).to.be.equal(3);
+        expect(await voteStorage.getBallotLength(proposalCreateData.proposalId)).to.be.equal(3);
     });
 
     it("getBallotList", async () => {
         assert.deepStrictEqual(
-            (await voteStorage.getBallotList(proposalId, 0, 1)).map((m) => m.voter),
+            (await voteStorage.getBallotList(proposalCreateData.proposalId, 0, 1)).map((m) => m.voter),
             [deployments.accounts.voters[0].address]
         );
         assert.deepStrictEqual(
-            (await voteStorage.getBallotList(proposalId, 0, 2)).map((m) => m.voter),
+            (await voteStorage.getBallotList(proposalCreateData.proposalId, 0, 2)).map((m) => m.voter),
             [deployments.accounts.voters[0].address, deployments.accounts.voters[1].address]
         );
         assert.deepStrictEqual(
-            (await voteStorage.getBallotList(proposalId, 1, 3)).map((m) => m.voter),
+            (await voteStorage.getBallotList(proposalCreateData.proposalId, 1, 3)).map((m) => m.voter),
             [deployments.accounts.voters[1].address, deployments.accounts.voters[2].address]
         );
         assert.deepStrictEqual(
-            (await voteStorage.getBallotList(proposalId, 0, 3)).map((m) => m.voter),
+            (await voteStorage.getBallotList(proposalCreateData.proposalId, 0, 3)).map((m) => m.voter),
             [
                 deployments.accounts.voters[0].address,
                 deployments.accounts.voters[1].address,
@@ -117,7 +135,7 @@ describe("Test for VoteStorage", () => {
             ]
         );
         assert.deepStrictEqual(
-            (await voteStorage.getBallotList(proposalId, 0, 4)).map((m) => m.voter),
+            (await voteStorage.getBallotList(proposalCreateData.proposalId, 0, 4)).map((m) => m.voter),
             [
                 deployments.accounts.voters[0].address,
                 deployments.accounts.voters[1].address,

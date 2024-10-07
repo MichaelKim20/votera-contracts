@@ -21,7 +21,8 @@
         "test:05-ParamStorage": "hardhat test test/01-storages/05-ParamStorage.test.ts",
         "test:01-ReceptionController": "hardhat test test/02-controller/01-ReceptionController.test.ts",
         "test:02-AssessmentController": "hardhat test test/02-controller/02-AssessmentController.test.ts",
-        "test:03-VoteController": "hardhat test test/02-controller/03-VoteController.test.ts"
+        "test:03-VoteController": "hardhat test test/02-controller/03-VoteController.test.ts",
+        "test:04-Transition": "hardhat test test/02-controller/04-Transition.test.ts"
     },
     "repository": {
         "type": "git",
@@ -36,6 +37,7 @@
     "devDependencies": {
         "@ethersproject/bignumber": "^5.7.0",
         "@ethersproject/constants": "^5.7.0",
+        "@nomicfoundation/hardhat-network-helpers": "^1.0.12",
         "@nomiclabs/hardhat-ethers": "^2.2.3",
         "@nomiclabs/hardhat-waffle": "^2.0.2",
         "@typechain/ethers-v5": "^10.1.0",

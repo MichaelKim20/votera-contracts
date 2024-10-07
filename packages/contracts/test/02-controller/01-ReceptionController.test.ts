@@ -2,9 +2,10 @@ import "@nomiclabs/hardhat-ethers";
 import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 
+import { ProposalType } from "../../src/types";
 import { Amount, BOACoin } from "../../src/utils/Amount";
 import { ContractUtils } from "../../src/utils/ContractUtils";
-import { AddressStorage, CommonsBudget, ReceptionController } from "../../typechain-types";
+import { CommonsBudget, ReceptionController } from "../../typechain-types";
 import { Deployments } from "./helper/Deployments";
 
 import { BigNumber } from "@ethersproject/bignumber";
@@ -16,12 +17,11 @@ chai.use(solidity);
 
 describe("Test for ReceptionController - Business proposal ", () => {
     const deployments = new Deployments();
-    let addressStorage: AddressStorage;
     let receptionController: ReceptionController;
     let commonsBudget: CommonsBudget;
     const proposalCreateData = [
         {
-            proposalType: 1,
+            proposalType: ProposalType.FUND,
             proposer: deployments.accounts.users[0].address,
             title: "proposal1",
             proposalId: ContractUtils.getRandomId(),
@@ -31,7 +31,7 @@ describe("Test for ReceptionController - Business proposal ", () => {
             documentId: ContractUtils.getRandomId(),
         },
         {
-            proposalType: 1,
+            proposalType: ProposalType.FUND,
             proposer: deployments.accounts.users[1].address,
             title: "proposal2",
             proposalId: ContractUtils.getRandomId(),
@@ -41,7 +41,7 @@ describe("Test for ReceptionController - Business proposal ", () => {
             documentId: ContractUtils.getRandomId(),
         },
         {
-            proposalType: 1,
+            proposalType: ProposalType.FUND,
             proposer: deployments.accounts.users[2].address,
             title: "proposal3",
             proposalId: ContractUtils.getRandomId(),
@@ -54,7 +54,6 @@ describe("Test for ReceptionController - Business proposal ", () => {
 
     it("deploy", async () => {
         await deployments.doDeployAll();
-        addressStorage = deployments.getContract("AddressStorage") as AddressStorage;
         receptionController = deployments.getContract("ReceptionController") as ReceptionController;
         commonsBudget = deployments.getContract("CommonsBudget") as CommonsBudget;
 
@@ -155,7 +154,7 @@ describe("Test for ReceptionController - System proposal ", () => {
     let commonsBudget: CommonsBudget;
     const proposalCreateData = [
         {
-            proposalType: 0,
+            proposalType: ProposalType.SYSTEM,
             proposer: deployments.accounts.users[0].address,
             title: "proposal1",
             proposalId: ContractUtils.getRandomId(),
@@ -165,7 +164,7 @@ describe("Test for ReceptionController - System proposal ", () => {
             documentId: ContractUtils.getRandomId(),
         },
         {
-            proposalType: 0,
+            proposalType: ProposalType.SYSTEM,
             proposer: deployments.accounts.users[1].address,
             title: "proposal2",
             proposalId: ContractUtils.getRandomId(),
@@ -175,7 +174,7 @@ describe("Test for ReceptionController - System proposal ", () => {
             documentId: ContractUtils.getRandomId(),
         },
         {
-            proposalType: 0,
+            proposalType: ProposalType.SYSTEM,
             proposer: deployments.accounts.users[2].address,
             title: "proposal3",
             proposalId: ContractUtils.getRandomId(),

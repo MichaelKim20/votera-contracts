@@ -44,19 +44,23 @@ contract AssessmentStorage is Component, IAssessmentStorage {
     ) external override onlyAssessmentController {
         require(voter != address(0x0), "E2303");
         require(_assessments[proposalId].proposalId == proposalId, "E2001");
-        BallotData storage ballot = _assessments[proposalId].ballots[voter];
-        if (ballot.voter == voter) {
-            for (uint256 idx = 0; idx < _assessments[proposalId].ballots[voter].items.length; idx++) {
-                _assessments[proposalId].summary[idx] -= _assessments[proposalId].ballots[voter].items[idx];
+
+        IProposalStorage.ProposalData memory proposalData = getProposalStorage().getItemById(proposalId);
+        if (proposalData.period == IProposalStorage.ProposalPeriod.ASSESSMENT) {
+            BallotData storage ballot = _assessments[proposalId].ballots[voter];
+            if (ballot.voter == voter) {
+                for (uint256 idx = 0; idx < _assessments[proposalId].ballots[voter].items.length; idx++) {
+                    _assessments[proposalId].summary[idx] -= _assessments[proposalId].ballots[voter].items[idx];
+                }
+            } else {
+                ballot.voter = voter;
+                _assessments[proposalId].keys.push(voter);
             }
-        } else {
-            ballot.voter = voter;
-            _assessments[proposalId].keys.push(voter);
-        }
-        ballot.timestamp = block.timestamp;
-        for (uint256 idx = 0; idx < items.length; idx++) {
-            ballot.items[idx] = items[idx];
-            _assessments[proposalId].summary[idx] += items[idx];
+            ballot.timestamp = block.timestamp;
+            for (uint256 idx = 0; idx < items.length; idx++) {
+                ballot.items[idx] = items[idx];
+                _assessments[proposalId].summary[idx] += items[idx];
+            }
         }
     }
 
@@ -102,7 +106,11 @@ contract AssessmentStorage is Component, IAssessmentStorage {
     ) external override onlyAssessmentController {
         require(writer != address(0x0), "E2303");
         require(_assessments[proposalId].proposalId == proposalId, "E2001");
-        _assessments[proposalId].comments.push(CommentData(message, writer, block.timestamp));
+
+        IProposalStorage.ProposalData memory proposalData = getProposalStorage().getItemById(proposalId);
+        if (proposalData.period == IProposalStorage.ProposalPeriod.ASSESSMENT) {
+            _assessments[proposalId].comments.push(CommentData(message, writer, block.timestamp));
+        }
     }
 
     function getCommentList(
@@ -131,5 +139,25 @@ contract AssessmentStorage is Component, IAssessmentStorage {
     function getCommentLength(bytes32 proposalId) external view override returns (uint256) {
         require(_assessments[proposalId].proposalId == proposalId, "E2001");
         return _assessments[proposalId].comments.length;
+    }
+
+    function countVote(bytes32 proposalId) external view override returns (IProposalStorage.AssessmentResult) {
+        require(_assessments[proposalId].proposalId == proposalId, "E2001");
+        uint256[5] memory summary = _assessments[proposalId].summary;
+        uint256 length = _assessments[proposalId].keys.length;
+
+        bool passed = true;
+        for (uint256 idx = 0; idx < 5; idx++) {
+            if (summary[idx] / length < 6) {
+                passed = false;
+                break;
+            }
+        }
+
+        if (passed) {
+            return IProposalStorage.AssessmentResult.APPROVED;
+        } else {
+            return IProposalStorage.AssessmentResult.REJECTED;
+        }
     }
 }

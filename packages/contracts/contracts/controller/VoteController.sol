@@ -16,6 +16,7 @@ contract VoteController is Component, IVoteController {
     }
 
     function setBallot(bytes32 proposalId, IVoteStorage.Candidate choice) external override {
+        getProposalStorage().transition(proposalId);
         getVoteStorage().setBallot(proposalId, msg.sender, choice);
     }
 

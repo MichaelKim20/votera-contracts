@@ -35,12 +35,14 @@ contract ProposalStorage is Component, IProposalStorage {
         uint256 ONE_DAY = 86400;
 
         if (data.proposalType == ProposalType.FUND) {
+            proposal.period = ProposalPeriod.ASSESSMENT;
             proposal.beginAssess = block.timestamp;
             proposal.endAssess = block.timestamp + ONE_DAY * data.assessmentPeriod;
             proposal.beginVote = proposal.endAssess;
             proposal.endVote = proposal.beginVote + ONE_DAY * data.votePeriod;
             proposal.fundAmount = data.fundAmount;
         } else {
+            proposal.period = ProposalPeriod.VOTE;
             proposal.states = ProposalStates.FINISHED_ASSESSMENT;
             proposal.assessmentResult = AssessmentResult.APPROVED;
             proposal.beginAssess = 0;
@@ -84,5 +86,69 @@ contract ProposalStorage is Component, IProposalStorage {
 
     function getLength() external view override returns (uint256) {
         return _keys.length;
+    }
+
+    function getPeriod(bytes32 proposalId) external view override returns (ProposalPeriod) {
+        require(_proposals[proposalId].proposalId == proposalId, "E2001");
+        return (_proposals[proposalId].period);
+    }
+
+    function getPeriodToTransition(bytes32 proposalId) external view override returns (ProposalPeriod) {
+        require(_proposals[proposalId].proposalId == proposalId, "E2001");
+        ProposalData storage proposal = _proposals[proposalId];
+        ProposalPeriod period = proposal.period;
+        if (period == ProposalPeriod.ASSESSMENT) {
+            if (proposal.endAssess < block.timestamp) {
+                period = ProposalPeriod.VOTE;
+            }
+        }
+        if (period == ProposalPeriod.VOTE) {
+            if (proposal.endVote < block.timestamp) {
+                period = ProposalPeriod.WITHDRAWAL;
+            }
+        }
+        if (period == ProposalPeriod.WITHDRAWAL) {
+            if (proposal.withdrawalStatus == WithdrawalStates.FINISHED) {
+                period = ProposalPeriod.FINISHED;
+            }
+        }
+
+        return (period);
+    }
+
+    function transition(bytes32 proposalId) external override onlyController {
+        require(_proposals[proposalId].proposalId == proposalId, "E2001");
+        ProposalData storage proposal = _proposals[proposalId];
+        if (proposal.period == ProposalPeriod.ASSESSMENT) {
+            if (proposal.endAssess < block.timestamp) {
+                proposal.states == ProposalStates.FINISHED_ASSESSMENT;
+                proposal.assessmentResult = getAssessmentStorage().countVote(proposalId);
+                if (proposal.assessmentResult == AssessmentResult.APPROVED) {
+                    proposal.period = ProposalPeriod.VOTE;
+                } else {
+                    proposal.period = ProposalPeriod.NONE;
+                }
+            }
+        }
+
+        if (proposal.period == ProposalPeriod.VOTE) {
+            if (proposal.endVote < block.timestamp) {
+                proposal.states == ProposalStates.FINISHED_VOTE;
+                proposal.voteResult = getVoteStorage().countVote(proposalId);
+
+                if (proposal.voteResult == VoteResult.APPROVED) {
+                    proposal.period = ProposalPeriod.WITHDRAWAL;
+                } else {
+                    proposal.period = ProposalPeriod.NONE;
+                }
+            }
+        }
+
+        if (proposal.period == ProposalPeriod.WITHDRAWAL) {
+            if (proposal.withdrawalStatus == WithdrawalStates.FINISHED) {
+                proposal.states == ProposalStates.FINISHED_WITHDRAWAL;
+                proposal.period = ProposalPeriod.FINISHED;
+            }
+        }
     }
 }

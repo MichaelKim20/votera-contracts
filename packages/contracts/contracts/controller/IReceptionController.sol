@@ -23,4 +23,8 @@ interface IReceptionController {
         uint256 endIndex
     ) external view returns (IProposalStorage.ProposalData[] memory);
     function getLength() external view returns (uint256);
+
+    function transition(bytes32 proposalId) external;
+    function getPeriod(bytes32 proposalId) external view returns (IProposalStorage.ProposalPeriod);
+    function getPeriodToTransition(bytes32 proposalId) external view returns (IProposalStorage.ProposalPeriod);
 }

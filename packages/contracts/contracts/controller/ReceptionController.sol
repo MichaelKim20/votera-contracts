@@ -60,4 +60,18 @@ contract ReceptionController is Component, IReceptionController {
     function getLength() external view override returns (uint256) {
         return getProposalStorage().getLength();
     }
+
+    function transition(bytes32 proposalId) external override {
+        getProposalStorage().transition(proposalId);
+    }
+
+    function getPeriod(bytes32 proposalId) external view override returns (IProposalStorage.ProposalPeriod) {
+        return getProposalStorage().getPeriod(proposalId);
+    }
+
+    function getPeriodToTransition(
+        bytes32 proposalId
+    ) external view override returns (IProposalStorage.ProposalPeriod) {
+        return getProposalStorage().getPeriodToTransition(proposalId);
+    }
 }

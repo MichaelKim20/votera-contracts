@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.2;
 
+import "./IProposalStorage.sol";
+
 interface IAssessmentStorage {
     struct BallotData {
         address voter;
@@ -44,4 +46,6 @@ interface IAssessmentStorage {
         uint256 endIndex
     ) external view returns (CommentData[] memory);
     function getCommentLength(bytes32 proposalId) external view returns (uint256);
+
+    function countVote(bytes32 proposalId) external view returns (IProposalStorage.AssessmentResult);
 }

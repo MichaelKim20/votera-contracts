@@ -2,6 +2,7 @@ import "@nomiclabs/hardhat-ethers";
 import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 
+import { ProposalType } from "../../src/types";
 import { Amount } from "../../src/utils/Amount";
 import { ContractUtils } from "../../src/utils/ContractUtils";
 import { AddressStorage, ProposalStorage } from "../../typechain-types";
@@ -19,7 +20,7 @@ describe("Test for ProposalStorage", () => {
     let proposalStorage: ProposalStorage;
     const proposalCreateData = [
         {
-            proposalType: 1,
+            proposalType: ProposalType.FUND,
             proposer: deployments.accounts.users[0].address,
             title: "proposal1",
             proposalId: ContractUtils.getRandomId(),
@@ -29,7 +30,7 @@ describe("Test for ProposalStorage", () => {
             documentId: ContractUtils.getRandomId(),
         },
         {
-            proposalType: 1,
+            proposalType: ProposalType.FUND,
             proposer: deployments.accounts.users[1].address,
             title: "proposal2",
             proposalId: ContractUtils.getRandomId(),
@@ -39,7 +40,7 @@ describe("Test for ProposalStorage", () => {
             documentId: ContractUtils.getRandomId(),
         },
         {
-            proposalType: 1,
+            proposalType: ProposalType.FUND,
             proposer: deployments.accounts.users[2].address,
             title: "proposal3",
             proposalId: ContractUtils.getRandomId(),

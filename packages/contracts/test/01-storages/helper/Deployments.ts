@@ -124,73 +124,85 @@ async function deployParticipantStorage(accounts: IAccount, deployment: Deployme
     const contractName = "ParticipantStorage";
     console.log(`Deploy ${contractName}...`);
 
-    const addressStorageAddress = deployment.getContractAddress("AddressStorage");
+    const addressStorage = deployment.getContract("AddressStorage") as AddressStorage;
+    if (addressStorage !== undefined) {
+        const factory = await ethers.getContractFactory("ParticipantStorage");
+        const contract = (await factory
+            .connect(accounts.deployer)
+            .deploy(addressStorage.address)) as ParticipantStorage;
+        await contract.deployed();
+        await contract.deployTransaction.wait();
 
-    const factory = await ethers.getContractFactory("ParticipantStorage");
-    const contract = (await factory.connect(accounts.deployer).deploy(addressStorageAddress)) as ParticipantStorage;
-    await contract.deployed();
-    await contract.deployTransaction.wait();
-
-    deployment.addContract(contractName, contract.address, contract);
-    console.log(`Deployed ${contractName} to ${contract.address}`);
+        deployment.addContract(contractName, contract.address, contract);
+        console.log(`Deployed ${contractName} to ${contract.address}`);
+        await addressStorage.connect(accounts.deployer).setAddress(contractName, contract.address);
+    }
 }
 
 async function deployProposalStorage(accounts: IAccount, deployment: Deployments) {
     const contractName = "ProposalStorage";
     console.log(`Deploy ${contractName}...`);
 
-    const addressStorageAddress = deployment.getContractAddress("AddressStorage");
+    const addressStorage = deployment.getContract("AddressStorage") as AddressStorage;
+    if (addressStorage !== undefined) {
+        const factory = await ethers.getContractFactory("ProposalStorage");
+        const contract = (await factory.connect(accounts.deployer).deploy(addressStorage.address)) as ProposalStorage;
+        await contract.deployed();
+        await contract.deployTransaction.wait();
 
-    const factory = await ethers.getContractFactory("ProposalStorage");
-    const contract = (await factory.connect(accounts.deployer).deploy(addressStorageAddress)) as ProposalStorage;
-    await contract.deployed();
-    await contract.deployTransaction.wait();
-
-    deployment.addContract(contractName, contract.address, contract);
-    console.log(`Deployed ${contractName} to ${contract.address}`);
+        deployment.addContract(contractName, contract.address, contract);
+        console.log(`Deployed ${contractName} to ${contract.address}`);
+        await addressStorage.connect(accounts.deployer).setAddress(contractName, contract.address);
+    }
 }
 
 async function deployAssessmentStorage(accounts: IAccount, deployment: Deployments) {
     const contractName = "AssessmentStorage";
     console.log(`Deploy ${contractName}...`);
 
-    const addressStorageAddress = deployment.getContractAddress("AddressStorage");
+    const addressStorage = deployment.getContract("AddressStorage") as AddressStorage;
+    if (addressStorage !== undefined) {
+        const factory = await ethers.getContractFactory("AssessmentStorage");
+        const contract = (await factory.connect(accounts.deployer).deploy(addressStorage.address)) as AssessmentStorage;
+        await contract.deployed();
+        await contract.deployTransaction.wait();
 
-    const factory = await ethers.getContractFactory("AssessmentStorage");
-    const contract = (await factory.connect(accounts.deployer).deploy(addressStorageAddress)) as AssessmentStorage;
-    await contract.deployed();
-    await contract.deployTransaction.wait();
-
-    deployment.addContract(contractName, contract.address, contract);
-    console.log(`Deployed ${contractName} to ${contract.address}`);
+        deployment.addContract(contractName, contract.address, contract);
+        console.log(`Deployed ${contractName} to ${contract.address}`);
+        await addressStorage.connect(accounts.deployer).setAddress(contractName, contract.address);
+    }
 }
 
 async function deployVoteStorage(accounts: IAccount, deployment: Deployments) {
     const contractName = "VoteStorage";
     console.log(`Deploy ${contractName}...`);
 
-    const addressStorageAddress = deployment.getContractAddress("AddressStorage");
+    const addressStorage = deployment.getContract("AddressStorage") as AddressStorage;
+    if (addressStorage !== undefined) {
+        const factory = await ethers.getContractFactory("VoteStorage");
+        const contract = (await factory.connect(accounts.deployer).deploy(addressStorage.address)) as VoteStorage;
+        await contract.deployed();
+        await contract.deployTransaction.wait();
 
-    const factory = await ethers.getContractFactory("VoteStorage");
-    const contract = (await factory.connect(accounts.deployer).deploy(addressStorageAddress)) as VoteStorage;
-    await contract.deployed();
-    await contract.deployTransaction.wait();
-
-    deployment.addContract(contractName, contract.address, contract);
-    console.log(`Deployed ${contractName} to ${contract.address}`);
+        deployment.addContract(contractName, contract.address, contract);
+        console.log(`Deployed ${contractName} to ${contract.address}`);
+        await addressStorage.connect(accounts.deployer).setAddress(contractName, contract.address);
+    }
 }
 
 async function deployParamStorage(accounts: IAccount, deployment: Deployments) {
     const contractName = "ParamStorage";
     console.log(`Deploy ${contractName}...`);
 
-    const addressStorageAddress = deployment.getContractAddress("AddressStorage");
+    const addressStorage = deployment.getContract("AddressStorage") as AddressStorage;
+    if (addressStorage !== undefined) {
+        const factory = await ethers.getContractFactory("ParamStorage");
+        const contract = (await factory.connect(accounts.deployer).deploy(addressStorage.address)) as ParamStorage;
+        await contract.deployed();
+        await contract.deployTransaction.wait();
 
-    const factory = await ethers.getContractFactory("ParamStorage");
-    const contract = (await factory.connect(accounts.deployer).deploy(addressStorageAddress)) as ParamStorage;
-    await contract.deployed();
-    await contract.deployTransaction.wait();
-
-    deployment.addContract(contractName, contract.address, contract);
-    console.log(`Deployed ${contractName} to ${contract.address}`);
+        deployment.addContract(contractName, contract.address, contract);
+        console.log(`Deployed ${contractName} to ${contract.address}`);
+        await addressStorage.connect(accounts.deployer).setAddress(contractName, contract.address);
+    }
 }
