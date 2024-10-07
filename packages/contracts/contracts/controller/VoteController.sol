@@ -10,7 +10,11 @@ import "../storage/IVoteStorage.sol";
 import "../component/Component.sol";
 
 contract VoteController is Component, IVoteController {
-    constructor(address addr) Component(addr) {}
+    string public constant COMPONENT_ID = "VoteController";
+    constructor(address addr) Component(addr) {
+        addressStorage.setAddress(COMPONENT_ID, address(this));
+    }
+
     function getSummary(bytes32 proposalId) external view override returns (uint256[3] memory) {
         return getVoteStorage().getSummary(proposalId);
     }

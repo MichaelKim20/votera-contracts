@@ -1,18 +1,22 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.2;
 
+import "./IAssessmentStorage.sol";
+
 import "../component/Component.sol";
 import "../controller/IAssessmentController.sol";
 import "../controller/IReceptionController.sol";
 import "../controller/IVoteController.sol";
-
-import "./IAssessmentStorage.sol";
+import "../lib/VoteraConst.sol";
 
 contract AssessmentStorage is Component, IAssessmentStorage {
     bytes32[] private _keys;
     mapping(bytes32 => AssessmentData) private _assessments;
 
-    constructor(address addr) Component(addr) {}
+    constructor(address addr) Component(addr) {
+        addressStorage.setAddress(VoteraConst.ASSESSMENT_STORAGE_ID(), address(this));
+    }
+
     function isAvailableProposalId(bytes32 proposalId) external view override returns (bool) {
         if (_assessments[proposalId].proposalId == bytes32(0x00)) return true;
         else return false;

@@ -8,9 +8,12 @@ import "../storage/IAssessmentStorage.sol";
 import "../storage/IParticipantStorage.sol";
 import "../storage/IVoteStorage.sol";
 import "../component/Component.sol";
+import "../lib/VoteraConst.sol";
 
 contract AssessmentController is Component, IAssessmentController {
-    constructor(address addr) Component(addr) {}
+    constructor(address addr) Component(addr) {
+        addressStorage.setAddress(VoteraConst.ASSESSMENT_CONTROLLER_ID(), address(this));
+    }
 
     function getSummary(bytes32 proposalId) external view override returns (uint256[5] memory) {
         return getAssessmentStorage().getSummary(proposalId);

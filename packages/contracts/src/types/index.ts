@@ -42,3 +42,16 @@ export enum Candidate {
     YES,
     NO,
 }
+
+export enum VoteraComponentID {
+    ASSESSMENT_CONTROLLER = "AssessmentController",
+    RECEPTION_CONTROLLER = "ReceptionController",
+    VOTE_CONTROLLER = "VoteController",
+    COMMONS_BUDGET = "CommonsBudget",
+    ASSESSMENT_STORAGE = "AssessmentStorage",
+    PARAM_STORAGE = "ParamStorage",
+    PARTICIPANT_STORAGE = "ParticipantStorage",
+    PROPOSAL_STORAGE = "ProposalStorage",
+    VOTE_STORAGE = "VoteStorage",
+    PARTICIPANT_MANAGER = "ParticipantManager",
+}

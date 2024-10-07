@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.2;
 
-import "../component/AddressStorage.sol";
 import "./ICommonsBudget.sol";
+
+import "../component/AddressStorage.sol";
 import "../component/Component.sol";
+import "../lib/VoteraConst.sol";
 
 contract CommonsBudget is Component, ICommonsBudget {
     event Received(address, uint256);
@@ -12,5 +14,7 @@ contract CommonsBudget is Component, ICommonsBudget {
         emit Received(msg.sender, msg.value);
     }
 
-    constructor(address addr) Component(addr) {}
+    constructor(address addr) Component(addr) {
+        addressStorage.setAddress(VoteraConst.COMMONS_BUDGET_ID(), address(this));
+    }
 }

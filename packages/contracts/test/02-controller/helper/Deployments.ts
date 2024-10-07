@@ -148,8 +148,6 @@ async function deployCommonsBudget(accounts: IAccount, deployment: Deployments) 
 
         const balance = new BOACoin(await ethers.provider.getBalance(contract.address));
         console.log(`Balance of Commons Budget: ${balance.toDisplayString(true, 2)}`);
-
-        await addressStorage.connect(accounts.deployer).setAddress(contractName, contract.address);
     }
 }
 
@@ -166,8 +164,6 @@ async function deployParamStorage(accounts: IAccount, deployment: Deployments) {
 
         deployment.addContract(contractName, contract.address, contract);
         console.log(`Deployed ${contractName} to ${contract.address}`);
-
-        await addressStorage.connect(accounts.deployer).setAddress(contractName, contract.address);
     }
 }
 
@@ -186,8 +182,6 @@ async function deployParticipantStorage(accounts: IAccount, deployment: Deployme
 
         deployment.addContract(contractName, contract.address, contract);
         console.log(`Deployed ${contractName} to ${contract.address}`);
-
-        await addressStorage.connect(accounts.deployer).setAddress(contractName, contract.address);
     }
 }
 
@@ -204,8 +198,6 @@ async function deployProposalStorage(accounts: IAccount, deployment: Deployments
 
         deployment.addContract(contractName, contract.address, contract);
         console.log(`Deployed ${contractName} to ${contract.address}`);
-
-        await addressStorage.connect(accounts.deployer).setAddress(contractName, contract.address);
     }
 }
 
@@ -222,8 +214,6 @@ async function deployAssessmentStorage(accounts: IAccount, deployment: Deploymen
 
         deployment.addContract(contractName, contract.address, contract);
         console.log(`Deployed ${contractName} to ${contract.address}`);
-
-        await addressStorage.connect(accounts.deployer).setAddress(contractName, contract.address);
     }
 }
 
@@ -240,8 +230,6 @@ async function deployVoteStorage(accounts: IAccount, deployment: Deployments) {
 
         deployment.addContract(contractName, contract.address, contract);
         console.log(`Deployed ${contractName} to ${contract.address}`);
-
-        await addressStorage.connect(accounts.deployer).setAddress(contractName, contract.address);
     }
 }
 
@@ -260,8 +248,6 @@ async function deployReceptionController(accounts: IAccount, deployment: Deploym
 
         deployment.addContract(contractName, contract.address, contract);
         console.log(`Deployed ${contractName} to ${contract.address}`);
-
-        await addressStorage.connect(accounts.deployer).setAddress(contractName, contract.address);
     }
 }
 
@@ -280,8 +266,6 @@ async function deployAssessmentController(accounts: IAccount, deployment: Deploy
 
         deployment.addContract(contractName, contract.address, contract);
         console.log(`Deployed ${contractName} to ${contract.address}`);
-
-        await addressStorage.connect(accounts.deployer).setAddress(contractName, contract.address);
     }
 }
 
@@ -300,7 +284,5 @@ async function deployVoteController(accounts: IAccount, deployment: Deployments)
 
         deployment.addContract(contractName, contract.address, contract);
         console.log(`Deployed ${contractName} to ${contract.address}`);
-
-        await addressStorage.connect(accounts.deployer).setAddress(contractName, contract.address);
     }
 }

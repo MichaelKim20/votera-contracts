@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: UNLICENSED
-pragma solidity ^0.8.0;
+pragma solidity ^0.8.2;
 
 import "../storage/IAssessmentStorage.sol";
 import "../storage/IParamStorage.sol";
@@ -15,18 +15,10 @@ import "../service/ICommonsBudget.sol";
 
 import "./AddressStorage.sol";
 
+import "../lib/VoteraConst.sol";
+
 contract Component {
     AddressStorage internal addressStorage;
-
-    string public constant KEY_ASSESSMENT_CONTROLLER = "AssessmentController";
-    string public constant KEY_RECEPTION_CONTROLLER = "ReceptionController";
-    string public constant KEY_VOTE_CONTROLLER = "VoteController";
-    string public constant KEY_COMMONS_BUDGET = "CommonsBudget";
-    string public constant KEY_ASSESSMENT_STORAGE = "AssessmentStorage";
-    string public constant KEY_PARAM_STORAGE = "ParamStorage";
-    string public constant KEY_PARTICIPANT_STORAGE = "ParticipantStorage";
-    string public constant KEY_PROPOSAL_STORAGE = "ProposalStorage";
-    string public constant KEY_VOTE_STORAGE = "VoteStorage";
 
     constructor(address addr) {
         require(addr != address(0x0), "E1000");
@@ -34,63 +26,63 @@ contract Component {
     }
 
     modifier onlyAssessmentController() {
-        require(msg.sender == addressStorage.getAddress(KEY_ASSESSMENT_CONTROLLER), "E1051");
+        require(msg.sender == addressStorage.getAddress(VoteraConst.ASSESSMENT_CONTROLLER_ID()), "E1051");
         _;
     }
 
     modifier onlyReceptionController() {
-        require(msg.sender == addressStorage.getAddress(KEY_RECEPTION_CONTROLLER), "E1052");
+        require(msg.sender == addressStorage.getAddress(VoteraConst.RECEPTION_CONTROLLER_ID()), "E1052");
         _;
     }
 
     modifier onlyVoteController() {
-        require(msg.sender == addressStorage.getAddress(KEY_VOTE_CONTROLLER), "E1053");
+        require(msg.sender == addressStorage.getAddress(VoteraConst.VOTE_CONTROLLER_ID()), "E1053");
         _;
     }
 
     modifier onlyController() {
         require(
-            msg.sender == addressStorage.getAddress(KEY_ASSESSMENT_CONTROLLER) ||
-                msg.sender == addressStorage.getAddress(KEY_RECEPTION_CONTROLLER) ||
-                msg.sender == addressStorage.getAddress(KEY_VOTE_CONTROLLER),
+            msg.sender == addressStorage.getAddress(VoteraConst.ASSESSMENT_CONTROLLER_ID()) ||
+                msg.sender == addressStorage.getAddress(VoteraConst.RECEPTION_CONTROLLER_ID()) ||
+                msg.sender == addressStorage.getAddress(VoteraConst.VOTE_CONTROLLER_ID()),
             "E1054"
         );
         _;
     }
 
     function getAssessmentStorage() internal view returns (IAssessmentStorage) {
-        return IAssessmentStorage(addressStorage.getAddress(KEY_ASSESSMENT_STORAGE));
+        return IAssessmentStorage(addressStorage.getAddress(VoteraConst.ASSESSMENT_STORAGE_ID()));
     }
 
     function getParamStorage() internal view returns (IParamStorage) {
-        return IParamStorage(addressStorage.getAddress(KEY_PARAM_STORAGE));
+        return IParamStorage(addressStorage.getAddress(VoteraConst.PARAM_STORAGE_ID()));
     }
 
     function getParticipantStorage() internal view returns (IParticipantStorage) {
-        return IParticipantStorage(addressStorage.getAddress(KEY_PARTICIPANT_STORAGE));
+        return IParticipantStorage(addressStorage.getAddress(VoteraConst.PARTICIPANT_STORAGE_ID()));
     }
 
     function getProposalStorage() internal view returns (IProposalStorage) {
-        return IProposalStorage(addressStorage.getAddress(KEY_PROPOSAL_STORAGE));
+        return IProposalStorage(addressStorage.getAddress(VoteraConst.PROPOSAL_STORAGE_ID()));
     }
 
     function getVoteStorage() internal view returns (IVoteStorage) {
-        return IVoteStorage(addressStorage.getAddress(KEY_VOTE_STORAGE));
+        return IVoteStorage(addressStorage.getAddress(VoteraConst.VOTE_STORAGE_ID()));
     }
 
     function getAssessmentController() internal view returns (IAssessmentController) {
-        return IAssessmentController(addressStorage.getAddress(KEY_ASSESSMENT_CONTROLLER));
+        return IAssessmentController(addressStorage.getAddress(VoteraConst.ASSESSMENT_CONTROLLER_ID()));
     }
 
     function getReceptionController() internal view returns (IReceptionController) {
-        return IReceptionController(addressStorage.getAddress(KEY_RECEPTION_CONTROLLER));
+        return IReceptionController(addressStorage.getAddress(VoteraConst.RECEPTION_CONTROLLER_ID()));
     }
 
     function getVoteController() internal view returns (IVoteController) {
-        return IVoteController(addressStorage.getAddress(KEY_VOTE_CONTROLLER));
+        return IVoteController(addressStorage.getAddress(VoteraConst.VOTE_CONTROLLER_ID()));
     }
 
     function getCommonsBudget() internal view returns (ICommonsBudget) {
-        return ICommonsBudget(addressStorage.getAddress(KEY_COMMONS_BUDGET));
+        return ICommonsBudget(addressStorage.getAddress(VoteraConst.COMMONS_BUDGET_ID()));
     }
 }

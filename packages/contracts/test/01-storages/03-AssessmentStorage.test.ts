@@ -2,7 +2,7 @@ import "@nomiclabs/hardhat-ethers";
 import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 
-import { ProposalType } from "../../src/types";
+import { ProposalType, VoteraComponentID } from "../../src/types";
 import { ContractUtils } from "../../src/utils/ContractUtils";
 import { AddressStorage, AssessmentStorage, ProposalStorage } from "../../typechain-types";
 import { Deployments } from "./helper/Deployments";
@@ -38,10 +38,10 @@ describe("Test for AssessmentStorage", () => {
         proposalStorage = deployments.getContract("ProposalStorage") as ProposalStorage;
         assessmentStorage = deployments.getContract("AssessmentStorage") as AssessmentStorage;
 
-        await addressStorage.setAddress("AssessmentController", deployments.accounts.owner.address);
-        await addressStorage.setAddress("ReceptionController", deployments.accounts.owner.address);
-        await addressStorage.setAddress("VoteController", deployments.accounts.owner.address);
-        await addressStorage.setAddress("CommonsBudget", deployments.accounts.owner.address);
+        await addressStorage.setAddress(VoteraComponentID.ASSESSMENT_CONTROLLER, deployments.accounts.owner.address);
+        await addressStorage.setAddress(VoteraComponentID.RECEPTION_CONTROLLER, deployments.accounts.owner.address);
+        await addressStorage.setAddress(VoteraComponentID.VOTE_CONTROLLER, deployments.accounts.owner.address);
+        await addressStorage.setAddress(VoteraComponentID.COMMONS_BUDGET, deployments.accounts.owner.address);
 
         expect(await assessmentStorage.getLength()).to.be.equal(0);
     });

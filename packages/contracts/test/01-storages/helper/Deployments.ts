@@ -152,7 +152,6 @@ async function deployProposalStorage(accounts: IAccount, deployment: Deployments
 
         deployment.addContract(contractName, contract.address, contract);
         console.log(`Deployed ${contractName} to ${contract.address}`);
-        await addressStorage.connect(accounts.deployer).setAddress(contractName, contract.address);
     }
 }
 
@@ -169,7 +168,6 @@ async function deployAssessmentStorage(accounts: IAccount, deployment: Deploymen
 
         deployment.addContract(contractName, contract.address, contract);
         console.log(`Deployed ${contractName} to ${contract.address}`);
-        await addressStorage.connect(accounts.deployer).setAddress(contractName, contract.address);
     }
 }
 
@@ -186,7 +184,6 @@ async function deployVoteStorage(accounts: IAccount, deployment: Deployments) {
 
         deployment.addContract(contractName, contract.address, contract);
         console.log(`Deployed ${contractName} to ${contract.address}`);
-        await addressStorage.connect(accounts.deployer).setAddress(contractName, contract.address);
     }
 }
 
@@ -203,6 +200,5 @@ async function deployParamStorage(accounts: IAccount, deployment: Deployments) {
 
         deployment.addContract(contractName, contract.address, contract);
         console.log(`Deployed ${contractName} to ${contract.address}`);
-        await addressStorage.connect(accounts.deployer).setAddress(contractName, contract.address);
     }
 }

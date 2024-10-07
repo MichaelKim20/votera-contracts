@@ -8,6 +8,7 @@ import { Deployments } from "./helper/Deployments";
 import chai, { expect } from "chai";
 import { solidity } from "ethereum-waffle";
 import { BigNumber } from "ethers";
+import { VoteraComponentID } from "../../src/types";
 chai.use(solidity);
 
 describe("Test for ParamStorage", () => {
@@ -19,9 +20,10 @@ describe("Test for ParamStorage", () => {
         await deployments.doDeployAll();
         addressStorage = deployments.getContract("AddressStorage") as AddressStorage;
         paramStorage = deployments.getContract("ParamStorage") as ParamStorage;
-        await addressStorage.setAddress("AssessmentController", deployments.accounts.owner.address);
-        await addressStorage.setAddress("ReceptionController", deployments.accounts.owner.address);
-        await addressStorage.setAddress("VoteController", deployments.accounts.owner.address);
+
+        await addressStorage.setAddress(VoteraComponentID.ASSESSMENT_CONTROLLER, deployments.accounts.owner.address);
+        await addressStorage.setAddress(VoteraComponentID.RECEPTION_CONTROLLER, deployments.accounts.owner.address);
+        await addressStorage.setAddress(VoteraComponentID.VOTE_CONTROLLER, deployments.accounts.owner.address);
     });
 
     it("FundProposalFee", async () => {

@@ -2,7 +2,7 @@ import "@nomiclabs/hardhat-ethers";
 import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 
-import { ProposalType } from "../../src/types";
+import { ProposalType, VoteraComponentID } from "../../src/types";
 import { Amount } from "../../src/utils/Amount";
 import { ContractUtils } from "../../src/utils/ContractUtils";
 import { AddressStorage, ProposalStorage } from "../../typechain-types";
@@ -56,9 +56,9 @@ describe("Test for ProposalStorage", () => {
         addressStorage = deployments.getContract("AddressStorage") as AddressStorage;
         proposalStorage = deployments.getContract("ProposalStorage") as ProposalStorage;
 
-        await addressStorage.setAddress("AssessmentController", deployments.accounts.owner.address);
-        await addressStorage.setAddress("ReceptionController", deployments.accounts.owner.address);
-        await addressStorage.setAddress("VoteController", deployments.accounts.owner.address);
+        await addressStorage.setAddress(VoteraComponentID.ASSESSMENT_CONTROLLER, deployments.accounts.owner.address);
+        await addressStorage.setAddress(VoteraComponentID.RECEPTION_CONTROLLER, deployments.accounts.owner.address);
+        await addressStorage.setAddress(VoteraComponentID.VOTE_CONTROLLER, deployments.accounts.owner.address);
 
         expect(await proposalStorage.getLength()).to.be.equal(0);
     });

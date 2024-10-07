@@ -1,18 +1,22 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.2;
 
+import "./IVoteStorage.sol";
+
 import "../component/Component.sol";
 import "../controller/IAssessmentController.sol";
 import "../controller/IReceptionController.sol";
 import "../controller/IVoteController.sol";
-
-import "./IVoteStorage.sol";
+import "../lib/VoteraConst.sol";
 
 contract VoteStorage is Component, IVoteStorage {
     bytes32[] private _keys;
     mapping(bytes32 => VoteData) private _votes;
 
-    constructor(address addr) Component(addr) {}
+    constructor(address addr) Component(addr) {
+        addressStorage.setAddress(VoteraConst.VOTE_STORAGE_ID(), address(this));
+    }
+
     function isAvailableProposalId(bytes32 proposalId) external view override returns (bool) {
         if (_votes[proposalId].proposalId == bytes32(0x00)) return true;
         else return false;

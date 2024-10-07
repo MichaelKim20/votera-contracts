@@ -10,6 +10,8 @@ interface IParticipantStorage {
 
     function getLength() external view returns (uint256);
 
+    function getParticipantList(uint256 startIndex, uint256 endIndex) external view returns (address[] memory);
+
     function isAvailableProposalId(bytes32 proposalId) external view returns (bool);
 
     function createParticipant(bytes32 proposalId) external;

@@ -9,8 +9,12 @@ import "../storage/IParticipantStorage.sol";
 import "../storage/IVoteStorage.sol";
 import "../component/Component.sol";
 
+import "../lib/VoteraConst.sol";
+
 contract ReceptionController is Component, IReceptionController {
-    constructor(address addr) Component(addr) {}
+    constructor(address addr) Component(addr) {
+        addressStorage.setAddress(VoteraConst.RECEPTION_CONTROLLER_ID(), address(this));
+    }
 
     function isAvailableProposalId(bytes32 proposalId) external view override returns (bool) {
         return getProposalStorage().isAvailableProposalId(proposalId);

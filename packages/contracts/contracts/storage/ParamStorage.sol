@@ -3,14 +3,16 @@ pragma solidity ^0.8.2;
 
 import "@openzeppelin/contracts/access/Ownable.sol";
 
-import "../component/Component.sol";
-
 import "./IParamStorage.sol";
+
+import "../component/Component.sol";
+import "../lib/VoteraConst.sol";
 
 contract ParamStorage is Ownable, Component, IParamStorage {
     mapping(string => ParamValue) private params;
 
     constructor(address addr) Component(addr) Ownable() {
+        addressStorage.setAddress(VoteraConst.PARAM_STORAGE_ID(), address(this));
         setParam("FundProposalFee", 1, 1000);
         setParam("SystemProposalFee", 100e18, 1);
         setParam("VoteQuorumFactor", 33333333, 1000000000);

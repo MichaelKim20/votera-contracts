@@ -1,18 +1,22 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.2;
 
+import "./IParticipantStorage.sol";
+
 import "../component/Component.sol";
 import "../controller/IAssessmentController.sol";
 import "../controller/IReceptionController.sol";
 import "../controller/IVoteController.sol";
-
-import "./IParticipantStorage.sol";
+import "../lib/VoteraConst.sol";
 
 contract ParticipantStorage is Component, IParticipantStorage {
     address[] private _participants;
     mapping(address => uint256) private _indexes;
 
-    constructor(address addr) Component(addr) {}
+    constructor(address addr) Component(addr) {
+        addressStorage.setAddress(VoteraConst.PARTICIPANT_STORAGE_ID(), address(this));
+    }
+
     function getParticipant(uint256 idx) external view override returns (address) {
         require(idx < _participants.length, "E2002");
         return _participants[idx];
@@ -40,6 +44,27 @@ contract ParticipantStorage is Component, IParticipantStorage {
 
     function getLength() external view override returns (uint256) {
         return _participants.length;
+    }
+
+    function getParticipantList(
+        uint256 startIndex,
+        uint256 endIndex
+    ) external view override returns (address[] memory) {
+        uint256 length = _participants.length;
+        uint256 first;
+        uint256 last;
+        if (startIndex <= endIndex) {
+            first = (startIndex <= length - 1) ? startIndex : length;
+            last = (endIndex <= length) ? endIndex : length;
+        } else {
+            first = (endIndex <= length - 1) ? endIndex : length;
+            last = (startIndex <= length) ? startIndex : length;
+        }
+        address[] memory res = new address[](last - first);
+        for (uint256 idx = first; idx < last; idx++) {
+            res[idx - first] = _participants[idx];
+        }
+        return res;
     }
 
     struct ParticipantPackage {

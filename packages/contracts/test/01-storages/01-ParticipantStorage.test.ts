@@ -8,6 +8,7 @@ import { Deployments } from "./helper/Deployments";
 
 import chai, { expect } from "chai";
 import { solidity } from "ethereum-waffle";
+import { VoteraComponentID } from "../../src/types";
 chai.use(solidity);
 
 describe("Test for ParticipantStorage", () => {
@@ -21,9 +22,9 @@ describe("Test for ParticipantStorage", () => {
         addressStorage = deployments.getContract("AddressStorage") as AddressStorage;
         participantStorage = deployments.getContract("ParticipantStorage") as ParticipantStorage;
 
-        await addressStorage.setAddress("AssessmentController", deployments.accounts.owner.address);
-        await addressStorage.setAddress("ReceptionController", deployments.accounts.owner.address);
-        await addressStorage.setAddress("VoteController", deployments.accounts.owner.address);
+        await addressStorage.setAddress(VoteraComponentID.ASSESSMENT_CONTROLLER, deployments.accounts.owner.address);
+        await addressStorage.setAddress(VoteraComponentID.RECEPTION_CONTROLLER, deployments.accounts.owner.address);
+        await addressStorage.setAddress(VoteraComponentID.VOTE_CONTROLLER, deployments.accounts.owner.address);
 
         expect(await participantStorage.getLength()).to.be.equal(0);
     });
