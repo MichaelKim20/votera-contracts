@@ -40,9 +40,9 @@ contract ReceptionController is Component, IReceptionController {
         createData.votePeriod = data.votePeriod;
         createData.proposer = msg.sender;
 
+        getParticipantStorage().createParticipant(createData.proposalId);
         getProposalStorage().createProposal(createData);
         getAssessmentStorage().createAssessment(createData.proposalId);
-        getParticipantStorage().createParticipant(createData.proposalId);
         getVoteStorage().createVote(createData.proposalId);
     }
 

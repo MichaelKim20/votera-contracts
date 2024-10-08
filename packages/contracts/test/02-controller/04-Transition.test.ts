@@ -7,6 +7,7 @@ import { Amount } from "../../src/utils/Amount";
 import { ContractUtils } from "../../src/utils/ContractUtils";
 import {
     AssessmentController,
+    ParamStorage,
     ParticipantManager,
     ReceptionController,
     VoteController,
@@ -35,6 +36,8 @@ describe("Test for Transition", () => {
     let proposalDataStruct: IProposalStorage.ProposalDataStructOutput;
     let participantManager: ParticipantManager;
     let withdrawalManager: WithdrawalManager;
+    let paramStorage: ParamStorage;
+    const balances: Map<string, BigNumber> = new Map<string, BigNumber>();
 
     const proposalData = {
         proposalType: ProposalType.FUND,
@@ -54,6 +57,7 @@ describe("Test for Transition", () => {
         voteController = deployments.getContract("VoteController") as VoteController;
         participantManager = deployments.getContract("ParticipantManager") as ParticipantManager;
         withdrawalManager = deployments.getContract("WithdrawalManager") as WithdrawalManager;
+        paramStorage = deployments.getContract("ParamStorage") as ParamStorage;
 
         expect(await receptionController.getLength()).to.be.equal(0);
     });
@@ -130,10 +134,29 @@ describe("Test for Transition", () => {
         await time.increaseTo(proposalDataStruct.endAssess.toNumber() + 10);
     });
 
+    it("store balance of voter", async () => {
+        for (const voter of deployments.accounts.voters) {
+            const balance = await ethers.provider.getBalance(voter.address);
+            balances.set(voter.address, balance);
+        }
+    });
+
     it("transition", async () => {
         expect(await receptionController.getPeriod(proposalData.proposalId)).to.be.equal(ProposalPeriod.ASSESSMENT);
         await receptionController.transition(proposalData.proposalId);
         expect(await receptionController.getPeriod(proposalData.proposalId)).to.be.equal(ProposalPeriod.VOTE);
+    });
+
+    it("check the cost of voting", async () => {
+        for (const voter of deployments.accounts.voters) {
+            const vc = await paramStorage.getVoterFee();
+            const voteCost = vc.value.div(vc.multiple);
+            const oldBalance = balances.get(voter.address);
+            if (oldBalance !== undefined) {
+                const newBalance = await ethers.provider.getBalance(voter.address);
+                expect(newBalance).to.be.equal(oldBalance.add(voteCost));
+            }
+        }
     });
 
     it("postBallot Assessment", async () => {
@@ -178,10 +201,8 @@ describe("Test for Transition", () => {
     it("withdrawal", async () => {
         expect(await withdrawalManager.canBeWithdrawn(proposalData.proposalId)).to.be.equal(true);
         const balance1 = await ethers.provider.getBalance(deployments.accounts.users[0].address);
-        console.log(balance1, toString());
         await withdrawalManager.connect(deployments.accounts.users[0]).withdraw(proposalData.proposalId);
         const balance2 = await ethers.provider.getBalance(deployments.accounts.users[0].address);
-        console.log(balance2, toString());
         expect(balance1.add(proposalData.fundAmount).sub(balance2).toNumber()).to.be.below(1e18);
     });
 });

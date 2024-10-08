@@ -36,6 +36,7 @@ contract ProposalStorage is Component, IProposalStorage {
         proposal.proposer = data.proposer;
         proposal.proposalId = data.proposalId;
         proposal.documentId = data.documentId;
+        proposal.sendVoteCost = false;
 
         uint256 ONE_DAY = 86400;
 
@@ -58,6 +59,10 @@ contract ProposalStorage is Component, IProposalStorage {
         }
 
         _keys.push(data.proposalId);
+
+        if (data.proposalType == ProposalType.SYSTEM) {
+            getCommonsBudget().sendVoteCost(proposal.proposalId);
+        }
     }
 
     function getProposal(bytes32 proposalId) external view override returns (ProposalData memory) {
@@ -133,6 +138,7 @@ contract ProposalStorage is Component, IProposalStorage {
                 proposal.assessmentResult = getAssessmentStorage().getAssessmentResult(proposalId);
                 if (proposal.assessmentResult == AssessmentResult.APPROVED) {
                     proposal.period = ProposalPeriod.VOTE;
+                    getCommonsBudget().sendVoteCost(proposal.proposalId);
                 } else {
                     proposal.period = ProposalPeriod.NONE;
                 }
@@ -160,7 +166,7 @@ contract ProposalStorage is Component, IProposalStorage {
         }
     }
 
-    function withdrawn(bytes32 proposalId) external override onlyCommonsBudget {
+    function updateWithdrawalStates(bytes32 proposalId) external override onlyCommonsBudget {
         require(_proposals[proposalId].proposalId == proposalId, "E2001");
         ProposalData storage proposal = _proposals[proposalId];
 
@@ -171,5 +177,11 @@ contract ProposalStorage is Component, IProposalStorage {
         proposal.withdrawalStates = WithdrawalStates.FINISHED;
         proposal.states == ProposalStates.FINISHED_WITHDRAWAL;
         proposal.period = ProposalPeriod.FINISHED;
+    }
+
+    function updateSendVoteCost(bytes32 proposalId) external override onlyCommonsBudget {
+        require(_proposals[proposalId].proposalId == proposalId, "E2001");
+        ProposalData storage proposal = _proposals[proposalId];
+        proposal.sendVoteCost = true;
     }
 }

@@ -2,13 +2,13 @@ import "@nomiclabs/hardhat-ethers";
 import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 
+import { VoteraComponentID } from "../../src/types";
 import { AddressStorage, ParamStorage } from "../../typechain-types";
 import { Deployments } from "./helper/Deployments";
 
 import chai, { expect } from "chai";
 import { solidity } from "ethereum-waffle";
 import { BigNumber } from "ethers";
-import { VoteraComponentID } from "../../src/types";
 chai.use(solidity);
 
 describe("Test for ParamStorage", () => {

@@ -3,8 +3,9 @@ import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 
 import { ProposalType, VoteraComponentID } from "../../src/types";
+import { Amount } from "../../src/utils/Amount";
 import { ContractUtils } from "../../src/utils/ContractUtils";
-import { AddressStorage, ParticipantStorage, ProposalStorage, VoteStorage } from "../../typechain-types";
+import { AddressStorage, ParamStorage, ParticipantStorage, ProposalStorage, VoteStorage } from "../../typechain-types";
 import { Deployments } from "./helper/Deployments";
 
 import { BigNumber } from "@ethersproject/bignumber";
@@ -13,8 +14,9 @@ import * as assert from "assert";
 
 import chai, { expect } from "chai";
 import { solidity } from "ethereum-waffle";
-import { Amount } from "../../src/utils/Amount";
 chai.use(solidity);
+
+import { ethers } from "hardhat";
 
 describe("Test for VoteStorage", () => {
     const deployments = new Deployments();
@@ -22,6 +24,8 @@ describe("Test for VoteStorage", () => {
     let proposalStorage: ProposalStorage;
     let voteStorage: VoteStorage;
     let participantStorage: ParticipantStorage;
+    let paramStorage: ParamStorage;
+    const balances: Map<string, BigNumber> = new Map<string, BigNumber>();
 
     const proposalCreateData = {
         proposalType: ProposalType.SYSTEM,
@@ -40,6 +44,7 @@ describe("Test for VoteStorage", () => {
         proposalStorage = deployments.getContract("ProposalStorage") as ProposalStorage;
         voteStorage = deployments.getContract("VoteStorage") as VoteStorage;
         participantStorage = deployments.getContract("ParticipantStorage") as ParticipantStorage;
+        paramStorage = deployments.getContract("ParamStorage") as ParamStorage;
 
         await addressStorage.setAddress(VoteraComponentID.ASSESSMENT_CONTROLLER, deployments.accounts.owner.address);
         await addressStorage.setAddress(VoteraComponentID.RECEPTION_CONTROLLER, deployments.accounts.owner.address);
@@ -58,19 +63,43 @@ describe("Test for VoteStorage", () => {
             await participantStorage.connect(deployments.accounts.owner).addParticipant(voter.address);
     });
 
+    it("checkParticipant", async () => {
+        expect(await participantStorage.isAvailableProposalId(proposalCreateData.proposalId)).to.be.equal(true);
+        await expect(participantStorage.getVoterLength(proposalCreateData.proposalId)).to.be.revertedWith("E2001");
+    });
+
+    it("createParticipant", async () => {
+        await participantStorage.connect(deployments.accounts.owner).createParticipant(proposalCreateData.proposalId);
+    });
+
+    it("store balance of voter", async () => {
+        for (const voter of deployments.accounts.voters) {
+            const balance = await ethers.provider.getBalance(voter.address);
+            balances.set(voter.address, balance);
+        }
+    });
+
     it("createProposal", async () => {
         await proposalStorage.connect(deployments.accounts.owner).createProposal(proposalCreateData);
         expect(await proposalStorage.isAvailableProposalId(proposalCreateData.proposalId)).to.be.equal(false);
+    });
+
+    it("check the cost of voting", async () => {
+        for (const voter of deployments.accounts.voters) {
+            const vc = await paramStorage.getVoterFee();
+            const voteCost = vc.value.div(vc.multiple);
+            const oldBalance = balances.get(voter.address);
+            if (oldBalance !== undefined) {
+                const newBalance = await ethers.provider.getBalance(voter.address);
+                expect(newBalance).to.be.equal(oldBalance.add(voteCost));
+            }
+        }
     });
 
     it("createVote", async () => {
         expect(await voteStorage.isAvailableProposalId(proposalCreateData.proposalId)).to.be.equal(true);
         await voteStorage.connect(deployments.accounts.owner).createVote(proposalCreateData.proposalId);
         expect(await voteStorage.isAvailableProposalId(proposalCreateData.proposalId)).to.be.equal(false);
-    });
-
-    it("createParticipant", async () => {
-        await participantStorage.connect(deployments.accounts.owner).createParticipant(proposalCreateData.proposalId);
     });
 
     it("getLength", async () => {

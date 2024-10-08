@@ -16,7 +16,7 @@ contract ParamStorage is Ownable, Component, IParamStorage {
         setParam("FundProposalFee", 1, 1000);
         setParam("SystemProposalFee", 100e18, 1);
         setParam("VoteQuorumFactor", 33333333, 1000000000);
-        setParam("VoterFee", 100e18, 1);
+        setParam("VoterFee", 5e15, 1);
     }
 
     function setFundProposalFee(uint256 value, uint256 multiple) external override onlyOwner {

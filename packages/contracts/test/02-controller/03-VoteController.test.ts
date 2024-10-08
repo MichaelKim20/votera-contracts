@@ -3,6 +3,7 @@ import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 
 import { ProposalType } from "../../src/types";
+import { Amount } from "../../src/utils/Amount";
 import { ContractUtils } from "../../src/utils/ContractUtils";
 import { ParticipantManager, ReceptionController, VoteController } from "../../typechain-types";
 import { Deployments } from "./helper/Deployments";
@@ -12,7 +13,6 @@ import { BigNumber } from "@ethersproject/bignumber";
 import * as assert from "assert";
 import chai, { expect } from "chai";
 import { solidity } from "ethereum-waffle";
-import { Amount } from "../../src/utils/Amount";
 chai.use(solidity);
 
 describe("Test for VoteController", () => {
