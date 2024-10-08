@@ -2,7 +2,7 @@ import "@nomiclabs/hardhat-ethers";
 import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 
-import { ProposalType, VoteraComponentID } from "../../src/types";
+import { ProposalPeriod, ProposalType, VoteraComponentID } from "../../src/types";
 import { Amount } from "../../src/utils/Amount";
 import { ContractUtils } from "../../src/utils/ContractUtils";
 import { AddressStorage, ProposalStorage } from "../../typechain-types";
@@ -69,7 +69,12 @@ describe("Test for ProposalStorage", () => {
     });
 
     it("createProposal", async () => {
-        await proposalStorage.connect(deployments.accounts.owner).createProposal(proposalCreateData[0]);
+        await expect(proposalStorage.connect(deployments.accounts.owner).createProposal(proposalCreateData[0]))
+            .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
+            .withNamedArgs({
+                proposalId: proposalCreateData[0].proposalId,
+                period: ProposalPeriod.ASSESSMENT,
+            });
         expect(await proposalStorage.isAvailableProposalId(proposalCreateData[0].proposalId)).to.be.equal(false);
     });
 

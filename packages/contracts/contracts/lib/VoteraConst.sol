@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: UNLICENSED
-pragma solidity ^0.8.0;
+pragma solidity ^0.8.2;
 
 library VoteraConst {
     string public constant _ASSESSMENT_CONTROLLER_ID = "AssessmentController";

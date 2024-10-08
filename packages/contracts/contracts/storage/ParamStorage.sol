@@ -11,6 +11,8 @@ import "../lib/VoteraConst.sol";
 contract ParamStorage is Ownable, Component, IParamStorage {
     mapping(string => ParamValue) private params;
 
+    event SetParam(string name, uint256 value, uint256 multiple);
+
     constructor(address addr) Component(addr) Ownable() {
         addressStorage.setAddress(VoteraConst.PARAM_STORAGE_ID(), address(this));
         setParam("FundProposalFee", 1, 1000);
@@ -54,5 +56,7 @@ contract ParamStorage is Ownable, Component, IParamStorage {
     function setParam(string memory name, uint256 value, uint256 multiple) internal {
         params[name].value = value;
         params[name].multiple = multiple;
+
+        emit SetParam(name, value, multiple);
     }
 }

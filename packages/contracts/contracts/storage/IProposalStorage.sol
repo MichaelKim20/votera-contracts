@@ -3,11 +3,17 @@ pragma solidity ^0.8.2;
 
 interface IProposalStorage {
     enum ProposalStates {
-        INVALID,
-        CREATED,
-        FINISHED_ASSESSMENT,
-        FINISHED_VOTE,
-        FINISHED_WITHDRAWAL
+        NONE,
+        OPENED,
+        CLOSED
+    }
+
+    enum ProposalPeriod {
+        NONE,
+        ASSESSMENT,
+        VOTE,
+        WITHDRAWAL,
+        FINISHED
     }
 
     enum AssessmentResult {
@@ -33,14 +39,6 @@ interface IProposalStorage {
         FUND
     }
 
-    enum ProposalPeriod {
-        NONE,
-        ASSESSMENT,
-        VOTE,
-        WITHDRAWAL,
-        FINISHED
-    }
-
     struct ProposalCreateData {
         ProposalType proposalType;
         string title;
@@ -63,8 +61,8 @@ interface IProposalStorage {
         uint256 endAssess;
         uint256 beginVote;
         uint256 endVote;
-        ProposalPeriod period;
         ProposalStates states;
+        ProposalPeriod period;
         AssessmentResult assessmentResult;
         VoteResult voteResult;
         WithdrawalStates withdrawalStates;
@@ -79,6 +77,7 @@ interface IProposalStorage {
     function getLength() external view returns (uint256);
 
     function transition(bytes32 proposalId) external;
+    function getStates(bytes32 proposalId) external view returns (ProposalStates);
     function getPeriod(bytes32 proposalId) external view returns (ProposalPeriod);
     function getPeriodToTransition(bytes32 proposalId) external view returns (ProposalPeriod);
 

@@ -23,7 +23,13 @@ describe("Test for ParticipantStorage", () => {
         addressStorage = deployments.getContract("AddressStorage") as AddressStorage;
         participantStorage = deployments.getContract("ParticipantStorage") as ParticipantStorage;
 
-        await addressStorage.setAddress(VoteraComponentID.ASSESSMENT_CONTROLLER, deployments.accounts.owner.address);
+        await expect(
+            addressStorage.setAddress(VoteraComponentID.ASSESSMENT_CONTROLLER, deployments.accounts.owner.address)
+        ).to.be.emit(addressStorage, "SetAddress");
+        await addressStorage.setAddress(VoteraComponentID.ASSESSMENT_CONTROLLER, deployments.accounts.deployer.address);
+        expect(await addressStorage.getAddress(VoteraComponentID.ASSESSMENT_CONTROLLER)).to.be.equal(
+            deployments.accounts.owner.address
+        );
         await addressStorage.setAddress(VoteraComponentID.RECEPTION_CONTROLLER, deployments.accounts.owner.address);
         await addressStorage.setAddress(VoteraComponentID.VOTE_CONTROLLER, deployments.accounts.owner.address);
         await addressStorage.setAddress(VoteraComponentID.PARTICIPANT_MANAGER, deployments.accounts.owner.address);
@@ -40,19 +46,37 @@ describe("Test for ParticipantStorage", () => {
     });
 
     it("addParticipant", async () => {
-        await participantStorage
-            .connect(deployments.accounts.owner)
-            .addParticipant(deployments.accounts.voters[0].address);
+        await expect(
+            participantStorage
+                .connect(deployments.accounts.owner)
+                .addParticipant(deployments.accounts.voters[0].address)
+        )
+            .to.be.emit(participantStorage, "AddedParticipant")
+            .withNamedArgs({
+                addr: deployments.accounts.voters[0].address,
+            });
         expect(await participantStorage.getLength()).to.be.equal(1);
 
-        await participantStorage
-            .connect(deployments.accounts.owner)
-            .addParticipant(deployments.accounts.voters[1].address);
+        await expect(
+            participantStorage
+                .connect(deployments.accounts.owner)
+                .addParticipant(deployments.accounts.voters[1].address)
+        )
+            .to.be.emit(participantStorage, "AddedParticipant")
+            .withNamedArgs({
+                addr: deployments.accounts.voters[1].address,
+            });
         expect(await participantStorage.getLength()).to.be.equal(2);
 
-        await participantStorage
-            .connect(deployments.accounts.owner)
-            .addParticipant(deployments.accounts.voters[2].address);
+        await expect(
+            await participantStorage
+                .connect(deployments.accounts.owner)
+                .addParticipant(deployments.accounts.voters[2].address)
+        )
+            .to.be.emit(participantStorage, "AddedParticipant")
+            .withNamedArgs({
+                addr: deployments.accounts.voters[2].address,
+            });
         expect(await participantStorage.getLength()).to.be.equal(3);
     });
 
@@ -97,19 +121,37 @@ describe("Test for ParticipantStorage", () => {
     });
 
     it("removeParticipant", async () => {
-        await participantStorage
-            .connect(deployments.accounts.owner)
-            .removeParticipant(deployments.accounts.voters[0].address);
+        await expect(
+            participantStorage
+                .connect(deployments.accounts.owner)
+                .removeParticipant(deployments.accounts.voters[0].address)
+        )
+            .to.be.emit(participantStorage, "RemovedParticipant")
+            .withNamedArgs({
+                addr: deployments.accounts.voters[0].address,
+            });
         expect(await participantStorage.getLength()).to.be.equal(2);
 
-        await participantStorage
-            .connect(deployments.accounts.owner)
-            .removeParticipant(deployments.accounts.voters[1].address);
+        await expect(
+            participantStorage
+                .connect(deployments.accounts.owner)
+                .removeParticipant(deployments.accounts.voters[1].address)
+        )
+            .to.be.emit(participantStorage, "RemovedParticipant")
+            .withNamedArgs({
+                addr: deployments.accounts.voters[1].address,
+            });
         expect(await participantStorage.getLength()).to.be.equal(1);
 
-        await participantStorage
-            .connect(deployments.accounts.owner)
-            .removeParticipant(deployments.accounts.voters[2].address);
+        await expect(
+            participantStorage
+                .connect(deployments.accounts.owner)
+                .removeParticipant(deployments.accounts.voters[2].address)
+        )
+            .to.be.emit(participantStorage, "RemovedParticipant")
+            .withNamedArgs({
+                addr: deployments.accounts.voters[2].address,
+            });
         expect(await participantStorage.getLength()).to.be.equal(0);
     });
 

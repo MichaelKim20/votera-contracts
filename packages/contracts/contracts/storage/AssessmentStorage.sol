@@ -13,6 +13,9 @@ contract AssessmentStorage is Component, IAssessmentStorage {
     bytes32[] private _keys;
     mapping(bytes32 => AssessmentData) private _assessments;
 
+    event PostBallot(bytes32 proposalId, address voter, uint256[5] items);
+    event PostComment(bytes32 proposalId, address writer, string message);
+
     constructor(address addr) Component(addr) {
         addressStorage.setAddress(VoteraConst.ASSESSMENT_STORAGE_ID(), address(this));
     }
@@ -66,6 +69,8 @@ contract AssessmentStorage is Component, IAssessmentStorage {
                 ballot.items[idx] = items[idx];
                 _assessments[proposalId].summary[idx] += items[idx];
             }
+
+            emit PostBallot(proposalId, voter, items);
         }
     }
 
@@ -116,6 +121,7 @@ contract AssessmentStorage is Component, IAssessmentStorage {
         IProposalStorage.ProposalData memory proposalData = getProposalStorage().getProposal(proposalId);
         if (proposalData.period == IProposalStorage.ProposalPeriod.ASSESSMENT) {
             _assessments[proposalId].comments.push(CommentData(message, writer, block.timestamp));
+            emit PostComment(proposalId, writer, message);
         }
     }
 

@@ -10,9 +10,13 @@ import "../controller/IVoteController.sol";
 import "../lib/VoteraConst.sol";
 
 contract ProposalStorage is Component, IProposalStorage {
-    string public constant COMPONENT_ID = "ProposalStorage";
     bytes32[] private _keys;
     mapping(bytes32 => ProposalData) private _proposals;
+
+    event UpdatedProposalStates(bytes32 proposalId, ProposalStates states);
+    event UpdatedProposalPeriod(bytes32 proposalId, ProposalPeriod period);
+    event UpdatedWithdrawalStates(bytes32 proposalId, WithdrawalStates states);
+    event UpdatedSendVoteCode(bytes32 proposalId, bool value);
 
     constructor(address addr) Component(addr) {
         addressStorage.setAddress(VoteraConst.PROPOSAL_STORAGE_ID(), address(this));
@@ -30,7 +34,7 @@ contract ProposalStorage is Component, IProposalStorage {
         require(data.proposalType == ProposalType.FUND || data.proposalType == ProposalType.SYSTEM, "E2204");
 
         ProposalData storage proposal = _proposals[data.proposalId];
-        proposal.states = ProposalStates.CREATED;
+        proposal.states = ProposalStates.OPENED;
         proposal.proposalType = data.proposalType;
         proposal.title = data.title;
         proposal.proposer = data.proposer;
@@ -49,7 +53,6 @@ contract ProposalStorage is Component, IProposalStorage {
             proposal.fundAmount = data.fundAmount;
         } else {
             proposal.period = ProposalPeriod.VOTE;
-            proposal.states = ProposalStates.FINISHED_ASSESSMENT;
             proposal.assessmentResult = AssessmentResult.APPROVED;
             proposal.beginAssess = 0;
             proposal.endAssess = 0;
@@ -63,6 +66,8 @@ contract ProposalStorage is Component, IProposalStorage {
         if (data.proposalType == ProposalType.SYSTEM) {
             getCommonsBudget().sendVoteCost(proposal.proposalId);
         }
+        emit UpdatedProposalStates(proposal.proposalId, proposal.states);
+        emit UpdatedProposalPeriod(proposal.proposalId, proposal.period);
     }
 
     function getProposal(bytes32 proposalId) external view override returns (ProposalData memory) {
@@ -101,6 +106,11 @@ contract ProposalStorage is Component, IProposalStorage {
         return _keys.length;
     }
 
+    function getStates(bytes32 proposalId) external view override returns (ProposalStates) {
+        require(_proposals[proposalId].proposalId == proposalId, "E2001");
+        return (_proposals[proposalId].states);
+    }
+
     function getPeriod(bytes32 proposalId) external view override returns (ProposalPeriod) {
         require(_proposals[proposalId].proposalId == proposalId, "E2001");
         return (_proposals[proposalId].period);
@@ -131,57 +141,70 @@ contract ProposalStorage is Component, IProposalStorage {
 
     function transition(bytes32 proposalId) external override onlyController {
         require(_proposals[proposalId].proposalId == proposalId, "E2001");
+        if (_proposals[proposalId].states != ProposalStates.OPENED) return;
+
         ProposalData storage proposal = _proposals[proposalId];
         if (proposal.period == ProposalPeriod.ASSESSMENT) {
             if (proposal.endAssess < block.timestamp) {
-                proposal.states == ProposalStates.FINISHED_ASSESSMENT;
                 proposal.assessmentResult = getAssessmentStorage().getAssessmentResult(proposalId);
                 if (proposal.assessmentResult == AssessmentResult.APPROVED) {
                     proposal.period = ProposalPeriod.VOTE;
                     getCommonsBudget().sendVoteCost(proposal.proposalId);
+                    emit UpdatedProposalPeriod(proposalId, proposal.period);
                 } else {
-                    proposal.period = ProposalPeriod.NONE;
+                    proposal.states == ProposalStates.CLOSED;
+                    emit UpdatedProposalStates(proposal.proposalId, proposal.states);
                 }
             }
         }
 
         if (proposal.period == ProposalPeriod.VOTE) {
             if (proposal.endVote < block.timestamp) {
-                proposal.states == ProposalStates.FINISHED_VOTE;
                 proposal.voteResult = getVoteStorage().getVoteResult(proposalId);
 
                 if (proposal.voteResult == VoteResult.APPROVED) {
                     proposal.period = ProposalPeriod.WITHDRAWAL;
+                    emit UpdatedProposalPeriod(proposalId, proposal.period);
                 } else {
-                    proposal.period = ProposalPeriod.NONE;
+                    proposal.states == ProposalStates.CLOSED;
+                    emit UpdatedProposalStates(proposal.proposalId, proposal.states);
                 }
             }
         }
 
         if (proposal.period == ProposalPeriod.WITHDRAWAL) {
             if (proposal.withdrawalStates == WithdrawalStates.FINISHED) {
-                proposal.states == ProposalStates.FINISHED_WITHDRAWAL;
                 proposal.period = ProposalPeriod.FINISHED;
+                emit UpdatedProposalPeriod(proposalId, proposal.period);
             }
         }
     }
 
     function updateWithdrawalStates(bytes32 proposalId) external override onlyCommonsBudget {
         require(_proposals[proposalId].proposalId == proposalId, "E2001");
-        ProposalData storage proposal = _proposals[proposalId];
+        if (_proposals[proposalId].states != ProposalStates.OPENED) return;
 
+        ProposalData storage proposal = _proposals[proposalId];
         require(proposal.proposalType == ProposalType.FUND, "E2021");
         require(proposal.period == ProposalPeriod.WITHDRAWAL, "E2022");
         require(proposal.withdrawalStates == WithdrawalStates.NONE, "E2023");
 
         proposal.withdrawalStates = WithdrawalStates.FINISHED;
-        proposal.states == ProposalStates.FINISHED_WITHDRAWAL;
+        proposal.states = ProposalStates.CLOSED;
         proposal.period = ProposalPeriod.FINISHED;
+
+        emit UpdatedWithdrawalStates(proposalId, proposal.withdrawalStates);
+        emit UpdatedProposalStates(proposal.proposalId, proposal.states);
+        emit UpdatedProposalPeriod(proposalId, proposal.period);
     }
 
     function updateSendVoteCost(bytes32 proposalId) external override onlyCommonsBudget {
         require(_proposals[proposalId].proposalId == proposalId, "E2001");
+        if (_proposals[proposalId].states != ProposalStates.OPENED) return;
+
         ProposalData storage proposal = _proposals[proposalId];
         proposal.sendVoteCost = true;
+
+        emit UpdatedSendVoteCode(proposalId, true);
     }
 }

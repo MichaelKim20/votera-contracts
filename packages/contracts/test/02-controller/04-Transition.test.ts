@@ -2,13 +2,16 @@ import "@nomiclabs/hardhat-ethers";
 import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 
-import { Candidate, ProposalPeriod, ProposalType } from "../../src/types";
+import { Candidate, ProposalPeriod, ProposalStates, ProposalType } from "../../src/types";
 import { Amount } from "../../src/utils/Amount";
 import { ContractUtils } from "../../src/utils/ContractUtils";
 import {
     AssessmentController,
+    AssessmentStorage,
+    CommonsBudget,
     ParamStorage,
     ParticipantManager,
+    ProposalStorage,
     ReceptionController,
     VoteController,
     WithdrawalManager,
@@ -37,6 +40,9 @@ describe("Test for Transition", () => {
     let participantManager: ParticipantManager;
     let withdrawalManager: WithdrawalManager;
     let paramStorage: ParamStorage;
+    let assessmentStorage: AssessmentStorage;
+    let proposalStorage: ProposalStorage;
+    let commonsBudget: CommonsBudget;
     const balances: Map<string, BigNumber> = new Map<string, BigNumber>();
 
     const proposalData = {
@@ -58,6 +64,9 @@ describe("Test for Transition", () => {
         participantManager = deployments.getContract("ParticipantManager") as ParticipantManager;
         withdrawalManager = deployments.getContract("WithdrawalManager") as WithdrawalManager;
         paramStorage = deployments.getContract("ParamStorage") as ParamStorage;
+        assessmentStorage = deployments.getContract("AssessmentStorage") as AssessmentStorage;
+        proposalStorage = deployments.getContract("ProposalStorage") as ProposalStorage;
+        commonsBudget = deployments.getContract("CommonsBudget") as CommonsBudget;
 
         expect(await receptionController.getLength()).to.be.equal(0);
     });
@@ -72,6 +81,10 @@ describe("Test for Transition", () => {
         expect(await receptionController.isAvailableProposalId(proposalData.proposalId)).to.be.equal(true);
         await receptionController.connect(deployments.accounts.users[0]).createProposal(proposalData, { value: fee });
         expect(await receptionController.isAvailableProposalId(proposalData.proposalId)).to.be.equal(false);
+    });
+
+    it("getStates", async () => {
+        expect(await receptionController.getStates(proposalData.proposalId)).to.be.equal(ProposalStates.OPENED);
     });
 
     it("getLength", async () => {
@@ -90,7 +103,9 @@ describe("Test for Transition", () => {
 
     it("postBallot", async () => {
         for (const voter of deployments.accounts.voters) {
-            await assessmentController.connect(voter).postBallot(proposalData.proposalId, [5, 5, 5, 5, 5]);
+            await expect(
+                assessmentController.connect(voter).postBallot(proposalData.proposalId, [5, 5, 5, 5, 5])
+            ).to.be.emit(assessmentStorage, "PostBallot");
         }
     });
 
@@ -106,7 +121,9 @@ describe("Test for Transition", () => {
 
     it("postBallot", async () => {
         for (const voter of deployments.accounts.voters) {
-            await assessmentController.connect(voter).postBallot(proposalData.proposalId, [6, 6, 6, 6, 6]);
+            await expect(
+                assessmentController.connect(voter).postBallot(proposalData.proposalId, [6, 6, 6, 6, 6])
+            ).to.be.emit(assessmentStorage, "PostBallot");
         }
     });
 
@@ -131,7 +148,7 @@ describe("Test for Transition", () => {
     });
 
     it("Increase time to end of assessment + 10", async () => {
-        await time.increaseTo(proposalDataStruct.endAssess.toNumber() + 10);
+        await time.increaseTo(proposalDataStruct.endAssess.toNumber() + 3600);
     });
 
     it("store balance of voter", async () => {
@@ -142,9 +159,17 @@ describe("Test for Transition", () => {
     });
 
     it("transition", async () => {
-        expect(await receptionController.getPeriod(proposalData.proposalId)).to.be.equal(ProposalPeriod.ASSESSMENT);
-        await receptionController.transition(proposalData.proposalId);
-        expect(await receptionController.getPeriod(proposalData.proposalId)).to.be.equal(ProposalPeriod.VOTE);
+        const paramValue = await paramStorage.getVoterFee();
+        const voteCost = paramValue.value.div(paramValue.multiple);
+        await expect(receptionController.transition(proposalData.proposalId))
+            .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
+            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.VOTE })
+            .emit(commonsBudget, "SentVoteCost")
+            .withNamedArgs({
+                proposalId: proposalData.proposalId,
+                amount: voteCost,
+                length: deployments.accounts.voters.length,
+            });
     });
 
     it("check the cost of voting", async () => {
@@ -193,16 +218,29 @@ describe("Test for Transition", () => {
     });
 
     it("transition", async () => {
-        expect(await receptionController.getPeriod(proposalData.proposalId)).to.be.equal(ProposalPeriod.VOTE);
-        await receptionController.transition(proposalData.proposalId);
-        expect(await receptionController.getPeriod(proposalData.proposalId)).to.be.equal(ProposalPeriod.WITHDRAWAL);
+        await expect(receptionController.transition(proposalData.proposalId))
+            .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
+            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.WITHDRAWAL });
     });
 
     it("withdrawal", async () => {
         expect(await withdrawalManager.canBeWithdrawn(proposalData.proposalId)).to.be.equal(true);
         const balance1 = await ethers.provider.getBalance(deployments.accounts.users[0].address);
-        await withdrawalManager.connect(deployments.accounts.users[0]).withdraw(proposalData.proposalId);
+        await expect(withdrawalManager.connect(deployments.accounts.users[0]).withdraw(proposalData.proposalId))
+            .to.be.emit(commonsBudget, "Withdrawn")
+            .withNamedArgs({
+                proposalId: proposalData.proposalId,
+                proposer: proposalData.proposer,
+                amount: proposalData.fundAmount,
+            })
+            .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
+            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.FINISHED });
         const balance2 = await ethers.provider.getBalance(deployments.accounts.users[0].address);
         expect(balance1.add(proposalData.fundAmount).sub(balance2).toNumber()).to.be.below(1e18);
+    });
+
+    it("getStates", async () => {
+        expect(await receptionController.getStates(proposalData.proposalId)).to.be.equal(ProposalStates.CLOSED);
+        expect(await receptionController.getPeriod(proposalData.proposalId)).to.be.equal(ProposalPeriod.FINISHED);
     });
 });

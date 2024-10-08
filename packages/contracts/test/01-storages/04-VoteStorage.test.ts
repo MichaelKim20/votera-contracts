@@ -85,9 +85,9 @@ describe("Test for VoteStorage", () => {
     });
 
     it("check the cost of voting", async () => {
+        const vc = await paramStorage.getVoterFee();
+        const voteCost = vc.value.div(vc.multiple);
         for (const voter of deployments.accounts.voters) {
-            const vc = await paramStorage.getVoterFee();
-            const voteCost = vc.value.div(vc.multiple);
             const oldBalance = balances.get(voter.address);
             if (oldBalance !== undefined) {
                 const newBalance = await ethers.provider.getBalance(voter.address);
@@ -107,15 +107,40 @@ describe("Test for VoteStorage", () => {
     });
 
     it("postBallot", async () => {
-        await voteStorage
-            .connect(deployments.accounts.owner)
-            .postBallot(proposalCreateData.proposalId, deployments.accounts.voters[0].address, 0);
-        await voteStorage
-            .connect(deployments.accounts.owner)
-            .postBallot(proposalCreateData.proposalId, deployments.accounts.voters[1].address, 1);
-        await voteStorage
-            .connect(deployments.accounts.owner)
-            .postBallot(proposalCreateData.proposalId, deployments.accounts.voters[2].address, 2);
+        await expect(
+            voteStorage
+                .connect(deployments.accounts.owner)
+                .postBallot(proposalCreateData.proposalId, deployments.accounts.voters[0].address, 0)
+        )
+            .to.be.emit(voteStorage, "PostBallot")
+            .withNamedArgs({
+                proposalId: proposalCreateData.proposalId,
+                voter: deployments.accounts.voters[0].address,
+                choice: 0,
+            });
+        await expect(
+            voteStorage
+                .connect(deployments.accounts.owner)
+                .postBallot(proposalCreateData.proposalId, deployments.accounts.voters[1].address, 1)
+        )
+            .to.be.emit(voteStorage, "PostBallot")
+            .withNamedArgs({
+                proposalId: proposalCreateData.proposalId,
+                voter: deployments.accounts.voters[1].address,
+                choice: 1,
+            });
+
+        await expect(
+            await voteStorage
+                .connect(deployments.accounts.owner)
+                .postBallot(proposalCreateData.proposalId, deployments.accounts.voters[2].address, 2)
+        )
+            .to.be.emit(voteStorage, "PostBallot")
+            .withNamedArgs({
+                proposalId: proposalCreateData.proposalId,
+                voter: deployments.accounts.voters[2].address,
+                choice: 2,
+            });
     });
 
     it("getBallot", async () => {

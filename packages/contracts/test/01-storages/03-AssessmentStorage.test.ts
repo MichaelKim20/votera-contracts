@@ -2,7 +2,7 @@ import "@nomiclabs/hardhat-ethers";
 import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 
-import { ProposalType, VoteraComponentID } from "../../src/types";
+import { ProposalPeriod, ProposalType, VoteraComponentID } from "../../src/types";
 import { ContractUtils } from "../../src/utils/ContractUtils";
 import { AddressStorage, AssessmentStorage, ParticipantStorage, ProposalStorage } from "../../typechain-types";
 import { Deployments } from "./helper/Deployments";
@@ -78,15 +78,36 @@ describe("Test for AssessmentStorage", () => {
     });
 
     it("postBallot", async () => {
-        await assessmentStorage
-            .connect(deployments.accounts.owner)
-            .postBallot(proposalCreateData.proposalId, deployments.accounts.voters[0].address, [5, 5, 5, 5, 5]);
-        await assessmentStorage
-            .connect(deployments.accounts.owner)
-            .postBallot(proposalCreateData.proposalId, deployments.accounts.voters[1].address, [6, 6, 6, 6, 6]);
-        await assessmentStorage
-            .connect(deployments.accounts.owner)
-            .postBallot(proposalCreateData.proposalId, deployments.accounts.voters[2].address, [7, 7, 7, 7, 7]);
+        await expect(
+            assessmentStorage
+                .connect(deployments.accounts.owner)
+                .postBallot(proposalCreateData.proposalId, deployments.accounts.voters[0].address, [5, 5, 5, 5, 5])
+        )
+            .to.be.emit(assessmentStorage, "PostBallot")
+            .withNamedArgs({
+                proposalId: proposalCreateData.proposalId,
+                items: [5, 5, 5, 5, 5],
+            });
+        await expect(
+            assessmentStorage
+                .connect(deployments.accounts.owner)
+                .postBallot(proposalCreateData.proposalId, deployments.accounts.voters[1].address, [6, 6, 6, 6, 6])
+        )
+            .to.be.emit(assessmentStorage, "PostBallot")
+            .withNamedArgs({
+                proposalId: proposalCreateData.proposalId,
+                items: [6, 6, 6, 6, 6],
+            });
+        await expect(
+            assessmentStorage
+                .connect(deployments.accounts.owner)
+                .postBallot(proposalCreateData.proposalId, deployments.accounts.voters[2].address, [7, 7, 7, 7, 7])
+        )
+            .to.be.emit(assessmentStorage, "PostBallot")
+            .withNamedArgs({
+                proposalId: proposalCreateData.proposalId,
+                items: [7, 7, 7, 7, 7],
+            });
     });
 
     it("getBallot", async () => {
@@ -163,15 +184,36 @@ describe("Test for AssessmentStorage", () => {
     });
 
     it("postComment", async () => {
-        await assessmentStorage
-            .connect(deployments.accounts.owner)
-            .postComment(proposalCreateData.proposalId, deployments.accounts.voters[0].address, "0");
-        await assessmentStorage
-            .connect(deployments.accounts.owner)
-            .postComment(proposalCreateData.proposalId, deployments.accounts.voters[1].address, "1");
-        await assessmentStorage
-            .connect(deployments.accounts.owner)
-            .postComment(proposalCreateData.proposalId, deployments.accounts.voters[2].address, "2");
+        await expect(
+            await assessmentStorage
+                .connect(deployments.accounts.owner)
+                .postComment(proposalCreateData.proposalId, deployments.accounts.voters[0].address, "0")
+        )
+            .to.be.emit(assessmentStorage, "PostComment")
+            .withNamedArgs({
+                proposalId: proposalCreateData.proposalId,
+                message: "0",
+            });
+        await expect(
+            assessmentStorage
+                .connect(deployments.accounts.owner)
+                .postComment(proposalCreateData.proposalId, deployments.accounts.voters[1].address, "1")
+        )
+            .to.be.emit(assessmentStorage, "PostComment")
+            .withNamedArgs({
+                proposalId: proposalCreateData.proposalId,
+                message: "1",
+            });
+        await expect(
+            assessmentStorage
+                .connect(deployments.accounts.owner)
+                .postComment(proposalCreateData.proposalId, deployments.accounts.voters[2].address, "2")
+        )
+            .to.be.emit(assessmentStorage, "PostComment")
+            .withNamedArgs({
+                proposalId: proposalCreateData.proposalId,
+                message: "2",
+            });
     });
 
     it("getCommentLength", async () => {

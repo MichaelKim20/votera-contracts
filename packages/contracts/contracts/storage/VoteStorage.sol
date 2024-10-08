@@ -13,6 +13,8 @@ contract VoteStorage is Component, IVoteStorage {
     bytes32[] private _keys;
     mapping(bytes32 => VoteData) private _votes;
 
+    event PostBallot(bytes32 proposalId, address voter, Candidate choice);
+
     // The difference for approval between the net percent of positive votes
     // and the net percentage of negative votes
     uint256 public constant approvalDiffPercent = 10;
@@ -62,6 +64,7 @@ contract VoteStorage is Component, IVoteStorage {
             ballot.timestamp = block.timestamp;
             ballot.choice = choice;
             _votes[proposalId].summary[uint256(choice)] += 1;
+            emit PostBallot(proposalId, voter, choice);
         }
     }
 

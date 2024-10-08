@@ -28,7 +28,13 @@ describe("Test for ParamStorage", () => {
     });
 
     it("FundProposalFee", async () => {
-        await paramStorage.setFundProposalFee(10, 1000);
+        await expect(paramStorage.setFundProposalFee(10, 1000))
+            .to.be.emit(paramStorage, "SetParam")
+            .withNamedArgs({
+                name: "FundProposalFee",
+                value: BigNumber.from(10),
+                multiple: BigNumber.from(1000),
+            });
         const paramValue = await paramStorage.getFundProposalFee();
         expect(paramValue.value).to.be.equal(10);
         expect(paramValue.multiple).to.be.equal(1000);

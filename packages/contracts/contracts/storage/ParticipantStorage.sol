@@ -13,6 +13,9 @@ contract ParticipantStorage is Component, IParticipantStorage {
     address[] private _participants;
     mapping(address => uint256) private _indexes;
 
+    event AddedParticipant(address addr);
+    event RemovedParticipant(address addr);
+
     constructor(address addr) Component(addr) {
         addressStorage.setAddress(VoteraConst.PARTICIPANT_STORAGE_ID(), address(this));
     }
@@ -26,6 +29,8 @@ contract ParticipantStorage is Component, IParticipantStorage {
         require(item != address(0x0), "E2101");
         _participants.push(item);
         _indexes[item] = _participants.length - 1;
+
+        emit AddedParticipant(item);
     }
 
     function removeParticipant(address item) external override onlyParticipantManager {
@@ -39,6 +44,8 @@ contract ParticipantStorage is Component, IParticipantStorage {
                 _indexes[lastKey] = idx;
             }
             _participants.pop();
+
+            emit RemovedParticipant(item);
         }
     }
 

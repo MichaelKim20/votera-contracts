@@ -6,9 +6,13 @@ import "@openzeppelin/contracts/access/Ownable.sol";
 contract AddressStorage is Ownable {
     mapping(string => address) private addresses;
 
+    event SetAddress(string name, address addr);
+
     function setAddress(string calldata name, address addr) external {
         if (addresses[name] == address(0x0)) {
             addresses[name] = addr;
+
+            emit SetAddress(name, addr);
         }
     }
 

@@ -1,9 +1,15 @@
 export enum ProposalStates {
     INVALID,
-    CREATED,
-    FINISHED_ASSESSMENT,
-    FINISHED_VOTE,
-    FINISHED_WITHDRAWAL,
+    OPENED,
+    CLOSED,
+}
+
+export enum ProposalPeriod {
+    NONE,
+    ASSESSMENT,
+    VOTE,
+    WITHDRAWAL,
+    FINISHED,
 }
 
 export enum AssessmentResult {
@@ -27,14 +33,6 @@ export enum WithdrawalStates {
 export enum ProposalType {
     SYSTEM,
     FUND,
-}
-
-export enum ProposalPeriod {
-    NONE,
-    ASSESSMENT,
-    VOTE,
-    WITHDRAWAL,
-    FINISHED,
 }
 
 export enum Candidate {
