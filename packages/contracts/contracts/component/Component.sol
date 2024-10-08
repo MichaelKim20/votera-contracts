@@ -14,6 +14,7 @@ import "../controller/IVoteController.sol";
 import "../service/ICommonsBudget.sol";
 
 import "../manager/IParticipantManager.sol";
+import "../manager/IWithdrawalManager.sol";
 
 import "./AddressStorage.sol";
 
@@ -62,6 +63,16 @@ contract Component {
         _;
     }
 
+    modifier onlyWithdrawalManager() {
+        require(msg.sender == addressStorage.getAddress(VoteraConst.WITHDRAWAL_MANAGER_ID()), "E1053");
+        _;
+    }
+
+    modifier onlyProposalStorage() {
+        require(msg.sender == addressStorage.getAddress(VoteraConst.PROPOSAL_STORAGE_ID()), "E1053");
+        _;
+    }
+
     function getAssessmentStorage() internal view returns (IAssessmentStorage) {
         return IAssessmentStorage(addressStorage.getAddress(VoteraConst.ASSESSMENT_STORAGE_ID()));
     }
@@ -100,5 +111,9 @@ contract Component {
 
     function getParticipantManager() internal view returns (IParticipantManager) {
         return IParticipantManager(addressStorage.getAddress(VoteraConst.PARTICIPANT_MANAGER_ID()));
+    }
+
+    function getWithdrawalManager() internal view returns (IWithdrawalManager) {
+        return IWithdrawalManager(addressStorage.getAddress(VoteraConst.WITHDRAWAL_MANAGER_ID()));
     }
 }
