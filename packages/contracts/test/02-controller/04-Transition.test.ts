@@ -114,15 +114,21 @@ describe("Test for Transition", () => {
             deployments.accounts.voters.length
         );
         const summary = await assessmentController.getSummary(proposalData.proposalId);
-        for (const value of summary) {
-            expect(value.toNumber()).to.be.equal(5 * deployments.accounts.voters.length);
-        }
+        expect(
+            (await assessmentController.getSummary(proposalData.proposalId)).map((m) => m.toNumber())
+        ).to.have.all.members([
+            5 * deployments.accounts.voters.length,
+            5 * deployments.accounts.voters.length,
+            5 * deployments.accounts.voters.length,
+            5 * deployments.accounts.voters.length,
+            5 * deployments.accounts.voters.length,
+        ]);
     });
 
     it("postBallot", async () => {
         for (const voter of deployments.accounts.voters) {
             await expect(
-                assessmentController.connect(voter).postBallot(proposalData.proposalId, [6, 6, 6, 6, 6])
+                assessmentController.connect(voter).postBallot(proposalData.proposalId, [10, 10, 5, 5, 5])
             ).to.be.emit(assessmentStorage, "PostBallot");
         }
     });
@@ -131,10 +137,15 @@ describe("Test for Transition", () => {
         expect(await assessmentController.getBallotLength(proposalData.proposalId)).to.be.equal(
             deployments.accounts.voters.length
         );
-        const summary = await assessmentController.getSummary(proposalData.proposalId);
-        for (const value of summary) {
-            expect(value.toNumber()).to.be.equal(6 * deployments.accounts.voters.length);
-        }
+        expect(
+            (await assessmentController.getSummary(proposalData.proposalId)).map((m) => m.toNumber())
+        ).to.have.all.members([
+            10 * deployments.accounts.voters.length,
+            10 * deployments.accounts.voters.length,
+            5 * deployments.accounts.voters.length,
+            5 * deployments.accounts.voters.length,
+            5 * deployments.accounts.voters.length,
+        ]);
     });
 
     it("Increase time to end of assessment - 10", async () => {

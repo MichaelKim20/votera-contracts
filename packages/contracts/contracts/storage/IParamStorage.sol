@@ -14,4 +14,8 @@ interface IParamStorage {
     function getVoteQuorumFactor() external view returns (ParamValue memory param);
     function setVoterFee(uint256 value, uint256 multiple) external;
     function getVoterFee() external view returns (ParamValue memory param);
+    function setAssessmentAverage(uint256 value, uint256 multiple) external;
+    function getAssessmentAverage() external view returns (ParamValue memory param);
+    function setAssessmentIndividual(uint256 value, uint256 multiple) external;
+    function getAssessmentIndividual() external view returns (ParamValue memory param);
 }

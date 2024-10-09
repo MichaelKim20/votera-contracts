@@ -12,6 +12,7 @@ import "../lib/VoteraConst.sol";
 contract AssessmentStorage is Component, IAssessmentStorage {
     bytes32[] private _keys;
     mapping(bytes32 => AssessmentData) private _assessments;
+    uint32 public constant MAX_ASSESS_COUNT = 5;
 
     event PostBallot(bytes32 proposalId, address voter, uint256[5] items);
     event PostComment(bytes32 proposalId, address writer, string message);
@@ -157,15 +158,24 @@ contract AssessmentStorage is Component, IAssessmentStorage {
         bytes32 proposalId
     ) external view override returns (IProposalStorage.AssessmentResult) {
         require(_assessments[proposalId].proposalId == proposalId, "E2001");
-        uint256[5] memory summary = _assessments[proposalId].summary;
+        uint256[MAX_ASSESS_COUNT] memory summary = _assessments[proposalId].summary;
         uint256 length = _assessments[proposalId].keys.length;
 
+        IParamStorage.ParamValue memory individualParamValue = getParamStorage().getAssessmentIndividual();
+
+        uint256 total = 0;
         bool passed = true;
-        for (uint256 idx = 0; idx < 5; idx++) {
-            if (summary[idx] / length < 6) {
+        for (uint256 idx = 0; idx < MAX_ASSESS_COUNT; idx++) {
+            total += summary[idx];
+            if (summary[idx] < (individualParamValue.value * length) / individualParamValue.multiple) {
                 passed = false;
                 break;
             }
+        }
+
+        IParamStorage.ParamValue memory averageParamValue = getParamStorage().getAssessmentAverage();
+        if ((passed) && (total < (averageParamValue.value * length * MAX_ASSESS_COUNT) / averageParamValue.multiple)) {
+            passed = false;
         }
 
         if (passed) {

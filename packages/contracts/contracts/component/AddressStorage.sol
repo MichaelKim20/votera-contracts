@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.2;
 
-import "@openzeppelin/contracts/access/Ownable.sol";
-
-contract AddressStorage is Ownable {
+contract AddressStorage {
     mapping(string => address) private addresses;
 
     event SetAddress(string name, address addr);

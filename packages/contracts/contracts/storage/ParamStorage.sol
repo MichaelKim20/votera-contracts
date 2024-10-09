@@ -19,6 +19,8 @@ contract ParamStorage is Ownable, Component, IParamStorage {
         setParam("SystemProposalFee", 100e18, 1);
         setParam("VoteQuorumFactor", 33333333, 1000000000);
         setParam("VoterFee", 5e15, 1);
+        setParam("AssessmentAverage", 7, 1);
+        setParam("AssessmentIndividual", 5, 1);
     }
 
     function setFundProposalFee(uint256 value, uint256 multiple) external override onlyOwner {
@@ -51,6 +53,22 @@ contract ParamStorage is Ownable, Component, IParamStorage {
 
     function getVoterFee() external view override returns (ParamValue memory param) {
         return params["VoterFee"];
+    }
+
+    function setAssessmentAverage(uint256 value, uint256 multiple) external override onlyOwner {
+        setParam("AssessmentAverage", value, multiple);
+    }
+
+    function getAssessmentAverage() external view override returns (ParamValue memory param) {
+        return params["AssessmentAverage"];
+    }
+
+    function setAssessmentIndividual(uint256 value, uint256 multiple) external override onlyOwner {
+        setParam("AssessmentIndividual", value, multiple);
+    }
+
+    function getAssessmentIndividual() external view override returns (ParamValue memory param) {
+        return params["AssessmentIndividual"];
     }
 
     function setParam(string memory name, uint256 value, uint256 multiple) internal {
