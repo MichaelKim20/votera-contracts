@@ -22,7 +22,8 @@
         "test:01-ReceptionController": "hardhat test test/02-controller/01-ReceptionController.test.ts",
         "test:02-AssessmentController": "hardhat test test/02-controller/02-AssessmentController.test.ts",
         "test:03-VoteController": "hardhat test test/02-controller/03-VoteController.test.ts",
-        "test:04-Transition": "hardhat test test/02-controller/04-Transition.test.ts"
+        "test:04-Transition": "hardhat test test/02-controller/04-Transition.test.ts",
+        "test:05-Assessment": "hardhat test test/02-controller/05-Assessment.test.ts"
     },
     "repository": {
         "type": "git",

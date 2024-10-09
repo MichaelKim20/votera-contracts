@@ -114,9 +114,7 @@ describe("Test for Transition", () => {
             deployments.accounts.voters.length
         );
         const summary = await assessmentController.getSummary(proposalData.proposalId);
-        expect(
-            (await assessmentController.getSummary(proposalData.proposalId)).map((m) => m.toNumber())
-        ).to.have.all.members([
+        expect(summary.map((m) => m.toNumber())).to.have.all.members([
             5 * deployments.accounts.voters.length,
             5 * deployments.accounts.voters.length,
             5 * deployments.accounts.voters.length,
@@ -137,9 +135,8 @@ describe("Test for Transition", () => {
         expect(await assessmentController.getBallotLength(proposalData.proposalId)).to.be.equal(
             deployments.accounts.voters.length
         );
-        expect(
-            (await assessmentController.getSummary(proposalData.proposalId)).map((m) => m.toNumber())
-        ).to.have.all.members([
+        const summary = await assessmentController.getSummary(proposalData.proposalId);
+        expect(summary.map((m) => m.toNumber())).to.have.all.members([
             10 * deployments.accounts.voters.length,
             10 * deployments.accounts.voters.length,
             5 * deployments.accounts.voters.length,

@@ -161,6 +161,8 @@ contract AssessmentStorage is Component, IAssessmentStorage {
         uint256[MAX_ASSESS_COUNT] memory summary = _assessments[proposalId].summary;
         uint256 length = _assessments[proposalId].keys.length;
 
+        if (length == 0) return IProposalStorage.AssessmentResult.REJECTED;
+
         IParamStorage.ParamValue memory individualParamValue = getParamStorage().getAssessmentIndividual();
 
         uint256 total = 0;

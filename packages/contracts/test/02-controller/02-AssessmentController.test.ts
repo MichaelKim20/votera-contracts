@@ -13,6 +13,7 @@ import { BigNumber } from "@ethersproject/bignumber";
 import * as assert from "assert";
 import chai, { expect } from "chai";
 import { solidity } from "ethereum-waffle";
+
 chai.use(solidity);
 
 describe("Test for AssessmentController", () => {

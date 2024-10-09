@@ -144,7 +144,7 @@ contract ProposalStorage is Component, IProposalStorage {
         if (_proposals[proposalId].states != ProposalStates.OPENED) return;
 
         ProposalData storage proposal = _proposals[proposalId];
-        if (proposal.period == ProposalPeriod.ASSESSMENT) {
+        if ((proposal.states == ProposalStates.OPENED) && (proposal.period == ProposalPeriod.ASSESSMENT)) {
             if (proposal.endAssess < block.timestamp) {
                 proposal.assessmentResult = getAssessmentStorage().getAssessmentResult(proposalId);
                 if (proposal.assessmentResult == AssessmentResult.APPROVED) {
@@ -152,13 +152,13 @@ contract ProposalStorage is Component, IProposalStorage {
                     getCommonsBudget().sendVoteCost(proposal.proposalId);
                     emit UpdatedProposalPeriod(proposalId, proposal.period);
                 } else {
-                    proposal.states == ProposalStates.CLOSED;
+                    proposal.states = ProposalStates.CLOSED;
                     emit UpdatedProposalStates(proposal.proposalId, proposal.states);
                 }
             }
         }
 
-        if (proposal.period == ProposalPeriod.VOTE) {
+        if ((proposal.states == ProposalStates.OPENED) && (proposal.period == ProposalPeriod.VOTE)) {
             if (proposal.endVote < block.timestamp) {
                 proposal.voteResult = getVoteStorage().getVoteResult(proposalId);
 
@@ -166,13 +166,13 @@ contract ProposalStorage is Component, IProposalStorage {
                     proposal.period = ProposalPeriod.WITHDRAWAL;
                     emit UpdatedProposalPeriod(proposalId, proposal.period);
                 } else {
-                    proposal.states == ProposalStates.CLOSED;
+                    proposal.states = ProposalStates.CLOSED;
                     emit UpdatedProposalStates(proposal.proposalId, proposal.states);
                 }
             }
         }
 
-        if (proposal.period == ProposalPeriod.WITHDRAWAL) {
+        if ((proposal.states == ProposalStates.OPENED) && (proposal.period == ProposalPeriod.WITHDRAWAL)) {
             if (proposal.withdrawalStates == WithdrawalStates.FINISHED) {
                 proposal.period = ProposalPeriod.FINISHED;
                 emit UpdatedProposalPeriod(proposalId, proposal.period);

@@ -1,0 +1,268 @@
+import "@nomiclabs/hardhat-ethers";
+import "@nomiclabs/hardhat-waffle";
+import "@openzeppelin/hardhat-upgrades";
+
+import { AssessmentResult, ProposalPeriod, ProposalStates, ProposalType, VoteResult } from "../../src/types";
+import { Amount } from "../../src/utils/Amount";
+import { ContractUtils } from "../../src/utils/ContractUtils";
+import {
+    AssessmentController,
+    AssessmentStorage,
+    ParticipantManager,
+    ProposalStorage,
+    ReceptionController,
+} from "../../typechain-types";
+import { Deployments } from "./helper/Deployments";
+
+import { BigNumber } from "@ethersproject/bignumber";
+import { time } from "@nomicfoundation/hardhat-network-helpers";
+
+import chai, { expect } from "chai";
+import { solidity } from "ethereum-waffle";
+
+chai.use(solidity);
+
+describe("Test for AssessmentController - No Ballot", () => {
+    const deployments = new Deployments();
+    let receptionController: ReceptionController;
+    let assessmentController: AssessmentController;
+    let participantManager: ParticipantManager;
+    let assessmentStorage: AssessmentStorage;
+    let proposalStorage: ProposalStorage;
+    let endAssessTimeStamp: number;
+
+    const proposalData = {
+        proposalType: ProposalType.FUND,
+        proposer: deployments.accounts.users[0].address,
+        title: "proposal1",
+        proposalId: ContractUtils.getRandomId(),
+        fundAmount: Amount.make(1000000, 18).value,
+        assessmentPeriod: BigNumber.from(7),
+        votePeriod: BigNumber.from(14),
+        documentId: ContractUtils.getRandomId(),
+    };
+
+    it("deploy", async () => {
+        await deployments.doDeployAll();
+        receptionController = deployments.getContract("ReceptionController") as ReceptionController;
+        assessmentController = deployments.getContract("AssessmentController") as AssessmentController;
+        participantManager = deployments.getContract("ParticipantManager") as ParticipantManager;
+        assessmentStorage = deployments.getContract("AssessmentStorage") as AssessmentStorage;
+        proposalStorage = deployments.getContract("ProposalStorage") as ProposalStorage;
+
+        expect(await receptionController.getLength()).to.be.equal(0);
+    });
+
+    it("addParticipant", async () => {
+        for (const voter of deployments.accounts.voters)
+            await participantManager.connect(deployments.accounts.owner).addParticipant(voter.address);
+    });
+
+    it("createProposal", async () => {
+        const fee = proposalData.fundAmount.div(1000);
+        await expect(
+            receptionController.connect(deployments.accounts.users[0]).createProposal(proposalData, { value: fee })
+        )
+            .to.be.emit(proposalStorage, "UpdatedProposalStates")
+            .withNamedArgs({ proposalId: proposalData.proposalId, states: ProposalStates.OPENED })
+            .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
+            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.ASSESSMENT });
+        const data = await receptionController.getProposal(proposalData.proposalId);
+        endAssessTimeStamp = data.endAssess.toNumber();
+    });
+
+    it("Increase time to end of assessment + 10", async () => {
+        await time.increaseTo(endAssessTimeStamp + 10);
+    });
+
+    it("transition", async () => {
+        await expect(receptionController.transition(proposalData.proposalId))
+            .to.be.emit(proposalStorage, "UpdatedProposalStates")
+            .withNamedArgs({ proposalId: proposalData.proposalId, states: ProposalStates.CLOSED });
+    });
+
+    it("check proposal", async () => {
+        const data = await receptionController.getProposal(proposalData.proposalId);
+        expect(data.states).to.be.equal(ProposalStates.CLOSED);
+        expect(data.period).to.be.equal(ProposalPeriod.ASSESSMENT);
+        expect(data.assessmentResult).to.be.equal(AssessmentResult.REJECTED);
+    });
+});
+
+describe("Test for AssessmentController - Rejected", () => {
+    const deployments = new Deployments();
+    let receptionController: ReceptionController;
+    let assessmentController: AssessmentController;
+    let participantManager: ParticipantManager;
+    let assessmentStorage: AssessmentStorage;
+    let proposalStorage: ProposalStorage;
+    let endAssessTimeStamp: number;
+
+    const proposalData = {
+        proposalType: ProposalType.FUND,
+        proposer: deployments.accounts.users[0].address,
+        title: "proposal1",
+        proposalId: ContractUtils.getRandomId(),
+        fundAmount: Amount.make(1000000, 18).value,
+        assessmentPeriod: BigNumber.from(7),
+        votePeriod: BigNumber.from(14),
+        documentId: ContractUtils.getRandomId(),
+    };
+
+    it("deploy", async () => {
+        await deployments.doDeployAll();
+        receptionController = deployments.getContract("ReceptionController") as ReceptionController;
+        assessmentController = deployments.getContract("AssessmentController") as AssessmentController;
+        participantManager = deployments.getContract("ParticipantManager") as ParticipantManager;
+        assessmentStorage = deployments.getContract("AssessmentStorage") as AssessmentStorage;
+        proposalStorage = deployments.getContract("ProposalStorage") as ProposalStorage;
+
+        expect(await receptionController.getLength()).to.be.equal(0);
+    });
+
+    it("addParticipant", async () => {
+        for (const voter of deployments.accounts.voters)
+            await participantManager.connect(deployments.accounts.owner).addParticipant(voter.address);
+    });
+
+    it("createProposal", async () => {
+        const fee = proposalData.fundAmount.div(1000);
+        await expect(
+            receptionController.connect(deployments.accounts.users[0]).createProposal(proposalData, { value: fee })
+        )
+            .to.be.emit(proposalStorage, "UpdatedProposalStates")
+            .withNamedArgs({ proposalId: proposalData.proposalId, states: ProposalStates.OPENED })
+            .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
+            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.ASSESSMENT });
+        const data = await receptionController.getProposal(proposalData.proposalId);
+        endAssessTimeStamp = data.endAssess.toNumber();
+    });
+
+    it("postBallot", async () => {
+        for (const voter of deployments.accounts.voters) {
+            await expect(
+                assessmentController.connect(voter).postBallot(proposalData.proposalId, [5, 5, 5, 5, 5])
+            ).to.be.emit(assessmentStorage, "PostBallot");
+        }
+    });
+
+    it("getSummary", async () => {
+        expect(await assessmentController.getBallotLength(proposalData.proposalId)).to.be.equal(
+            deployments.accounts.voters.length
+        );
+        const summary = await assessmentController.getSummary(proposalData.proposalId);
+        expect(summary.map((m) => m.toNumber())).to.have.all.members([
+            5 * deployments.accounts.voters.length,
+            5 * deployments.accounts.voters.length,
+            5 * deployments.accounts.voters.length,
+            5 * deployments.accounts.voters.length,
+            5 * deployments.accounts.voters.length,
+        ]);
+    });
+
+    it("Increase time to end of assessment + 10", async () => {
+        await time.increaseTo(endAssessTimeStamp + 10);
+    });
+
+    it("transition", async () => {
+        await expect(receptionController.transition(proposalData.proposalId))
+            .to.be.emit(proposalStorage, "UpdatedProposalStates")
+            .withNamedArgs({ proposalId: proposalData.proposalId, states: ProposalStates.CLOSED });
+    });
+
+    it("check proposal", async () => {
+        const data = await receptionController.getProposal(proposalData.proposalId);
+        expect(data.states).to.be.equal(ProposalStates.CLOSED);
+        expect(data.period).to.be.equal(ProposalPeriod.ASSESSMENT);
+        expect(data.assessmentResult).to.be.equal(AssessmentResult.REJECTED);
+    });
+});
+
+describe("Test for AssessmentController - Approved", () => {
+    const deployments = new Deployments();
+    let receptionController: ReceptionController;
+    let assessmentController: AssessmentController;
+    let participantManager: ParticipantManager;
+    let assessmentStorage: AssessmentStorage;
+    let proposalStorage: ProposalStorage;
+    let endAssessTimeStamp: number;
+
+    const proposalData = {
+        proposalType: ProposalType.FUND,
+        proposer: deployments.accounts.users[0].address,
+        title: "proposal1",
+        proposalId: ContractUtils.getRandomId(),
+        fundAmount: Amount.make(1000000, 18).value,
+        assessmentPeriod: BigNumber.from(7),
+        votePeriod: BigNumber.from(14),
+        documentId: ContractUtils.getRandomId(),
+    };
+
+    it("deploy", async () => {
+        await deployments.doDeployAll();
+        receptionController = deployments.getContract("ReceptionController") as ReceptionController;
+        assessmentController = deployments.getContract("AssessmentController") as AssessmentController;
+        participantManager = deployments.getContract("ParticipantManager") as ParticipantManager;
+        assessmentStorage = deployments.getContract("AssessmentStorage") as AssessmentStorage;
+        proposalStorage = deployments.getContract("ProposalStorage") as ProposalStorage;
+
+        expect(await receptionController.getLength()).to.be.equal(0);
+    });
+
+    it("addParticipant", async () => {
+        for (const voter of deployments.accounts.voters)
+            await participantManager.connect(deployments.accounts.owner).addParticipant(voter.address);
+    });
+
+    it("createProposal", async () => {
+        const fee = proposalData.fundAmount.div(1000);
+        await expect(
+            receptionController.connect(deployments.accounts.users[0]).createProposal(proposalData, { value: fee })
+        )
+            .to.be.emit(proposalStorage, "UpdatedProposalStates")
+            .withNamedArgs({ proposalId: proposalData.proposalId, states: ProposalStates.OPENED })
+            .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
+            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.ASSESSMENT });
+        const data = await receptionController.getProposal(proposalData.proposalId);
+        endAssessTimeStamp = data.endAssess.toNumber();
+    });
+
+    it("postBallot", async () => {
+        for (const voter of deployments.accounts.voters) {
+            await expect(
+                assessmentController.connect(voter).postBallot(proposalData.proposalId, [10, 10, 5, 5, 5])
+            ).to.be.emit(assessmentStorage, "PostBallot");
+        }
+    });
+
+    it("getSummary", async () => {
+        expect(await assessmentController.getBallotLength(proposalData.proposalId)).to.be.equal(
+            deployments.accounts.voters.length
+        );
+        const summary = await assessmentController.getSummary(proposalData.proposalId);
+        expect(summary.map((m) => m.toNumber())).to.have.all.members([
+            10 * deployments.accounts.voters.length,
+            10 * deployments.accounts.voters.length,
+            5 * deployments.accounts.voters.length,
+            5 * deployments.accounts.voters.length,
+            5 * deployments.accounts.voters.length,
+        ]);
+    });
+
+    it("Increase time to end of assessment + 10", async () => {
+        await time.increaseTo(endAssessTimeStamp + 1000);
+    });
+
+    it("transition", async () => {
+        await expect(receptionController.transition(proposalData.proposalId))
+            .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
+            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.VOTE });
+    });
+
+    it("check proposal", async () => {
+        const data = await receptionController.getProposal(proposalData.proposalId);
+        expect(data.states).to.be.equal(ProposalStates.OPENED);
+        expect(data.period).to.be.equal(ProposalPeriod.VOTE);
+        expect(data.assessmentResult).to.be.equal(AssessmentResult.APPROVED);
+    });
+});
