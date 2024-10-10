@@ -15,10 +15,6 @@ contract VoteStorage is Component, IVoteStorage {
 
     event PostBallot(bytes32 proposalId, address voter, Candidate choice);
 
-    // The difference for approval between the net percent of positive votes
-    // and the net percentage of negative votes
-    uint256 public constant approvalDiffPercent = 10;
-
     constructor(address addr) Component(addr) {
         addressStorage.setAddress(VoteraConst.VOTE_STORAGE_ID(), address(this));
     }
@@ -105,13 +101,22 @@ contract VoteStorage is Component, IVoteStorage {
 
     function getVoteResult(bytes32 proposalId) external view override returns (IProposalStorage.VoteResult) {
         require(_votes[proposalId].proposalId == proposalId, "E2001");
-        uint256[3] memory summary = _votes[proposalId].summary;
+
         uint256 ballotCount = _votes[proposalId].keys.length;
+        if (ballotCount == 0) return IProposalStorage.VoteResult.INVALID_QUORUM;
+
         uint256 voterCount = getParticipantStorage().getVoterLength(proposalId);
+
         IParamStorage.ParamValue memory quorumFactor = getParamStorage().getVoteQuorumFactor();
+        IParamStorage.ParamValue memory approvalDP = getParamStorage().getApprovalDiffPercent();
+
+        uint256[3] memory summary = _votes[proposalId].summary;
 
         if (ballotCount * quorumFactor.multiple >= quorumFactor.value * voterCount) {
-            if ((summary[1] <= summary[2]) || ((summary[1] - summary[2]) * 100) / ballotCount < approvalDiffPercent) {
+            if (
+                (summary[1] <= summary[2]) ||
+                ((summary[1] - summary[2]) * approvalDP.multiple) / voterCount < approvalDP.value
+            ) {
                 return IProposalStorage.VoteResult.REJECTED;
             } else {
                 return IProposalStorage.VoteResult.APPROVED;

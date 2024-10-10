@@ -2,7 +2,7 @@ import { Wallet } from "ethers";
 
 async function main() {
     const accounts = [];
-    for (let idx = 0; idx < 64; idx++) {
+    for (let idx = 0; idx < 100; idx++) {
         const wallet = Wallet.createRandom();
         accounts.push({
             privateKey: wallet.privateKey,

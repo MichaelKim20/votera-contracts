@@ -1,0 +1,543 @@
+import "@nomiclabs/hardhat-ethers";
+import "@nomiclabs/hardhat-waffle";
+import "@openzeppelin/hardhat-upgrades";
+
+import { Candidate, ProposalPeriod, ProposalStates, ProposalType, VoteResult } from "../../src/types";
+import { Amount } from "../../src/utils/Amount";
+import { ContractUtils } from "../../src/utils/ContractUtils";
+import {
+    AssessmentController,
+    AssessmentStorage,
+    CommonsBudget,
+    ParamStorage,
+    ParticipantManager,
+    ProposalStorage,
+    ReceptionController,
+    VoteController,
+} from "../../typechain-types";
+import { Deployments } from "./helper/Deployments";
+
+import { time } from "@nomicfoundation/hardhat-network-helpers";
+
+import { BigNumber } from "@ethersproject/bignumber";
+
+import chai, { expect } from "chai";
+import { solidity } from "ethereum-waffle";
+
+chai.use(solidity);
+
+describe("Test for Vote - No Ballot", () => {
+    const deployments = new Deployments();
+    let receptionController: ReceptionController;
+    let assessmentController: AssessmentController;
+    let voteController: VoteController;
+    let participantManager: ParticipantManager;
+    let paramStorage: ParamStorage;
+    let assessmentStorage: AssessmentStorage;
+    let proposalStorage: ProposalStorage;
+    let commonsBudget: CommonsBudget;
+    let endAssessTimeStamp: number;
+    let endVoteTimeStamp: number;
+
+    const proposalData = {
+        proposalType: ProposalType.FUND,
+        proposer: deployments.accounts.users[0].address,
+        title: "proposal1",
+        proposalId: ContractUtils.getRandomId(),
+        fundAmount: Amount.make(1000000, 18).value,
+        assessmentPeriod: BigNumber.from(7),
+        votePeriod: BigNumber.from(14),
+        documentId: ContractUtils.getRandomId(),
+    };
+
+    it("deploy", async () => {
+        await deployments.doDeployAll();
+        receptionController = deployments.getContract("ReceptionController") as ReceptionController;
+        assessmentController = deployments.getContract("AssessmentController") as AssessmentController;
+        voteController = deployments.getContract("VoteController") as VoteController;
+        participantManager = deployments.getContract("ParticipantManager") as ParticipantManager;
+        paramStorage = deployments.getContract("ParamStorage") as ParamStorage;
+        assessmentStorage = deployments.getContract("AssessmentStorage") as AssessmentStorage;
+        proposalStorage = deployments.getContract("ProposalStorage") as ProposalStorage;
+        commonsBudget = deployments.getContract("CommonsBudget") as CommonsBudget;
+
+        expect(await receptionController.getLength()).to.be.equal(0);
+    });
+
+    it("addParticipant", async () => {
+        for (const voter of deployments.accounts.voters)
+            await participantManager.connect(deployments.accounts.owner).addParticipant(voter.address);
+    });
+
+    it("createProposal", async () => {
+        const fee = proposalData.fundAmount.div(1000);
+        await expect(
+            receptionController.connect(deployments.accounts.users[0]).createProposal(proposalData, { value: fee })
+        )
+            .to.be.emit(proposalStorage, "UpdatedProposalStates")
+            .withNamedArgs({ proposalId: proposalData.proposalId, states: ProposalStates.OPENED })
+            .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
+            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.ASSESSMENT });
+        const data = await receptionController.getProposal(proposalData.proposalId);
+        endAssessTimeStamp = data.endAssess.toNumber();
+        endVoteTimeStamp = data.endVote.toNumber();
+    });
+
+    it("postBallot", async () => {
+        for (const voter of deployments.accounts.voters) {
+            await expect(
+                assessmentController.connect(voter).postBallot(proposalData.proposalId, [10, 10, 5, 5, 5])
+            ).to.be.emit(assessmentStorage, "PostBallot");
+        }
+    });
+
+    it("getSummary", async () => {
+        expect(await assessmentController.getBallotLength(proposalData.proposalId)).to.be.equal(
+            deployments.accounts.voters.length
+        );
+        const summary = await assessmentController.getSummary(proposalData.proposalId);
+        expect(summary.map((m) => m.toNumber())).to.have.all.members([
+            10 * deployments.accounts.voters.length,
+            10 * deployments.accounts.voters.length,
+            5 * deployments.accounts.voters.length,
+            5 * deployments.accounts.voters.length,
+            5 * deployments.accounts.voters.length,
+        ]);
+    });
+
+    it("Increase time to end of assessment + 10", async () => {
+        await time.increaseTo(endAssessTimeStamp + 10);
+    });
+
+    it("transition", async () => {
+        const paramValue = await paramStorage.getVoterFee();
+        const voteCost = paramValue.value.div(paramValue.multiple);
+        await expect(receptionController.transition(proposalData.proposalId))
+            .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
+            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.VOTE })
+            .emit(commonsBudget, "SentVoteCost")
+            .withNamedArgs({
+                proposalId: proposalData.proposalId,
+                amount: voteCost,
+                length: deployments.accounts.voters.length,
+            });
+    });
+
+    it("Increase time to end of vote + 10", async () => {
+        await time.increaseTo(endVoteTimeStamp + 10);
+    });
+
+    it("transition", async () => {
+        await expect(receptionController.transition(proposalData.proposalId))
+            .to.be.emit(proposalStorage, "UpdatedProposalStates")
+            .withNamedArgs({ proposalId: proposalData.proposalId, states: ProposalStates.CLOSED });
+    });
+
+    it("check proposal", async () => {
+        const data = await receptionController.getProposal(proposalData.proposalId);
+        expect(data.states).to.be.equal(ProposalStates.CLOSED);
+        expect(data.period).to.be.equal(ProposalPeriod.VOTE);
+        expect(data.voteResult).to.be.equal(VoteResult.INVALID_QUORUM);
+    });
+});
+
+describe("Test for Vote - INVALID_QUORUM", () => {
+    const deployments = new Deployments();
+    let receptionController: ReceptionController;
+    let assessmentController: AssessmentController;
+    let voteController: VoteController;
+    let participantManager: ParticipantManager;
+    let paramStorage: ParamStorage;
+    let assessmentStorage: AssessmentStorage;
+    let proposalStorage: ProposalStorage;
+    let commonsBudget: CommonsBudget;
+    let endAssessTimeStamp: number;
+    let endVoteTimeStamp: number;
+
+    const proposalData = {
+        proposalType: ProposalType.FUND,
+        proposer: deployments.accounts.users[0].address,
+        title: "proposal1",
+        proposalId: ContractUtils.getRandomId(),
+        fundAmount: Amount.make(1000000, 18).value,
+        assessmentPeriod: BigNumber.from(7),
+        votePeriod: BigNumber.from(14),
+        documentId: ContractUtils.getRandomId(),
+    };
+
+    it("deploy", async () => {
+        await deployments.doDeployAll();
+        receptionController = deployments.getContract("ReceptionController") as ReceptionController;
+        assessmentController = deployments.getContract("AssessmentController") as AssessmentController;
+        voteController = deployments.getContract("VoteController") as VoteController;
+        participantManager = deployments.getContract("ParticipantManager") as ParticipantManager;
+        paramStorage = deployments.getContract("ParamStorage") as ParamStorage;
+        assessmentStorage = deployments.getContract("AssessmentStorage") as AssessmentStorage;
+        proposalStorage = deployments.getContract("ProposalStorage") as ProposalStorage;
+        commonsBudget = deployments.getContract("CommonsBudget") as CommonsBudget;
+
+        expect(await receptionController.getLength()).to.be.equal(0);
+    });
+
+    it("addParticipant", async () => {
+        for (const voter of deployments.accounts.voters)
+            await participantManager.connect(deployments.accounts.owner).addParticipant(voter.address);
+    });
+
+    it("createProposal", async () => {
+        const fee = proposalData.fundAmount.div(1000);
+        await expect(
+            receptionController.connect(deployments.accounts.users[0]).createProposal(proposalData, { value: fee })
+        )
+            .to.be.emit(proposalStorage, "UpdatedProposalStates")
+            .withNamedArgs({ proposalId: proposalData.proposalId, states: ProposalStates.OPENED })
+            .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
+            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.ASSESSMENT });
+        const data = await receptionController.getProposal(proposalData.proposalId);
+        endAssessTimeStamp = data.endAssess.toNumber();
+        endVoteTimeStamp = data.endVote.toNumber();
+    });
+
+    it("postBallot", async () => {
+        for (const voter of deployments.accounts.voters) {
+            await expect(
+                assessmentController.connect(voter).postBallot(proposalData.proposalId, [10, 10, 5, 5, 5])
+            ).to.be.emit(assessmentStorage, "PostBallot");
+        }
+    });
+
+    it("getSummary", async () => {
+        expect(await assessmentController.getBallotLength(proposalData.proposalId)).to.be.equal(
+            deployments.accounts.voters.length
+        );
+        const summary = await assessmentController.getSummary(proposalData.proposalId);
+        expect(summary.map((m) => m.toNumber())).to.have.all.members([
+            10 * deployments.accounts.voters.length,
+            10 * deployments.accounts.voters.length,
+            5 * deployments.accounts.voters.length,
+            5 * deployments.accounts.voters.length,
+            5 * deployments.accounts.voters.length,
+        ]);
+    });
+
+    it("Increase time to end of assessment + 10", async () => {
+        await time.increaseTo(endAssessTimeStamp + 10);
+    });
+
+    it("transition", async () => {
+        const paramValue = await paramStorage.getVoterFee();
+        const voteCost = paramValue.value.div(paramValue.multiple);
+        await expect(receptionController.transition(proposalData.proposalId))
+            .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
+            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.VOTE })
+            .emit(commonsBudget, "SentVoteCost")
+            .withNamedArgs({
+                proposalId: proposalData.proposalId,
+                amount: voteCost,
+                length: deployments.accounts.voters.length,
+            });
+    });
+
+    it("postBallot", async () => {
+        const p = await paramStorage.getVoteQuorumFactor();
+        const q = Math.floor((deployments.accounts.voters.length * p.value.toNumber()) / p.multiple.toNumber());
+        for (let idx = 0; idx < q; idx++) {
+            const voter = deployments.accounts.voters[idx];
+            await voteController.connect(voter).postBallot(proposalData.proposalId, Candidate.YES);
+        }
+    });
+
+    it("Increase time to end of vote + 10", async () => {
+        await time.increaseTo(endVoteTimeStamp + 10);
+    });
+
+    it("transition", async () => {
+        await expect(receptionController.transition(proposalData.proposalId))
+            .to.be.emit(proposalStorage, "UpdatedProposalStates")
+            .withNamedArgs({ proposalId: proposalData.proposalId, states: ProposalStates.CLOSED });
+    });
+
+    it("check proposal", async () => {
+        const data = await receptionController.getProposal(proposalData.proposalId);
+        expect(data.states).to.be.equal(ProposalStates.CLOSED);
+        expect(data.period).to.be.equal(ProposalPeriod.VOTE);
+        expect(data.voteResult).to.be.equal(VoteResult.INVALID_QUORUM);
+    });
+});
+
+describe("Test for Vote - REJECTED", () => {
+    const deployments = new Deployments();
+    let receptionController: ReceptionController;
+    let assessmentController: AssessmentController;
+    let voteController: VoteController;
+    let participantManager: ParticipantManager;
+    let paramStorage: ParamStorage;
+    let assessmentStorage: AssessmentStorage;
+    let proposalStorage: ProposalStorage;
+    let commonsBudget: CommonsBudget;
+    let endAssessTimeStamp: number;
+    let endVoteTimeStamp: number;
+
+    const proposalData = {
+        proposalType: ProposalType.FUND,
+        proposer: deployments.accounts.users[0].address,
+        title: "proposal1",
+        proposalId: ContractUtils.getRandomId(),
+        fundAmount: Amount.make(1000000, 18).value,
+        assessmentPeriod: BigNumber.from(7),
+        votePeriod: BigNumber.from(14),
+        documentId: ContractUtils.getRandomId(),
+    };
+
+    it("deploy", async () => {
+        await deployments.doDeployAll();
+        receptionController = deployments.getContract("ReceptionController") as ReceptionController;
+        assessmentController = deployments.getContract("AssessmentController") as AssessmentController;
+        voteController = deployments.getContract("VoteController") as VoteController;
+        participantManager = deployments.getContract("ParticipantManager") as ParticipantManager;
+        paramStorage = deployments.getContract("ParamStorage") as ParamStorage;
+        assessmentStorage = deployments.getContract("AssessmentStorage") as AssessmentStorage;
+        proposalStorage = deployments.getContract("ProposalStorage") as ProposalStorage;
+        commonsBudget = deployments.getContract("CommonsBudget") as CommonsBudget;
+
+        expect(await receptionController.getLength()).to.be.equal(0);
+    });
+
+    it("addParticipant", async () => {
+        for (const voter of deployments.accounts.voters)
+            await participantManager.connect(deployments.accounts.owner).addParticipant(voter.address);
+    });
+
+    it("createProposal", async () => {
+        const fee = proposalData.fundAmount.div(1000);
+        await expect(
+            receptionController.connect(deployments.accounts.users[0]).createProposal(proposalData, { value: fee })
+        )
+            .to.be.emit(proposalStorage, "UpdatedProposalStates")
+            .withNamedArgs({ proposalId: proposalData.proposalId, states: ProposalStates.OPENED })
+            .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
+            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.ASSESSMENT });
+        const data = await receptionController.getProposal(proposalData.proposalId);
+        endAssessTimeStamp = data.endAssess.toNumber();
+        endVoteTimeStamp = data.endVote.toNumber();
+    });
+
+    it("postBallot", async () => {
+        for (const voter of deployments.accounts.voters) {
+            await expect(
+                assessmentController.connect(voter).postBallot(proposalData.proposalId, [10, 10, 5, 5, 5])
+            ).to.be.emit(assessmentStorage, "PostBallot");
+        }
+    });
+
+    it("getSummary", async () => {
+        expect(await assessmentController.getBallotLength(proposalData.proposalId)).to.be.equal(
+            deployments.accounts.voters.length
+        );
+        const summary = await assessmentController.getSummary(proposalData.proposalId);
+        expect(summary.map((m) => m.toNumber())).to.have.all.members([
+            10 * deployments.accounts.voters.length,
+            10 * deployments.accounts.voters.length,
+            5 * deployments.accounts.voters.length,
+            5 * deployments.accounts.voters.length,
+            5 * deployments.accounts.voters.length,
+        ]);
+    });
+
+    it("Increase time to end of assessment + 10", async () => {
+        await time.increaseTo(endAssessTimeStamp + 10);
+    });
+
+    it("transition", async () => {
+        const paramValue = await paramStorage.getVoterFee();
+        const voteCost = paramValue.value.div(paramValue.multiple);
+        await expect(receptionController.transition(proposalData.proposalId))
+            .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
+            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.VOTE })
+            .emit(commonsBudget, "SentVoteCost")
+            .withNamedArgs({
+                proposalId: proposalData.proposalId,
+                amount: voteCost,
+                length: deployments.accounts.voters.length,
+            });
+    });
+
+    it("postBallot", async () => {
+        const p = await paramStorage.getVoteQuorumFactor();
+        const q = Math.floor((deployments.accounts.voters.length * p.value.toNumber()) / p.multiple.toNumber()) + 1; // 34
+        const ten = Math.floor(deployments.accounts.voters.length / 10); // 10
+        const x = Math.floor((q + ten) / 2); // 22
+        const y = Math.floor((q - ten) / 2) + 1; // 13
+        expect([q, ten, x, y]).to.have.all.members([34, 10, 22, 13]);
+        for (let idx = 0; idx < deployments.accounts.voters.length; idx++) {
+            const voter = deployments.accounts.voters[idx];
+            if (idx < x) {
+                await voteController.connect(voter).postBallot(proposalData.proposalId, Candidate.YES);
+            } else if (x <= idx && idx < x + y) {
+                await voteController.connect(voter).postBallot(proposalData.proposalId, Candidate.NO);
+            }
+        }
+    });
+
+    it("getSummary", async () => {
+        expect((await voteController.getSummary(proposalData.proposalId)).map((m) => m.toNumber())).to.have.all.members(
+            [0, 22, 13]
+        );
+    });
+
+    it("Increase time to end of vote + 10", async () => {
+        await time.increaseTo(endVoteTimeStamp + 10);
+    });
+
+    it("transition", async () => {
+        await expect(receptionController.transition(proposalData.proposalId))
+            .to.be.emit(proposalStorage, "UpdatedProposalStates")
+            .withNamedArgs({ proposalId: proposalData.proposalId, states: ProposalStates.CLOSED });
+    });
+
+    it("check proposal", async () => {
+        const data = await receptionController.getProposal(proposalData.proposalId);
+        expect(data.states).to.be.equal(ProposalStates.CLOSED);
+        expect(data.period).to.be.equal(ProposalPeriod.VOTE);
+        expect(data.voteResult).to.be.equal(VoteResult.REJECTED);
+    });
+});
+
+describe("Test for Vote - APPROVED", () => {
+    const deployments = new Deployments();
+    let receptionController: ReceptionController;
+    let assessmentController: AssessmentController;
+    let voteController: VoteController;
+    let participantManager: ParticipantManager;
+    let paramStorage: ParamStorage;
+    let assessmentStorage: AssessmentStorage;
+    let proposalStorage: ProposalStorage;
+    let commonsBudget: CommonsBudget;
+    let endAssessTimeStamp: number;
+    let endVoteTimeStamp: number;
+
+    const proposalData = {
+        proposalType: ProposalType.FUND,
+        proposer: deployments.accounts.users[0].address,
+        title: "proposal1",
+        proposalId: ContractUtils.getRandomId(),
+        fundAmount: Amount.make(1000000, 18).value,
+        assessmentPeriod: BigNumber.from(7),
+        votePeriod: BigNumber.from(14),
+        documentId: ContractUtils.getRandomId(),
+    };
+
+    it("deploy", async () => {
+        await deployments.doDeployAll();
+        receptionController = deployments.getContract("ReceptionController") as ReceptionController;
+        assessmentController = deployments.getContract("AssessmentController") as AssessmentController;
+        voteController = deployments.getContract("VoteController") as VoteController;
+        participantManager = deployments.getContract("ParticipantManager") as ParticipantManager;
+        paramStorage = deployments.getContract("ParamStorage") as ParamStorage;
+        assessmentStorage = deployments.getContract("AssessmentStorage") as AssessmentStorage;
+        proposalStorage = deployments.getContract("ProposalStorage") as ProposalStorage;
+        commonsBudget = deployments.getContract("CommonsBudget") as CommonsBudget;
+
+        expect(await receptionController.getLength()).to.be.equal(0);
+    });
+
+    it("addParticipant", async () => {
+        for (const voter of deployments.accounts.voters)
+            await participantManager.connect(deployments.accounts.owner).addParticipant(voter.address);
+    });
+
+    it("createProposal", async () => {
+        const fee = proposalData.fundAmount.div(1000);
+        await expect(
+            receptionController.connect(deployments.accounts.users[0]).createProposal(proposalData, { value: fee })
+        )
+            .to.be.emit(proposalStorage, "UpdatedProposalStates")
+            .withNamedArgs({ proposalId: proposalData.proposalId, states: ProposalStates.OPENED })
+            .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
+            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.ASSESSMENT });
+        const data = await receptionController.getProposal(proposalData.proposalId);
+        endAssessTimeStamp = data.endAssess.toNumber();
+        endVoteTimeStamp = data.endVote.toNumber();
+    });
+
+    it("postBallot", async () => {
+        for (const voter of deployments.accounts.voters) {
+            await expect(
+                assessmentController.connect(voter).postBallot(proposalData.proposalId, [10, 10, 5, 5, 5])
+            ).to.be.emit(assessmentStorage, "PostBallot");
+        }
+    });
+
+    it("getSummary", async () => {
+        expect(await assessmentController.getBallotLength(proposalData.proposalId)).to.be.equal(
+            deployments.accounts.voters.length
+        );
+        const summary = await assessmentController.getSummary(proposalData.proposalId);
+        expect(summary.map((m) => m.toNumber())).to.have.all.members([
+            10 * deployments.accounts.voters.length,
+            10 * deployments.accounts.voters.length,
+            5 * deployments.accounts.voters.length,
+            5 * deployments.accounts.voters.length,
+            5 * deployments.accounts.voters.length,
+        ]);
+    });
+
+    it("Increase time to end of assessment + 10", async () => {
+        await time.increaseTo(endAssessTimeStamp + 10);
+    });
+
+    it("transition", async () => {
+        const paramValue = await paramStorage.getVoterFee();
+        const voteCost = paramValue.value.div(paramValue.multiple);
+        await expect(receptionController.transition(proposalData.proposalId))
+            .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
+            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.VOTE })
+            .emit(commonsBudget, "SentVoteCost")
+            .withNamedArgs({
+                proposalId: proposalData.proposalId,
+                amount: voteCost,
+                length: deployments.accounts.voters.length,
+            });
+    });
+
+    it("postBallot", async () => {
+        const p = await paramStorage.getVoteQuorumFactor();
+        const q = Math.floor((deployments.accounts.voters.length * p.value.toNumber()) / p.multiple.toNumber()) + 1; // 34
+        const ten = Math.floor(deployments.accounts.voters.length / 10); // 10
+        const x = Math.floor((q + ten) / 2); // 22
+        const y = Math.floor((q - ten) / 2); // 12
+
+        expect([q, ten, x, y]).to.have.all.members([34, 10, 22, 12]);
+        for (let idx = 0; idx < deployments.accounts.voters.length; idx++) {
+            const voter = deployments.accounts.voters[idx];
+            if (idx < x) {
+                await voteController.connect(voter).postBallot(proposalData.proposalId, Candidate.YES);
+            } else if (x <= idx && idx < x + y) {
+                await voteController.connect(voter).postBallot(proposalData.proposalId, Candidate.NO);
+            }
+        }
+    });
+
+    it("getSummary", async () => {
+        expect((await voteController.getSummary(proposalData.proposalId)).map((m) => m.toNumber())).to.have.all.members(
+            [0, 22, 12]
+        );
+    });
+
+    it("Increase time to end of vote + 10", async () => {
+        await time.increaseTo(endVoteTimeStamp + 10);
+    });
+
+    it("transition", async () => {
+        await expect(receptionController.transition(proposalData.proposalId))
+            .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
+            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.WITHDRAWAL });
+    });
+
+    it("check proposal", async () => {
+        const data = await receptionController.getProposal(proposalData.proposalId);
+        expect(data.states).to.be.equal(ProposalStates.OPENED);
+        expect(data.period).to.be.equal(ProposalPeriod.WITHDRAWAL);
+        expect(data.voteResult).to.be.equal(VoteResult.APPROVED);
+    });
+});

@@ -17,7 +17,8 @@ contract ParamStorage is Ownable, Component, IParamStorage {
         addressStorage.setAddress(VoteraConst.PARAM_STORAGE_ID(), address(this));
         setParam("FundProposalFee", 1, 1000);
         setParam("SystemProposalFee", 100e18, 1);
-        setParam("VoteQuorumFactor", 33333333, 1000000000);
+        setParam("VoteQuorumFactor", 333333333, 1000000000);
+        setParam("ApprovalDiffPercent", 10, 100);
         setParam("VoterFee", 5e15, 1);
         setParam("AssessmentAverage", 7, 1);
         setParam("AssessmentIndividual", 5, 1);
@@ -45,6 +46,14 @@ contract ParamStorage is Ownable, Component, IParamStorage {
 
     function getVoteQuorumFactor() external view override returns (ParamValue memory param) {
         return params["VoteQuorumFactor"];
+    }
+
+    function setApprovalDiffPercent(uint256 value, uint256 multiple) external override onlyOwner {
+        setParam("ApprovalDiffPercent", value, multiple);
+    }
+
+    function getApprovalDiffPercent() external view override returns (ParamValue memory param) {
+        return params["ApprovalDiffPercent"];
     }
 
     function setVoterFee(uint256 value, uint256 multiple) external override onlyOwner {
