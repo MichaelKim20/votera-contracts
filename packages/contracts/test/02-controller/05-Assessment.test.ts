@@ -2,7 +2,7 @@ import "@nomiclabs/hardhat-ethers";
 import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 
-import { AssessmentResult, ProposalPeriod, ProposalStates, ProposalType, VoteResult } from "../../src/types";
+import { AssessmentResult, ProposalPeriod, ProposalStates, ProposalType } from "../../src/types";
 import { Amount } from "../../src/utils/Amount";
 import { ContractUtils } from "../../src/utils/ContractUtils";
 import {
@@ -22,7 +22,7 @@ import { solidity } from "ethereum-waffle";
 
 chai.use(solidity);
 
-describe("Test for AssessmentController - No Ballot", () => {
+describe("Test for Assessment - No Ballot", () => {
     const deployments = new Deployments();
     let receptionController: ReceptionController;
     let assessmentController: AssessmentController;
@@ -89,7 +89,7 @@ describe("Test for AssessmentController - No Ballot", () => {
     });
 });
 
-describe("Test for AssessmentController - Rejected", () => {
+describe("Test for Assessment - Rejected", () => {
     const deployments = new Deployments();
     let receptionController: ReceptionController;
     let assessmentController: AssessmentController;
@@ -178,7 +178,7 @@ describe("Test for AssessmentController - Rejected", () => {
     });
 });
 
-describe("Test for AssessmentController - Approved", () => {
+describe("Test for Assessment - Approved", () => {
     const deployments = new Deployments();
     let receptionController: ReceptionController;
     let assessmentController: AssessmentController;
@@ -250,7 +250,7 @@ describe("Test for AssessmentController - Approved", () => {
     });
 
     it("Increase time to end of assessment + 10", async () => {
-        await time.increaseTo(endAssessTimeStamp + 1000);
+        await time.increaseTo(endAssessTimeStamp + 10);
     });
 
     it("transition", async () => {

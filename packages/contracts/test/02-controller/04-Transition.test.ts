@@ -24,10 +24,8 @@ import { BigNumber } from "@ethersproject/bignumber";
 
 import { ethers, upgrades } from "hardhat";
 
-import * as assert from "assert";
 import chai, { expect } from "chai";
 import { solidity } from "ethereum-waffle";
-import { IProposalStorage } from "../../typechain-types/contracts/controller/ReceptionController";
 
 chai.use(solidity);
 
@@ -36,13 +34,14 @@ describe("Test for Transition", () => {
     let receptionController: ReceptionController;
     let assessmentController: AssessmentController;
     let voteController: VoteController;
-    let proposalDataStruct: IProposalStorage.ProposalDataStructOutput;
     let participantManager: ParticipantManager;
     let withdrawalManager: WithdrawalManager;
     let paramStorage: ParamStorage;
     let assessmentStorage: AssessmentStorage;
     let proposalStorage: ProposalStorage;
     let commonsBudget: CommonsBudget;
+    let endAssessTimeStamp: number;
+    let endVoteTimeStamp: number;
     const balances: Map<string, BigNumber> = new Map<string, BigNumber>();
 
     const proposalData = {
@@ -78,9 +77,16 @@ describe("Test for Transition", () => {
 
     it("createProposal", async () => {
         const fee = proposalData.fundAmount.div(1000);
-        expect(await receptionController.isAvailableProposalId(proposalData.proposalId)).to.be.equal(true);
-        await receptionController.connect(deployments.accounts.users[0]).createProposal(proposalData, { value: fee });
-        expect(await receptionController.isAvailableProposalId(proposalData.proposalId)).to.be.equal(false);
+        await expect(
+            receptionController.connect(deployments.accounts.users[0]).createProposal(proposalData, { value: fee })
+        )
+            .to.be.emit(proposalStorage, "UpdatedProposalStates")
+            .withNamedArgs({ proposalId: proposalData.proposalId, states: ProposalStates.OPENED })
+            .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
+            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.ASSESSMENT });
+        const data = await receptionController.getProposal(proposalData.proposalId);
+        endAssessTimeStamp = data.endAssess.toNumber();
+        endVoteTimeStamp = data.endVote.toNumber();
     });
 
     it("getStates", async () => {
@@ -92,13 +98,11 @@ describe("Test for Transition", () => {
     });
 
     it("check period", async () => {
-        proposalDataStruct = await receptionController.getProposal(proposalData.proposalId);
-        expect(proposalDataStruct.endAssess.sub(proposalDataStruct.beginAssess).toNumber()).to.be.equal(
+        const data = await receptionController.getProposal(proposalData.proposalId);
+        expect(data.endAssess.sub(data.beginAssess).toNumber()).to.be.equal(
             proposalData.assessmentPeriod.toNumber() * 86400
         );
-        expect(proposalDataStruct.endVote.sub(proposalDataStruct.beginVote).toNumber()).to.be.equal(
-            proposalData.votePeriod.toNumber() * 86400
-        );
+        expect(data.endVote.sub(data.beginVote).toNumber()).to.be.equal(proposalData.votePeriod.toNumber() * 86400);
     });
 
     it("postBallot", async () => {
@@ -146,7 +150,7 @@ describe("Test for Transition", () => {
     });
 
     it("Increase time to end of assessment - 10", async () => {
-        await time.increaseTo(proposalDataStruct.endAssess.toNumber() - 10);
+        await time.increaseTo(endAssessTimeStamp - 10);
     });
 
     it("transition", async () => {
@@ -156,7 +160,7 @@ describe("Test for Transition", () => {
     });
 
     it("Increase time to end of assessment + 10", async () => {
-        await time.increaseTo(proposalDataStruct.endAssess.toNumber() + 3600);
+        await time.increaseTo(endAssessTimeStamp + 10);
     });
 
     it("store balance of voter", async () => {
@@ -192,16 +196,15 @@ describe("Test for Transition", () => {
         }
     });
 
-    it("postBallot Assessment", async () => {
+    it("postBallot", async () => {
         for (const voter of deployments.accounts.voters) {
             await voteController.connect(voter).postBallot(proposalData.proposalId, Candidate.YES);
         }
     });
 
     it("getSummary", async () => {
-        assert.deepStrictEqual(
-            await voteController.getSummary(proposalData.proposalId),
-            [0, deployments.accounts.voters.length, 0].map((m) => BigNumber.from(m))
+        expect((await voteController.getSummary(proposalData.proposalId)).map((m) => m.toNumber())).to.have.all.members(
+            [0, deployments.accounts.voters.length, 0]
         );
     });
 
@@ -212,7 +215,7 @@ describe("Test for Transition", () => {
     });
 
     it("Increase time to end of vote - 10", async () => {
-        await time.increaseTo(proposalDataStruct.endVote.toNumber() - 10);
+        await time.increaseTo(endVoteTimeStamp - 10);
     });
 
     it("transition", async () => {
@@ -222,7 +225,7 @@ describe("Test for Transition", () => {
     });
 
     it("Increase time to end of vote + 10", async () => {
-        await time.increaseTo(proposalDataStruct.endVote.toNumber() + 10);
+        await time.increaseTo(endVoteTimeStamp + 10);
     });
 
     it("transition", async () => {

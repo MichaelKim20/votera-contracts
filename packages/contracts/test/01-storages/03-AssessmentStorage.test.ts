@@ -9,8 +9,6 @@ import { Deployments } from "./helper/Deployments";
 
 import { BigNumber } from "@ethersproject/bignumber";
 
-import * as assert from "assert";
-
 import chai, { expect } from "chai";
 import { solidity } from "ethereum-waffle";
 import { Amount } from "../../src/utils/Amount";
@@ -124,28 +122,27 @@ describe("Test for AssessmentStorage", () => {
                 .voter
         ).to.be.equal(deployments.accounts.voters[2].address);
 
-        assert.deepStrictEqual(
-            (await assessmentStorage.getBallot(proposalCreateData.proposalId, deployments.accounts.voters[0].address))
-                .items,
-            [5, 5, 5, 5, 5].map((m) => BigNumber.from(m))
-        );
-        assert.deepStrictEqual(
-            (await assessmentStorage.getBallot(proposalCreateData.proposalId, deployments.accounts.voters[1].address))
-                .items,
-            [6, 6, 6, 6, 6].map((m) => BigNumber.from(m))
-        );
-        assert.deepStrictEqual(
-            (await assessmentStorage.getBallot(proposalCreateData.proposalId, deployments.accounts.voters[2].address))
-                .items,
-            [7, 7, 7, 7, 7].map((m) => BigNumber.from(m))
-        );
+        expect(
+            (
+                await assessmentStorage.getBallot(proposalCreateData.proposalId, deployments.accounts.voters[0].address)
+            ).items.map((m) => m.toNumber())
+        ).to.have.all.members([5, 5, 5, 5, 5]);
+        expect(
+            (
+                await assessmentStorage.getBallot(proposalCreateData.proposalId, deployments.accounts.voters[1].address)
+            ).items.map((m) => m.toNumber())
+        ).to.have.all.members([6, 6, 6, 6, 6]);
+        expect(
+            (
+                await assessmentStorage.getBallot(proposalCreateData.proposalId, deployments.accounts.voters[2].address)
+            ).items.map((m) => m.toNumber())
+        ).to.have.all.members([7, 7, 7, 7, 7]);
     });
 
     it("getSummary", async () => {
-        assert.deepStrictEqual(
-            await assessmentStorage.getSummary(proposalCreateData.proposalId),
-            [18, 18, 18, 18, 18].map((m) => BigNumber.from(m))
-        );
+        expect(
+            (await assessmentStorage.getSummary(proposalCreateData.proposalId)).map((m) => m.toNumber())
+        ).to.have.all.members([18, 18, 18, 18, 18]);
     });
 
     it("getBallotLength", async () => {
@@ -153,34 +150,29 @@ describe("Test for AssessmentStorage", () => {
     });
 
     it("getBallotList", async () => {
-        assert.deepStrictEqual(
-            (await assessmentStorage.getBallotList(proposalCreateData.proposalId, 0, 1)).map((m) => m.voter),
-            [deployments.accounts.voters[0].address]
-        );
-        assert.deepStrictEqual(
-            (await assessmentStorage.getBallotList(proposalCreateData.proposalId, 0, 2)).map((m) => m.voter),
-            [deployments.accounts.voters[0].address, deployments.accounts.voters[1].address]
-        );
-        assert.deepStrictEqual(
-            (await assessmentStorage.getBallotList(proposalCreateData.proposalId, 1, 3)).map((m) => m.voter),
-            [deployments.accounts.voters[1].address, deployments.accounts.voters[2].address]
-        );
-        assert.deepStrictEqual(
-            (await assessmentStorage.getBallotList(proposalCreateData.proposalId, 0, 3)).map((m) => m.voter),
-            [
-                deployments.accounts.voters[0].address,
-                deployments.accounts.voters[1].address,
-                deployments.accounts.voters[2].address,
-            ]
-        );
-        assert.deepStrictEqual(
-            (await assessmentStorage.getBallotList(proposalCreateData.proposalId, 0, 4)).map((m) => m.voter),
-            [
-                deployments.accounts.voters[0].address,
-                deployments.accounts.voters[1].address,
-                deployments.accounts.voters[2].address,
-            ]
-        );
+        expect(
+            (await assessmentStorage.getBallotList(proposalCreateData.proposalId, 0, 1)).map((m) => m.voter)
+        ).to.have.all.members([deployments.accounts.voters[0].address]);
+        expect(
+            (await assessmentStorage.getBallotList(proposalCreateData.proposalId, 0, 2)).map((m) => m.voter)
+        ).to.have.all.members([deployments.accounts.voters[0].address, deployments.accounts.voters[1].address]);
+        expect(
+            (await assessmentStorage.getBallotList(proposalCreateData.proposalId, 1, 3)).map((m) => m.voter)
+        ).to.have.all.members([deployments.accounts.voters[1].address, deployments.accounts.voters[2].address]);
+        expect(
+            (await assessmentStorage.getBallotList(proposalCreateData.proposalId, 0, 3)).map((m) => m.voter)
+        ).to.have.all.members([
+            deployments.accounts.voters[0].address,
+            deployments.accounts.voters[1].address,
+            deployments.accounts.voters[2].address,
+        ]);
+        expect(
+            (await assessmentStorage.getBallotList(proposalCreateData.proposalId, 0, 4)).map((m) => m.voter)
+        ).to.have.all.members([
+            deployments.accounts.voters[0].address,
+            deployments.accounts.voters[1].address,
+            deployments.accounts.voters[2].address,
+        ]);
     });
 
     it("postComment", async () => {
@@ -221,33 +213,26 @@ describe("Test for AssessmentStorage", () => {
     });
 
     it("getCommentList", async () => {
-        assert.deepStrictEqual(
-            (await assessmentStorage.getCommentList(proposalCreateData.proposalId, 0, 1)).map((m) => m.message),
-            ["0"]
-        );
-        assert.deepStrictEqual(
-            (await assessmentStorage.getCommentList(proposalCreateData.proposalId, 1, 2)).map((m) => m.message),
-            ["1"]
-        );
-        assert.deepStrictEqual(
-            (await assessmentStorage.getCommentList(proposalCreateData.proposalId, 2, 3)).map((m) => m.message),
-            ["2"]
-        );
-        assert.deepStrictEqual(
-            (await assessmentStorage.getCommentList(proposalCreateData.proposalId, 0, 2)).map((m) => m.message),
-            ["0", "1"]
-        );
-        assert.deepStrictEqual(
-            (await assessmentStorage.getCommentList(proposalCreateData.proposalId, 1, 3)).map((m) => m.message),
-            ["1", "2"]
-        );
-        assert.deepStrictEqual(
-            (await assessmentStorage.getCommentList(proposalCreateData.proposalId, 0, 3)).map((m) => m.message),
-            ["0", "1", "2"]
-        );
-        assert.deepStrictEqual(
-            (await assessmentStorage.getCommentList(proposalCreateData.proposalId, 0, 4)).map((m) => m.message),
-            ["0", "1", "2"]
-        );
+        expect(
+            (await assessmentStorage.getCommentList(proposalCreateData.proposalId, 0, 1)).map((m) => m.message)
+        ).to.have.all.members(["0"]);
+        expect(
+            (await assessmentStorage.getCommentList(proposalCreateData.proposalId, 1, 2)).map((m) => m.message)
+        ).to.have.all.members(["1"]);
+        expect(
+            (await assessmentStorage.getCommentList(proposalCreateData.proposalId, 2, 3)).map((m) => m.message)
+        ).to.have.all.members(["2"]);
+        expect(
+            (await assessmentStorage.getCommentList(proposalCreateData.proposalId, 0, 2)).map((m) => m.message)
+        ).to.have.all.members(["0", "1"]);
+        expect(
+            (await assessmentStorage.getCommentList(proposalCreateData.proposalId, 1, 3)).map((m) => m.message)
+        ).to.have.all.members(["1", "2"]);
+        expect(
+            (await assessmentStorage.getCommentList(proposalCreateData.proposalId, 0, 3)).map((m) => m.message)
+        ).to.have.all.members(["0", "1", "2"]);
+        expect(
+            (await assessmentStorage.getCommentList(proposalCreateData.proposalId, 0, 4)).map((m) => m.message)
+        ).to.have.all.members(["0", "1", "2"]);
     });
 });

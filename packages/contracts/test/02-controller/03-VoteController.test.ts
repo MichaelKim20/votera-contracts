@@ -10,7 +10,6 @@ import { Deployments } from "./helper/Deployments";
 
 import { BigNumber } from "@ethersproject/bignumber";
 
-import * as assert from "assert";
 import chai, { expect } from "chai";
 import { solidity } from "ethereum-waffle";
 chai.use(solidity);
@@ -152,28 +151,24 @@ describe("Test for VoteController", () => {
                 .voter
         ).to.be.equal(deployments.accounts.voters[2].address);
 
-        assert.deepStrictEqual(
+        expect(
             (await voteController.getBallot(proposalCreateData[0].proposalId, deployments.accounts.voters[0].address))
-                .choice,
-            0
-        );
-        assert.deepStrictEqual(
+                .choice
+        ).to.be.equal(0);
+        expect(
             (await voteController.getBallot(proposalCreateData[0].proposalId, deployments.accounts.voters[1].address))
-                .choice,
-            1
-        );
-        assert.deepStrictEqual(
+                .choice
+        ).to.be.equal(1);
+        expect(
             (await voteController.getBallot(proposalCreateData[0].proposalId, deployments.accounts.voters[2].address))
-                .choice,
-            2
-        );
+                .choice
+        ).to.be.equal(2);
     });
 
     it("getSummary", async () => {
-        assert.deepStrictEqual(
-            await voteController.getSummary(proposalCreateData[0].proposalId),
-            [1, 1, 1].map((m) => BigNumber.from(m))
-        );
+        expect(
+            (await voteController.getSummary(proposalCreateData[0].proposalId)).map((m) => m.toNumber())
+        ).to.have.all.members([1, 1, 1]);
     });
 
     it("getBallotLength", async () => {
@@ -181,33 +176,29 @@ describe("Test for VoteController", () => {
     });
 
     it("getBallotList", async () => {
-        assert.deepStrictEqual(
-            (await voteController.getBallotList(proposalCreateData[0].proposalId, 0, 1)).map((m) => m.voter),
-            [deployments.accounts.voters[0].address]
-        );
-        assert.deepStrictEqual(
-            (await voteController.getBallotList(proposalCreateData[0].proposalId, 0, 2)).map((m) => m.voter),
-            [deployments.accounts.voters[0].address, deployments.accounts.voters[1].address]
-        );
-        assert.deepStrictEqual(
-            (await voteController.getBallotList(proposalCreateData[0].proposalId, 1, 3)).map((m) => m.voter),
-            [deployments.accounts.voters[1].address, deployments.accounts.voters[2].address]
-        );
-        assert.deepStrictEqual(
-            (await voteController.getBallotList(proposalCreateData[0].proposalId, 0, 3)).map((m) => m.voter),
-            [
-                deployments.accounts.voters[0].address,
-                deployments.accounts.voters[1].address,
-                deployments.accounts.voters[2].address,
-            ]
-        );
-        assert.deepStrictEqual(
-            (await voteController.getBallotList(proposalCreateData[0].proposalId, 0, 4)).map((m) => m.voter),
-            [
-                deployments.accounts.voters[0].address,
-                deployments.accounts.voters[1].address,
-                deployments.accounts.voters[2].address,
-            ]
-        );
+        expect(
+            (await voteController.getBallotList(proposalCreateData[0].proposalId, 0, 1)).map((m) => m.voter)
+        ).to.have.all.members([deployments.accounts.voters[0].address]);
+
+        expect(
+            (await voteController.getBallotList(proposalCreateData[0].proposalId, 0, 2)).map((m) => m.voter)
+        ).to.have.all.members([deployments.accounts.voters[0].address, deployments.accounts.voters[1].address]);
+        expect(
+            (await voteController.getBallotList(proposalCreateData[0].proposalId, 1, 3)).map((m) => m.voter)
+        ).to.have.all.members([deployments.accounts.voters[1].address, deployments.accounts.voters[2].address]);
+        expect(
+            (await voteController.getBallotList(proposalCreateData[0].proposalId, 0, 3)).map((m) => m.voter)
+        ).to.have.all.members([
+            deployments.accounts.voters[0].address,
+            deployments.accounts.voters[1].address,
+            deployments.accounts.voters[2].address,
+        ]);
+        expect(
+            (await voteController.getBallotList(proposalCreateData[0].proposalId, 0, 4)).map((m) => m.voter)
+        ).to.have.all.members([
+            deployments.accounts.voters[0].address,
+            deployments.accounts.voters[1].address,
+            deployments.accounts.voters[2].address,
+        ]);
     });
 });

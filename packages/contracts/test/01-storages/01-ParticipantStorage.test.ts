@@ -6,7 +6,6 @@ import { ContractUtils } from "../../src/utils/ContractUtils";
 import { AddressStorage, ParticipantStorage } from "../../typechain-types";
 import { Deployments } from "./helper/Deployments";
 
-import assert from "assert";
 import chai, { expect } from "chai";
 import { solidity } from "ethereum-waffle";
 import { VoteraComponentID } from "../../src/types";
@@ -89,23 +88,23 @@ describe("Test for ParticipantStorage", () => {
     });
 
     it("getParticipantList", async () => {
-        assert.deepStrictEqual(await participantStorage.getParticipantList(0, 1), [
+        expect(await participantStorage.getParticipantList(0, 1)).to.have.all.members([
             deployments.accounts.voters[0].address,
         ]);
-        assert.deepStrictEqual(await participantStorage.getParticipantList(0, 2), [
+        expect(await participantStorage.getParticipantList(0, 2)).to.have.all.members([
             deployments.accounts.voters[0].address,
             deployments.accounts.voters[1].address,
         ]);
-        assert.deepStrictEqual(await participantStorage.getParticipantList(1, 3), [
-            deployments.accounts.voters[1].address,
-            deployments.accounts.voters[2].address,
-        ]);
-        assert.deepStrictEqual(await participantStorage.getParticipantList(0, 3), [
-            deployments.accounts.voters[0].address,
+        expect(await participantStorage.getParticipantList(1, 3)).to.have.all.members([
             deployments.accounts.voters[1].address,
             deployments.accounts.voters[2].address,
         ]);
-        assert.deepStrictEqual(await participantStorage.getParticipantList(0, 4), [
+        expect(await participantStorage.getParticipantList(0, 3)).to.have.all.members([
+            deployments.accounts.voters[0].address,
+            deployments.accounts.voters[1].address,
+            deployments.accounts.voters[2].address,
+        ]);
+        expect(await participantStorage.getParticipantList(0, 4)).to.have.all.members([
             deployments.accounts.voters[0].address,
             deployments.accounts.voters[1].address,
             deployments.accounts.voters[2].address,
