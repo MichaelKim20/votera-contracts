@@ -1,14 +1,3 @@
-/**
- *  Includes classes that provide the ability to store and
- *  convert the amount of an account
- *
- *  Copyright:
- *      Copyright (c) 2022 BOSAGORA Foundation All rights reserved.
- *
- *  License:
- *       MIT License. See LICENSE for details.
- */
-
 import { BigNumber } from "ethers";
 
 /**

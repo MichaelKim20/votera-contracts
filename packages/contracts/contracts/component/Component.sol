@@ -24,22 +24,22 @@ contract Component {
     AddressStorage internal addressStorage;
 
     constructor(address addr) {
-        require(addr != address(0x0), "E1000");
+        require(addr != address(0x0), "1001");
         addressStorage = AddressStorage(addr);
     }
 
     modifier onlyAssessmentController() {
-        require(msg.sender == addressStorage.getAddress(VoteraConst.ASSESSMENT_CONTROLLER_ID()), "E1051");
+        require(msg.sender == addressStorage.getAddress(VoteraConst.ASSESSMENT_CONTROLLER_ID()), "1051");
         _;
     }
 
     modifier onlyReceptionController() {
-        require(msg.sender == addressStorage.getAddress(VoteraConst.RECEPTION_CONTROLLER_ID()), "E1052");
+        require(msg.sender == addressStorage.getAddress(VoteraConst.RECEPTION_CONTROLLER_ID()), "1052");
         _;
     }
 
     modifier onlyVoteController() {
-        require(msg.sender == addressStorage.getAddress(VoteraConst.VOTE_CONTROLLER_ID()), "E1053");
+        require(msg.sender == addressStorage.getAddress(VoteraConst.VOTE_CONTROLLER_ID()), "1061");
         _;
     }
 
@@ -48,28 +48,28 @@ contract Component {
             msg.sender == addressStorage.getAddress(VoteraConst.ASSESSMENT_CONTROLLER_ID()) ||
                 msg.sender == addressStorage.getAddress(VoteraConst.RECEPTION_CONTROLLER_ID()) ||
                 msg.sender == addressStorage.getAddress(VoteraConst.VOTE_CONTROLLER_ID()),
-            "E1054"
+            "1054"
         );
         _;
     }
 
     modifier onlyParticipantManager() {
-        require(msg.sender == addressStorage.getAddress(VoteraConst.PARTICIPANT_MANAGER_ID()), "E1053");
+        require(msg.sender == addressStorage.getAddress(VoteraConst.PARTICIPANT_MANAGER_ID()), "1061");
         _;
     }
 
     modifier onlyCommonsBudget() {
-        require(msg.sender == addressStorage.getAddress(VoteraConst.COMMONS_BUDGET_ID()), "E1053");
+        require(msg.sender == addressStorage.getAddress(VoteraConst.COMMONS_BUDGET_ID()), "1062");
         _;
     }
 
     modifier onlyExecutionManager() {
-        require(msg.sender == addressStorage.getAddress(VoteraConst.EXECUTION_MANAGER_ID()), "E1053");
+        require(msg.sender == addressStorage.getAddress(VoteraConst.EXECUTION_MANAGER_ID()), "1063");
         _;
     }
 
     modifier onlyProposalStorage() {
-        require(msg.sender == addressStorage.getAddress(VoteraConst.PROPOSAL_STORAGE_ID()), "E1053");
+        require(msg.sender == addressStorage.getAddress(VoteraConst.PROPOSAL_STORAGE_ID()), "1064");
         _;
     }
 

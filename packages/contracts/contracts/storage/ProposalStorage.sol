@@ -26,7 +26,7 @@ contract ProposalStorage is Component, IProposalStorage {
         require(
             msg.sender == addressStorage.getAddress(VoteraConst.COMMONS_BUDGET_ID()) ||
                 msg.sender == addressStorage.getAddress(VoteraConst.PARAM_STORAGE_ID()),
-            "E1054"
+            "1071"
         );
         _;
     }
@@ -37,10 +37,10 @@ contract ProposalStorage is Component, IProposalStorage {
     }
 
     function createProposal(ProposalCreateData calldata data) external override onlyReceptionController {
-        require(data.proposalId != bytes32(0x0), "E2003");
-        require(_proposals[data.proposalId].proposalId == bytes32(0x00), "E2004");
-        require(data.proposer != address(0x0), "E2203");
-        require(data.proposalType == ProposalType.FUND || data.proposalType == ProposalType.SYSTEM, "E2204");
+        require(data.proposalId != bytes32(0x0), "1103");
+        require(_proposals[data.proposalId].proposalId == bytes32(0x00), "1104");
+        require(data.proposer != address(0x0), "1110");
+        require(data.proposalType == ProposalType.FUND || data.proposalType == ProposalType.SYSTEM, "1111");
 
         ProposalData storage proposal = _proposals[data.proposalId];
         proposal.states = ProposalStates.OPENED;
@@ -85,12 +85,12 @@ contract ProposalStorage is Component, IProposalStorage {
     }
 
     function getProposal(bytes32 proposalId) external view override returns (ProposalData memory) {
-        require(_proposals[proposalId].proposalId == proposalId, "E2001");
+        require(_proposals[proposalId].proposalId == proposalId, "1101");
         return _proposals[proposalId];
     }
 
     function getProposalByIndex(uint256 idx) external view override returns (ProposalData memory) {
-        require(idx < _keys.length, "E2002");
+        require(idx < _keys.length, "1114");
         return _proposals[_keys[idx]];
     }
 
@@ -121,17 +121,17 @@ contract ProposalStorage is Component, IProposalStorage {
     }
 
     function getStates(bytes32 proposalId) external view override returns (ProposalStates) {
-        require(_proposals[proposalId].proposalId == proposalId, "E2001");
+        require(_proposals[proposalId].proposalId == proposalId, "1101");
         return (_proposals[proposalId].states);
     }
 
     function getPeriod(bytes32 proposalId) external view override returns (ProposalPeriod) {
-        require(_proposals[proposalId].proposalId == proposalId, "E2001");
+        require(_proposals[proposalId].proposalId == proposalId, "1101");
         return (_proposals[proposalId].period);
     }
 
     function getPeriodToTransition(bytes32 proposalId) external view override returns (ProposalPeriod) {
-        require(_proposals[proposalId].proposalId == proposalId, "E2001");
+        require(_proposals[proposalId].proposalId == proposalId, "1101");
         ProposalData storage proposal = _proposals[proposalId];
         ProposalPeriod period = proposal.period;
         if (period == ProposalPeriod.ASSESSMENT) {
@@ -154,7 +154,7 @@ contract ProposalStorage is Component, IProposalStorage {
     }
 
     function transition(bytes32 proposalId) external override onlyController {
-        require(_proposals[proposalId].proposalId == proposalId, "E2001");
+        require(_proposals[proposalId].proposalId == proposalId, "1101");
         if (_proposals[proposalId].states != ProposalStates.OPENED) return;
 
         ProposalData storage proposal = _proposals[proposalId];
@@ -211,11 +211,11 @@ contract ProposalStorage is Component, IProposalStorage {
     }
 
     function _updateExecutionStates(bytes32 proposalId) internal {
-        require(_proposals[proposalId].proposalId == proposalId, "E2001");
+        require(_proposals[proposalId].proposalId == proposalId, "1101");
         if (_proposals[proposalId].states != ProposalStates.OPENED) return;
 
         ProposalData storage proposal = _proposals[proposalId];
-        require(proposal.executionStates == ExecutionStates.NONE, "E2023");
+        require(proposal.executionStates == ExecutionStates.NONE, "1108");
 
         proposal.executionStates = ExecutionStates.FINISHED;
         proposal.states = ProposalStates.CLOSED;
@@ -227,7 +227,7 @@ contract ProposalStorage is Component, IProposalStorage {
     }
 
     function _updateSendVoteCost(bytes32 proposalId) internal {
-        require(_proposals[proposalId].proposalId == proposalId, "E2001");
+        require(_proposals[proposalId].proposalId == proposalId, "1101");
         if (_proposals[proposalId].states != ProposalStates.OPENED) return;
 
         ProposalData storage proposal = _proposals[proposalId];

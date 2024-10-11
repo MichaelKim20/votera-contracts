@@ -1,13 +1,3 @@
-/**
- *  Includes various useful functions for the solidity
- *
- *  Copyright:
- *      Copyright (c) 2022 BOSAGORA Foundation All rights reserved.
- *
- *  License:
- *       MIT License. See LICENSE for details.
- */
-
 // tslint:disable-next-line:no-implicit-dependencies
 import { defaultAbiCoder, Interface } from "@ethersproject/abi";
 // tslint:disable-next-line:no-implicit-dependencies
@@ -109,6 +99,71 @@ export class ContractUtils {
             return parsedLog.args[field];
         }
         return undefined;
+    }
+
+    private static find1_message = "execution reverted:";
+    private static find1_length = ContractUtils.find1_message.length;
+    private static find2_message = "reverted with reason string";
+    private static find2_length = ContractUtils.find2_message.length;
+    public static cacheEVMError(root: any): string {
+        const reasons: string[] = [];
+        let error = root;
+        while (error !== undefined) {
+            if (error.reason) {
+                const reason = String(error.reason);
+                let idx = reason.indexOf(ContractUtils.find1_message);
+                let message: string;
+                if (idx >= 0) {
+                    message = reason.substring(idx + ContractUtils.find1_length).trim();
+                    reasons.push(message);
+                }
+                idx = reason.indexOf(ContractUtils.find2_message);
+                if (idx >= 0) {
+                    message = reason
+                        .substring(idx + ContractUtils.find2_length)
+                        .trim()
+                        .replace(/[/']/gi, "");
+                    reasons.push(message);
+                }
+            } else if (error.message) {
+                const reason = String(error.message);
+                let idx = reason.indexOf(ContractUtils.find1_message);
+                let message: string;
+                if (idx >= 0) {
+                    message = reason.substring(idx + ContractUtils.find1_length).trim();
+                    reasons.push(message);
+                }
+                idx = reason.indexOf(ContractUtils.find2_message);
+                if (idx >= 0) {
+                    message = reason
+                        .substring(idx + ContractUtils.find2_length)
+                        .trim()
+                        .replace(/[/']/gi, "");
+                    reasons.push(message);
+                }
+            }
+            error = error.error;
+        }
+
+        if (reasons.length > 0) {
+            return reasons[0];
+        }
+
+        if (root.message) {
+            return root.message;
+        } else {
+            return root.toString();
+        }
+    }
+
+    public static isErrorOfEVM(error: any): boolean {
+        while (error !== undefined) {
+            if (error.reason) {
+                return true;
+            }
+            error = error.error;
+        }
+        return false;
     }
 
     public static async signMessage(signer: Signer, message: Uint8Array): Promise<string> {

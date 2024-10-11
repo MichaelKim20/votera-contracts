@@ -27,8 +27,8 @@ contract AssessmentStorage is Component, IAssessmentStorage {
     }
 
     function createAssessment(bytes32 proposalId) external override onlyReceptionController {
-        require(proposalId != bytes32(0x0), "E2003");
-        require(_assessments[proposalId].proposalId == bytes32(0x00), "E2004");
+        require(proposalId != bytes32(0x0), "1103");
+        require(_assessments[proposalId].proposalId == bytes32(0x00), "1104");
 
         AssessmentData storage assessment = _assessments[proposalId];
         assessment.proposalId = proposalId;
@@ -41,7 +41,7 @@ contract AssessmentStorage is Component, IAssessmentStorage {
     }
 
     function getSummary(bytes32 proposalId) external view override returns (uint256[5] memory) {
-        require(_assessments[proposalId].proposalId == proposalId, "E2001");
+        require(_assessments[proposalId].proposalId == proposalId, "1101");
         return _assessments[proposalId].summary;
     }
 
@@ -50,9 +50,9 @@ contract AssessmentStorage is Component, IAssessmentStorage {
         address voter,
         uint256[5] calldata items
     ) external override onlyAssessmentController {
-        require(voter != address(0x0), "E2303");
-        require(_assessments[proposalId].proposalId == proposalId, "E2001");
-        require(getParticipantStorage().isVoter(proposalId, voter), "E2601");
+        require(voter != address(0x0), "1105");
+        require(_assessments[proposalId].proposalId == proposalId, "1101");
+        require(getParticipantStorage().isVoter(proposalId, voter), "1112");
 
         IProposalStorage.ProposalData memory proposalData = getProposalStorage().getProposal(proposalId);
         if (proposalData.period == IProposalStorage.ProposalPeriod.ASSESSMENT) {
@@ -76,7 +76,7 @@ contract AssessmentStorage is Component, IAssessmentStorage {
     }
 
     function getBallot(bytes32 proposalId, address voter) external view override returns (BallotData memory) {
-        require(_assessments[proposalId].proposalId == proposalId, "E2001");
+        require(_assessments[proposalId].proposalId == proposalId, "1101");
         BallotData memory ballot = _assessments[proposalId].ballots[voter];
         return ballot;
     }
@@ -86,7 +86,7 @@ contract AssessmentStorage is Component, IAssessmentStorage {
         uint256 startIndex,
         uint256 endIndex
     ) external view override returns (BallotData[] memory) {
-        require(_assessments[proposalId].proposalId == proposalId, "E2001");
+        require(_assessments[proposalId].proposalId == proposalId, "1101");
         uint256 length = _assessments[proposalId].keys.length;
         uint256 first;
         uint256 last;
@@ -106,7 +106,7 @@ contract AssessmentStorage is Component, IAssessmentStorage {
     }
 
     function getBallotLength(bytes32 proposalId) external view override returns (uint256) {
-        require(_assessments[proposalId].proposalId == proposalId, "E2001");
+        require(_assessments[proposalId].proposalId == proposalId, "1101");
         return _assessments[proposalId].keys.length;
     }
 
@@ -115,9 +115,9 @@ contract AssessmentStorage is Component, IAssessmentStorage {
         address writer,
         string calldata message
     ) external override onlyAssessmentController {
-        require(writer != address(0x0), "E2303");
-        require(_assessments[proposalId].proposalId == proposalId, "E2001");
-        require(getParticipantStorage().isVoter(proposalId, writer), "E2601");
+        require(writer != address(0x0), "1105");
+        require(_assessments[proposalId].proposalId == proposalId, "1101");
+        require(getParticipantStorage().isVoter(proposalId, writer), "1113");
 
         IProposalStorage.ProposalData memory proposalData = getProposalStorage().getProposal(proposalId);
         if (proposalData.period == IProposalStorage.ProposalPeriod.ASSESSMENT) {
@@ -131,7 +131,7 @@ contract AssessmentStorage is Component, IAssessmentStorage {
         uint256 startIndex,
         uint256 endIndex
     ) external view override returns (CommentData[] memory) {
-        require(_assessments[proposalId].proposalId == proposalId, "E2001");
+        require(_assessments[proposalId].proposalId == proposalId, "1101");
         uint256 length = _assessments[proposalId].comments.length;
         uint256 first;
         uint256 last;
@@ -150,14 +150,14 @@ contract AssessmentStorage is Component, IAssessmentStorage {
     }
 
     function getCommentLength(bytes32 proposalId) external view override returns (uint256) {
-        require(_assessments[proposalId].proposalId == proposalId, "E2001");
+        require(_assessments[proposalId].proposalId == proposalId, "1101");
         return _assessments[proposalId].comments.length;
     }
 
     function getAssessmentResult(
         bytes32 proposalId
     ) external view override returns (IProposalStorage.AssessmentResult) {
-        require(_assessments[proposalId].proposalId == proposalId, "E2001");
+        require(_assessments[proposalId].proposalId == proposalId, "1101");
         uint256[MAX_ASSESS_COUNT] memory summary = _assessments[proposalId].summary;
         uint256 length = _assessments[proposalId].keys.length;
 

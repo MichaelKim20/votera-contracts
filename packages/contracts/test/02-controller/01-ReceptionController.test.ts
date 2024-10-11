@@ -76,7 +76,7 @@ describe("Test for ReceptionController - Business proposal ", () => {
             receptionController
                 .connect(deployments.accounts.owner)
                 .createProposal(proposalCreateData[0], { value: fee })
-        ).to.be.revertedWith("E3001");
+        ).to.be.revertedWith("1201");
     });
 
     it("createProposal", async () => {
@@ -110,9 +110,9 @@ describe("Test for ReceptionController - Business proposal ", () => {
 
     it("not exists item", async () => {
         const notExistId = ContractUtils.getRandomId();
-        await expect(receptionController.getProposal(notExistId)).to.be.revertedWith("E2001");
+        await expect(receptionController.getProposal(notExistId)).to.be.revertedWith("1101");
         const notExistIndex = (await receptionController.getLength()).toNumber() + 1;
-        await expect(receptionController.getProposalByIndex(notExistIndex)).to.be.revertedWith("E2002");
+        await expect(receptionController.getProposalByIndex(notExistIndex)).to.be.revertedWith("1114");
     });
 
     it("createProposal others", async () => {
@@ -217,7 +217,7 @@ describe("Test for ReceptionController - System proposal ", () => {
             receptionController
                 .connect(deployments.accounts.owner)
                 .createProposal(proposalCreateData[0], { value: fee })
-        ).to.be.revertedWith("E3001");
+        ).to.be.revertedWith("1201");
     });
 
     it("createProposal", async () => {
@@ -251,9 +251,9 @@ describe("Test for ReceptionController - System proposal ", () => {
 
     it("not exists item", async () => {
         const notExistId = ContractUtils.getRandomId();
-        await expect(receptionController.getProposal(notExistId)).to.be.revertedWith("E2001");
+        await expect(receptionController.getProposal(notExistId)).to.be.revertedWith("1101");
         const notExistIndex = (await receptionController.getLength()).toNumber() + 1;
-        await expect(receptionController.getProposalByIndex(notExistIndex)).to.be.revertedWith("E2002");
+        await expect(receptionController.getProposalByIndex(notExistIndex)).to.be.revertedWith("1114");
     });
 
     it("createProposal others", async () => {

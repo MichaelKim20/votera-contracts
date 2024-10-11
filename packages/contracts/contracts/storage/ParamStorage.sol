@@ -57,11 +57,11 @@ contract ParamStorage is Component, IParamStorage {
 
     function changeParams(bytes32 proposalId) external override onlyExecutionManager {
         IProposalStorage.ProposalData memory proposal = getProposalStorage().getProposal(proposalId);
-        require(proposal.states == IProposalStorage.ProposalStates.OPENED, "E2002");
-        require(proposal.proposalType == IProposalStorage.ProposalType.SYSTEM, "E2021");
-        require(proposal.systemType == IProposalStorage.SystemProposalType.PARAMETER, "E2025");
-        require(proposal.period == IProposalStorage.ProposalPeriod.EXECUTION, "E2022");
-        require(proposal.executionStates == IProposalStorage.ExecutionStates.NONE, "E2023");
+        require(proposal.states == IProposalStorage.ProposalStates.OPENED, "1114");
+        require(proposal.proposalType == IProposalStorage.ProposalType.SYSTEM, "1106");
+        require(proposal.systemType == IProposalStorage.SystemProposalType.PARAMETER, "1109");
+        require(proposal.period == IProposalStorage.ProposalPeriod.EXECUTION, "1107");
+        require(proposal.executionStates == IProposalStorage.ExecutionStates.NONE, "1108");
 
         for (uint256 idx = 0; idx < proposal.params.length; idx++) {
             _setParam(proposal.params[idx].name, proposal.params[idx].value, proposal.params[idx].multiple);

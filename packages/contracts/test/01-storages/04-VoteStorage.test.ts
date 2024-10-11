@@ -65,7 +65,7 @@ describe("Test for VoteStorage", () => {
 
     it("checkParticipant", async () => {
         expect(await participantStorage.isAvailableProposalId(proposalCreateData.proposalId)).to.be.equal(true);
-        await expect(participantStorage.getVoterLength(proposalCreateData.proposalId)).to.be.revertedWith("E2001");
+        await expect(participantStorage.getVoterLength(proposalCreateData.proposalId)).to.be.revertedWith("1101");
     });
 
     it("createParticipant", async () => {

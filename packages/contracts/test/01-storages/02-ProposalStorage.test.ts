@@ -100,9 +100,9 @@ describe("Test for ProposalStorage", () => {
 
     it("not exists item", async () => {
         const notExistId = ContractUtils.getRandomId();
-        await expect(proposalStorage.getProposal(notExistId)).to.be.revertedWith("E2001");
+        await expect(proposalStorage.getProposal(notExistId)).to.be.revertedWith("1101");
         const notExistIndex = (await proposalStorage.getLength()).toNumber() + 1;
-        await expect(proposalStorage.getProposalByIndex(notExistIndex)).to.be.revertedWith("E2002");
+        await expect(proposalStorage.getProposalByIndex(notExistIndex)).to.be.revertedWith("1114");
     });
 
     it("createProposal others", async () => {
