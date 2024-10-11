@@ -46,6 +46,7 @@ contract ProposalStorage is Component, IProposalStorage {
         proposal.states = ProposalStates.OPENED;
         proposal.proposalType = data.proposalType;
         proposal.title = data.title;
+        proposal.description = data.description;
         proposal.proposer = data.proposer;
         proposal.proposalId = data.proposalId;
         proposal.documentId = data.documentId;

@@ -48,6 +48,7 @@ describe("Test for Transition", () => {
         proposalType: ProposalType.FUND,
         proposer: deployments.accounts.users[0].address,
         title: "proposal1",
+        description: "This is a sample proposal.\nFor more information, please refer to the document",
         proposalId: ContractUtils.getRandomId(),
         fundAmount: Amount.make(1000000, 18).value,
         assessmentPeriod: BigNumber.from(7),

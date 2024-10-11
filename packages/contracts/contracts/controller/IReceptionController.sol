@@ -7,6 +7,7 @@ interface IReceptionController {
     struct ProposalCreateData {
         IProposalStorage.ProposalType proposalType;
         string title;
+        string description;
         bytes32 proposalId;
         uint256 fundAmount;
         uint256 assessmentPeriod;

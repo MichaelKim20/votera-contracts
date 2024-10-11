@@ -53,6 +53,7 @@ interface IProposalStorage {
     struct ProposalCreateData {
         ProposalType proposalType;
         string title;
+        string description;
         address proposer;
         bytes32 proposalId;
         uint256 fundAmount;
@@ -66,6 +67,7 @@ interface IProposalStorage {
     struct ProposalData {
         ProposalType proposalType;
         string title;
+        string description;
         address proposer;
         bytes32 proposalId;
         uint256 fundAmount;

@@ -34,6 +34,7 @@ contract ReceptionController is Component, IReceptionController {
         IProposalStorage.ProposalCreateData memory createData;
         createData.proposalType = data.proposalType;
         createData.title = data.title;
+        createData.description = data.description;
         createData.proposalId = data.proposalId;
         createData.fundAmount = data.fundAmount;
         createData.assessmentPeriod = data.assessmentPeriod;
