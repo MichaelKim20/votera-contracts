@@ -14,7 +14,7 @@ import "../controller/IVoteController.sol";
 import "../service/ICommonsBudget.sol";
 
 import "../manager/IParticipantManager.sol";
-import "../manager/IWithdrawalManager.sol";
+import "../manager/IExecutionManager.sol";
 
 import "./AddressStorage.sol";
 
@@ -63,8 +63,8 @@ contract Component {
         _;
     }
 
-    modifier onlyWithdrawalManager() {
-        require(msg.sender == addressStorage.getAddress(VoteraConst.WITHDRAWAL_MANAGER_ID()), "E1053");
+    modifier onlyExecutionManager() {
+        require(msg.sender == addressStorage.getAddress(VoteraConst.EXECUTION_MANAGER_ID()), "E1053");
         _;
     }
 
@@ -113,7 +113,7 @@ contract Component {
         return IParticipantManager(addressStorage.getAddress(VoteraConst.PARTICIPANT_MANAGER_ID()));
     }
 
-    function getWithdrawalManager() internal view returns (IWithdrawalManager) {
-        return IWithdrawalManager(addressStorage.getAddress(VoteraConst.WITHDRAWAL_MANAGER_ID()));
+    function getExecutionManager() internal view returns (IExecutionManager) {
+        return IExecutionManager(addressStorage.getAddress(VoteraConst.EXECUTION_MANAGER_ID()));
     }
 }

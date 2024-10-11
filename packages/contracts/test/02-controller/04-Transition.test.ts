@@ -14,7 +14,7 @@ import {
     ProposalStorage,
     ReceptionController,
     VoteController,
-    WithdrawalManager,
+    ExecutionManager,
 } from "../../typechain-types";
 import { Deployments } from "./helper/Deployments";
 
@@ -35,7 +35,7 @@ describe("Test for Transition", () => {
     let assessmentController: AssessmentController;
     let voteController: VoteController;
     let participantManager: ParticipantManager;
-    let withdrawalManager: WithdrawalManager;
+    let executionManager: ExecutionManager;
     let paramStorage: ParamStorage;
     let assessmentStorage: AssessmentStorage;
     let proposalStorage: ProposalStorage;
@@ -61,7 +61,7 @@ describe("Test for Transition", () => {
         assessmentController = deployments.getContract("AssessmentController") as AssessmentController;
         voteController = deployments.getContract("VoteController") as VoteController;
         participantManager = deployments.getContract("ParticipantManager") as ParticipantManager;
-        withdrawalManager = deployments.getContract("WithdrawalManager") as WithdrawalManager;
+        executionManager = deployments.getContract("ExecutionManager") as ExecutionManager;
         paramStorage = deployments.getContract("ParamStorage") as ParamStorage;
         assessmentStorage = deployments.getContract("AssessmentStorage") as AssessmentStorage;
         proposalStorage = deployments.getContract("ProposalStorage") as ProposalStorage;
@@ -231,13 +231,13 @@ describe("Test for Transition", () => {
     it("transition", async () => {
         await expect(receptionController.transition(proposalData.proposalId))
             .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
-            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.WITHDRAWAL });
+            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.EXECUTION });
     });
 
-    it("withdrawal", async () => {
-        expect(await withdrawalManager.canBeWithdrawn(proposalData.proposalId)).to.be.equal(true);
+    it("execution", async () => {
+        expect(await executionManager.canBeWithdrawn(proposalData.proposalId)).to.be.equal(true);
         const balance1 = await ethers.provider.getBalance(deployments.accounts.users[0].address);
-        await expect(withdrawalManager.connect(deployments.accounts.users[0]).withdraw(proposalData.proposalId))
+        await expect(executionManager.connect(deployments.accounts.users[0]).execute(proposalData.proposalId))
             .to.be.emit(commonsBudget, "Withdrawn")
             .withNamedArgs({
                 proposalId: proposalData.proposalId,

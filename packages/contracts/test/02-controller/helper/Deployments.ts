@@ -7,13 +7,13 @@ import {
     AssessmentController,
     AssessmentStorage,
     CommonsBudget,
+    ExecutionManager,
     ParamStorage,
     ParticipantManager,
     ParticipantStorage,
     ProposalStorage,
     ReceptionController,
     VoteStorage,
-    WithdrawalManager,
 } from "../../../typechain-types";
 
 import { BaseContract, Wallet } from "ethers";
@@ -97,7 +97,7 @@ export class Deployments {
             deployAssessmentController,
             deployVoteController,
             deployParticipantManager,
-            deployWithdrawalManager,
+            deployExecutionManager,
         ];
         for (const elem of deployers) {
             try {
@@ -309,14 +309,14 @@ async function deployParticipantManager(accounts: IAccount, deployment: Deployme
     }
 }
 
-async function deployWithdrawalManager(accounts: IAccount, deployment: Deployments) {
-    const contractName = "WithdrawalManager";
+async function deployExecutionManager(accounts: IAccount, deployment: Deployments) {
+    const contractName = "ExecutionManager";
     console.log(`Deploy ${contractName}...`);
 
     const addressStorage = deployment.getContract("AddressStorage") as AddressStorage;
     if (addressStorage !== undefined) {
-        const factory = await ethers.getContractFactory("WithdrawalManager");
-        const contract = (await factory.connect(accounts.deployer).deploy(addressStorage.address)) as WithdrawalManager;
+        const factory = await ethers.getContractFactory("ExecutionManager");
+        const contract = (await factory.connect(accounts.deployer).deploy(addressStorage.address)) as ExecutionManager;
         await contract.deployed();
         await contract.deployTransaction.wait();
 

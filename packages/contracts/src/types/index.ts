@@ -8,7 +8,7 @@ export enum ProposalPeriod {
     NONE,
     ASSESSMENT,
     VOTE,
-    WITHDRAWAL,
+    EXECUTION,
     FINISHED,
 }
 
@@ -25,7 +25,7 @@ export enum VoteResult {
     INVALID_QUORUM,
 }
 
-export enum WithdrawalStates {
+export enum ExecutionStates {
     NONE,
     FINISHED,
 }
@@ -52,4 +52,5 @@ export enum VoteraComponentID {
     PROPOSAL_STORAGE = "ProposalStorage",
     VOTE_STORAGE = "VoteStorage",
     PARTICIPANT_MANAGER = "ParticipantManager",
+    EXECUTION_MANAGER = "ExecutionManager",
 }

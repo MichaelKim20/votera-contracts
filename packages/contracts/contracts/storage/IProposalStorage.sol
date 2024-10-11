@@ -12,7 +12,7 @@ interface IProposalStorage {
         NONE,
         ASSESSMENT,
         VOTE,
-        WITHDRAWAL,
+        EXECUTION,
         FINISHED
     }
 
@@ -29,7 +29,7 @@ interface IProposalStorage {
         INVALID_QUORUM
     }
 
-    enum WithdrawalStates {
+    enum ExecutionStates {
         NONE,
         FINISHED
     }
@@ -65,7 +65,7 @@ interface IProposalStorage {
         ProposalPeriod period;
         AssessmentResult assessmentResult;
         VoteResult voteResult;
-        WithdrawalStates withdrawalStates;
+        ExecutionStates executionStates;
         bool sendVoteCost;
     }
 

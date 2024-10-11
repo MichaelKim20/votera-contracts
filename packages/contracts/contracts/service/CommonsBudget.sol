@@ -20,13 +20,13 @@ contract CommonsBudget is Component, ICommonsBudget {
         addressStorage.setAddress(VoteraConst.COMMONS_BUDGET_ID(), address(this));
     }
 
-    function withdraw(bytes32 proposalId, address proposer) external override onlyWithdrawalManager {
+    function withdraw(bytes32 proposalId, address proposer) external override onlyExecutionManager {
         IProposalStorage.ProposalData memory proposal = getProposalStorage().getProposal(proposalId);
 
         require(proposal.states == IProposalStorage.ProposalStates.OPENED, "E2002");
         require(proposal.proposalType == IProposalStorage.ProposalType.FUND, "E2021");
-        require(proposal.period == IProposalStorage.ProposalPeriod.WITHDRAWAL, "E2022");
-        require(proposal.withdrawalStates == IProposalStorage.WithdrawalStates.NONE, "E2023");
+        require(proposal.period == IProposalStorage.ProposalPeriod.EXECUTION, "E2022");
+        require(proposal.executionStates == IProposalStorage.ExecutionStates.NONE, "E2023");
         require(proposal.proposer == proposer, "E2024");
 
         payable(proposer).transfer(proposal.fundAmount);

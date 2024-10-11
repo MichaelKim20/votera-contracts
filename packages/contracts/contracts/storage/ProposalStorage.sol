@@ -15,7 +15,7 @@ contract ProposalStorage is Component, IProposalStorage {
 
     event UpdatedProposalStates(bytes32 proposalId, ProposalStates states);
     event UpdatedProposalPeriod(bytes32 proposalId, ProposalPeriod period);
-    event UpdatedWithdrawalStates(bytes32 proposalId, WithdrawalStates states);
+    event UpdatedExecutionStates(bytes32 proposalId, ExecutionStates states);
     event UpdatedSendVoteCode(bytes32 proposalId, bool value);
 
     constructor(address addr) Component(addr) {
@@ -127,11 +127,11 @@ contract ProposalStorage is Component, IProposalStorage {
         }
         if (period == ProposalPeriod.VOTE) {
             if (proposal.endVote < block.timestamp) {
-                period = ProposalPeriod.WITHDRAWAL;
+                period = ProposalPeriod.EXECUTION;
             }
         }
-        if (period == ProposalPeriod.WITHDRAWAL) {
-            if (proposal.withdrawalStates == WithdrawalStates.FINISHED) {
+        if (period == ProposalPeriod.EXECUTION) {
+            if (proposal.executionStates == ExecutionStates.FINISHED) {
                 period = ProposalPeriod.FINISHED;
             }
         }
@@ -163,7 +163,7 @@ contract ProposalStorage is Component, IProposalStorage {
                 proposal.voteResult = getVoteStorage().getVoteResult(proposalId);
 
                 if (proposal.voteResult == VoteResult.APPROVED) {
-                    proposal.period = ProposalPeriod.WITHDRAWAL;
+                    proposal.period = ProposalPeriod.EXECUTION;
                     emit UpdatedProposalPeriod(proposalId, proposal.period);
                 } else {
                     proposal.states = ProposalStates.CLOSED;
@@ -172,8 +172,8 @@ contract ProposalStorage is Component, IProposalStorage {
             }
         }
 
-        if ((proposal.states == ProposalStates.OPENED) && (proposal.period == ProposalPeriod.WITHDRAWAL)) {
-            if (proposal.withdrawalStates == WithdrawalStates.FINISHED) {
+        if ((proposal.states == ProposalStates.OPENED) && (proposal.period == ProposalPeriod.EXECUTION)) {
+            if (proposal.executionStates == ExecutionStates.FINISHED) {
                 proposal.period = ProposalPeriod.FINISHED;
                 emit UpdatedProposalPeriod(proposalId, proposal.period);
             }
@@ -186,14 +186,14 @@ contract ProposalStorage is Component, IProposalStorage {
 
         ProposalData storage proposal = _proposals[proposalId];
         require(proposal.proposalType == ProposalType.FUND, "E2021");
-        require(proposal.period == ProposalPeriod.WITHDRAWAL, "E2022");
-        require(proposal.withdrawalStates == WithdrawalStates.NONE, "E2023");
+        require(proposal.period == ProposalPeriod.EXECUTION, "E2022");
+        require(proposal.executionStates == ExecutionStates.NONE, "E2023");
 
-        proposal.withdrawalStates = WithdrawalStates.FINISHED;
+        proposal.executionStates = ExecutionStates.FINISHED;
         proposal.states = ProposalStates.CLOSED;
         proposal.period = ProposalPeriod.FINISHED;
 
-        emit UpdatedWithdrawalStates(proposalId, proposal.withdrawalStates);
+        emit UpdatedExecutionStates(proposalId, proposal.executionStates);
         emit UpdatedProposalStates(proposal.proposalId, proposal.states);
         emit UpdatedProposalPeriod(proposalId, proposal.period);
     }

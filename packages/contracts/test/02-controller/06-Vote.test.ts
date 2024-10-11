@@ -531,13 +531,13 @@ describe("Test for Vote - APPROVED", () => {
     it("transition", async () => {
         await expect(receptionController.transition(proposalData.proposalId))
             .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
-            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.WITHDRAWAL });
+            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.EXECUTION });
     });
 
     it("check proposal", async () => {
         const data = await receptionController.getProposal(proposalData.proposalId);
         expect(data.states).to.be.equal(ProposalStates.OPENED);
-        expect(data.period).to.be.equal(ProposalPeriod.WITHDRAWAL);
+        expect(data.period).to.be.equal(ProposalPeriod.EXECUTION);
         expect(data.voteResult).to.be.equal(VoteResult.APPROVED);
     });
 });

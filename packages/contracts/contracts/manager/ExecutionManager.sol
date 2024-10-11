@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.2;
 
-import "./IWithdrawalManager.sol";
+import "./IExecutionManager.sol";
 import "../storage/IProposalStorage.sol";
 import "../component/Component.sol";
 import "../lib/VoteraConst.sol";
 
-contract WithdrawalManager is Component, IWithdrawalManager {
+contract ExecutionManager is Component, IExecutionManager {
     constructor(address addr) Component(addr) {
-        addressStorage.setAddress(VoteraConst.WITHDRAWAL_MANAGER_ID(), address(this));
+        addressStorage.setAddress(VoteraConst.EXECUTION_MANAGER_ID(), address(this));
     }
 
     function getProposalType(bytes32 proposalId) external view override returns (IProposalStorage.ProposalType) {
@@ -19,10 +19,8 @@ contract WithdrawalManager is Component, IWithdrawalManager {
         return getProposalStorage().getProposal(proposalId).period;
     }
 
-    function getWithdrawalStates(
-        bytes32 proposalId
-    ) external view override returns (IProposalStorage.WithdrawalStates) {
-        return getProposalStorage().getProposal(proposalId).withdrawalStates;
+    function getExecutionStates(bytes32 proposalId) external view override returns (IProposalStorage.ExecutionStates) {
+        return getProposalStorage().getProposal(proposalId).executionStates;
     }
 
     function getWithdrawalAmount(bytes32 proposalId) external view override returns (uint256) {
@@ -34,8 +32,8 @@ contract WithdrawalManager is Component, IWithdrawalManager {
 
         if (
             proposal.proposalType == IProposalStorage.ProposalType.FUND &&
-            proposal.period == IProposalStorage.ProposalPeriod.WITHDRAWAL &&
-            proposal.withdrawalStates == IProposalStorage.WithdrawalStates.NONE
+            proposal.period == IProposalStorage.ProposalPeriod.EXECUTION &&
+            proposal.executionStates == IProposalStorage.ExecutionStates.NONE
         ) {
             return true;
         } else {
@@ -43,7 +41,7 @@ contract WithdrawalManager is Component, IWithdrawalManager {
         }
     }
 
-    function withdraw(bytes32 proposalId) external override {
+    function execute(bytes32 proposalId) external override {
         getCommonsBudget().withdraw(proposalId, msg.sender);
     }
 }
