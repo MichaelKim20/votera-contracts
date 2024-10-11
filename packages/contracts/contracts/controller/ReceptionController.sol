@@ -39,6 +39,11 @@ contract ReceptionController is Component, IReceptionController {
         createData.assessmentPeriod = data.assessmentPeriod;
         createData.votePeriod = data.votePeriod;
         createData.proposer = msg.sender;
+        createData.systemType = data.systemType;
+        createData.params = new IProposalStorage.SystemProposalParam[](data.params.length);
+        for (uint256 idx = 0; idx < data.params.length; idx++) {
+            createData.params[idx] = data.params[idx];
+        }
 
         getParticipantStorage().createParticipant(createData.proposalId);
         getProposalStorage().createProposal(createData);

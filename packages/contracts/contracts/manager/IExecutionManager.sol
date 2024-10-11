@@ -5,6 +5,7 @@ import "../storage/IProposalStorage.sol";
 
 interface IExecutionManager {
     function canBeWithdrawn(bytes32 proposalId) external view returns (bool);
+    function canBeExecute(bytes32 proposalId) external view returns (bool);
     function getProposalType(bytes32 proposalId) external view returns (IProposalStorage.ProposalType);
     function getProposalPeriod(bytes32 proposalId) external view returns (IProposalStorage.ProposalPeriod);
     function getExecutionStates(bytes32 proposalId) external view returns (IProposalStorage.ExecutionStates);

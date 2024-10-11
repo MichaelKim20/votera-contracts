@@ -2,7 +2,14 @@ import "@nomiclabs/hardhat-ethers";
 import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 
-import { Candidate, ProposalPeriod, ProposalStates, ProposalType, VoteResult } from "../../src/types";
+import {
+    Candidate,
+    ProposalPeriod,
+    ProposalStates,
+    ProposalType,
+    SystemProposalType,
+    VoteResult,
+} from "../../src/types";
 import { Amount } from "../../src/utils/Amount";
 import { ContractUtils } from "../../src/utils/ContractUtils";
 import {
@@ -48,6 +55,8 @@ describe("Test for Vote - No Ballot", () => {
         assessmentPeriod: BigNumber.from(7),
         votePeriod: BigNumber.from(14),
         documentId: ContractUtils.getRandomId(),
+        systemType: SystemProposalType.NORMAL,
+        params: [],
     };
 
     it("deploy", async () => {
@@ -110,7 +119,7 @@ describe("Test for Vote - No Ballot", () => {
     });
 
     it("transition", async () => {
-        const paramValue = await paramStorage.getVoterFee();
+        const paramValue = await paramStorage.getVoteCost();
         const voteCost = paramValue.value.div(paramValue.multiple);
         await expect(receptionController.transition(proposalData.proposalId))
             .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
@@ -163,6 +172,8 @@ describe("Test for Vote - INVALID_QUORUM", () => {
         assessmentPeriod: BigNumber.from(7),
         votePeriod: BigNumber.from(14),
         documentId: ContractUtils.getRandomId(),
+        systemType: SystemProposalType.NORMAL,
+        params: [],
     };
 
     it("deploy", async () => {
@@ -225,7 +236,7 @@ describe("Test for Vote - INVALID_QUORUM", () => {
     });
 
     it("transition", async () => {
-        const paramValue = await paramStorage.getVoterFee();
+        const paramValue = await paramStorage.getVoteCost();
         const voteCost = paramValue.value.div(paramValue.multiple);
         await expect(receptionController.transition(proposalData.proposalId))
             .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
@@ -287,6 +298,8 @@ describe("Test for Vote - REJECTED", () => {
         assessmentPeriod: BigNumber.from(7),
         votePeriod: BigNumber.from(14),
         documentId: ContractUtils.getRandomId(),
+        systemType: SystemProposalType.NORMAL,
+        params: [],
     };
 
     it("deploy", async () => {
@@ -349,7 +362,7 @@ describe("Test for Vote - REJECTED", () => {
     });
 
     it("transition", async () => {
-        const paramValue = await paramStorage.getVoterFee();
+        const paramValue = await paramStorage.getVoteCost();
         const voteCost = paramValue.value.div(paramValue.multiple);
         await expect(receptionController.transition(proposalData.proposalId))
             .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
@@ -425,6 +438,8 @@ describe("Test for Vote - APPROVED", () => {
         assessmentPeriod: BigNumber.from(7),
         votePeriod: BigNumber.from(14),
         documentId: ContractUtils.getRandomId(),
+        systemType: SystemProposalType.NORMAL,
+        params: [],
     };
 
     it("deploy", async () => {
@@ -487,7 +502,7 @@ describe("Test for Vote - APPROVED", () => {
     });
 
     it("transition", async () => {
-        const paramValue = await paramStorage.getVoterFee();
+        const paramValue = await paramStorage.getVoteCost();
         const voteCost = paramValue.value.div(paramValue.multiple);
         await expect(receptionController.transition(proposalData.proposalId))
             .to.be.emit(proposalStorage, "UpdatedProposalPeriod")

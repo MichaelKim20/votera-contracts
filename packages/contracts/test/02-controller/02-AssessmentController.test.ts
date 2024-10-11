@@ -2,7 +2,7 @@ import "@nomiclabs/hardhat-ethers";
 import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 
-import { ProposalType } from "../../src/types";
+import { ProposalType, SystemProposalType } from "../../src/types";
 import { Amount } from "../../src/utils/Amount";
 import { ContractUtils } from "../../src/utils/ContractUtils";
 import { AssessmentController, ParticipantManager, ReceptionController } from "../../typechain-types";
@@ -30,6 +30,8 @@ describe("Test for AssessmentController", () => {
         assessmentPeriod: BigNumber.from(7),
         votePeriod: BigNumber.from(14),
         documentId: ContractUtils.getRandomId(),
+        systemType: SystemProposalType.NORMAL,
+        params: [],
     };
 
     it("deploy", async () => {

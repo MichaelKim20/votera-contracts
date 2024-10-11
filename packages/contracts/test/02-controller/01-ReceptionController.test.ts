@@ -2,7 +2,7 @@ import "@nomiclabs/hardhat-ethers";
 import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 
-import { ProposalType } from "../../src/types";
+import { ProposalType, SystemProposalType } from "../../src/types";
 import { Amount, BOACoin } from "../../src/utils/Amount";
 import { ContractUtils } from "../../src/utils/ContractUtils";
 import { CommonsBudget, ReceptionController } from "../../typechain-types";
@@ -29,6 +29,8 @@ describe("Test for ReceptionController - Business proposal ", () => {
             assessmentPeriod: BigNumber.from(7),
             votePeriod: BigNumber.from(14),
             documentId: ContractUtils.getRandomId(),
+            systemType: SystemProposalType.NORMAL,
+            params: [],
         },
         {
             proposalType: ProposalType.FUND,
@@ -39,6 +41,8 @@ describe("Test for ReceptionController - Business proposal ", () => {
             assessmentPeriod: BigNumber.from(7),
             votePeriod: BigNumber.from(14),
             documentId: ContractUtils.getRandomId(),
+            systemType: SystemProposalType.NORMAL,
+            params: [],
         },
         {
             proposalType: ProposalType.FUND,
@@ -49,6 +53,8 @@ describe("Test for ReceptionController - Business proposal ", () => {
             assessmentPeriod: BigNumber.from(7),
             votePeriod: BigNumber.from(14),
             documentId: ContractUtils.getRandomId(),
+            systemType: SystemProposalType.NORMAL,
+            params: [],
         },
     ];
 
@@ -164,6 +170,8 @@ describe("Test for ReceptionController - System proposal ", () => {
             assessmentPeriod: BigNumber.from(7),
             votePeriod: BigNumber.from(14),
             documentId: ContractUtils.getRandomId(),
+            systemType: SystemProposalType.NORMAL,
+            params: [],
         },
         {
             proposalType: ProposalType.SYSTEM,
@@ -174,6 +182,8 @@ describe("Test for ReceptionController - System proposal ", () => {
             assessmentPeriod: BigNumber.from(7),
             votePeriod: BigNumber.from(14),
             documentId: ContractUtils.getRandomId(),
+            systemType: SystemProposalType.NORMAL,
+            params: [],
         },
         {
             proposalType: ProposalType.SYSTEM,
@@ -184,6 +194,8 @@ describe("Test for ReceptionController - System proposal ", () => {
             assessmentPeriod: BigNumber.from(7),
             votePeriod: BigNumber.from(14),
             documentId: ContractUtils.getRandomId(),
+            systemType: SystemProposalType.NORMAL,
+            params: [],
         },
     ];
 

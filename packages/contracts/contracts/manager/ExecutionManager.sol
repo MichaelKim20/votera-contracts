@@ -41,7 +41,25 @@ contract ExecutionManager is Component, IExecutionManager {
         }
     }
 
+    function canBeExecute(bytes32 proposalId) external view override returns (bool) {
+        IProposalStorage.ProposalData memory proposal = getProposalStorage().getProposal(proposalId);
+
+        if (
+            proposal.period == IProposalStorage.ProposalPeriod.EXECUTION &&
+            proposal.executionStates == IProposalStorage.ExecutionStates.NONE
+        ) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
     function execute(bytes32 proposalId) external override {
-        getCommonsBudget().withdraw(proposalId, msg.sender);
+        IProposalStorage.ProposalData memory proposal = getProposalStorage().getProposal(proposalId);
+        if (proposal.proposalType == IProposalStorage.ProposalType.FUND) {
+            getCommonsBudget().withdraw(proposalId, msg.sender);
+        } else if (proposal.systemType == IProposalStorage.SystemProposalType.PARAMETER) {
+            getParamStorage().changeParams(proposalId);
+        }
     }
 }

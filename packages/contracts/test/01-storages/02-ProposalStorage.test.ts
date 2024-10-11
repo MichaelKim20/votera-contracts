@@ -2,7 +2,7 @@ import "@nomiclabs/hardhat-ethers";
 import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 
-import { ProposalPeriod, ProposalType, VoteraComponentID } from "../../src/types";
+import { ProposalPeriod, ProposalType, SystemProposalType, VoteraComponentID } from "../../src/types";
 import { Amount } from "../../src/utils/Amount";
 import { ContractUtils } from "../../src/utils/ContractUtils";
 import { AddressStorage, ProposalStorage } from "../../typechain-types";
@@ -28,6 +28,8 @@ describe("Test for ProposalStorage", () => {
             assessmentPeriod: BigNumber.from(7),
             votePeriod: BigNumber.from(14),
             documentId: ContractUtils.getRandomId(),
+            systemType: SystemProposalType.NORMAL,
+            params: [],
         },
         {
             proposalType: ProposalType.FUND,
@@ -38,6 +40,8 @@ describe("Test for ProposalStorage", () => {
             assessmentPeriod: BigNumber.from(7),
             votePeriod: BigNumber.from(14),
             documentId: ContractUtils.getRandomId(),
+            systemType: SystemProposalType.NORMAL,
+            params: [],
         },
         {
             proposalType: ProposalType.FUND,
@@ -48,6 +52,8 @@ describe("Test for ProposalStorage", () => {
             assessmentPeriod: BigNumber.from(7),
             votePeriod: BigNumber.from(14),
             documentId: ContractUtils.getRandomId(),
+            systemType: SystemProposalType.NORMAL,
+            params: [],
         },
     ];
 

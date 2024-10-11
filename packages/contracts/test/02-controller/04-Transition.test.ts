@@ -2,19 +2,19 @@ import "@nomiclabs/hardhat-ethers";
 import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 
-import { Candidate, ProposalPeriod, ProposalStates, ProposalType } from "../../src/types";
+import { Candidate, ProposalPeriod, ProposalStates, ProposalType, SystemProposalType } from "../../src/types";
 import { Amount } from "../../src/utils/Amount";
 import { ContractUtils } from "../../src/utils/ContractUtils";
 import {
     AssessmentController,
     AssessmentStorage,
     CommonsBudget,
+    ExecutionManager,
     ParamStorage,
     ParticipantManager,
     ProposalStorage,
     ReceptionController,
     VoteController,
-    ExecutionManager,
 } from "../../typechain-types";
 import { Deployments } from "./helper/Deployments";
 
@@ -53,6 +53,8 @@ describe("Test for Transition", () => {
         assessmentPeriod: BigNumber.from(7),
         votePeriod: BigNumber.from(14),
         documentId: ContractUtils.getRandomId(),
+        systemType: SystemProposalType.NORMAL,
+        params: [],
     };
 
     it("deploy", async () => {
@@ -171,7 +173,7 @@ describe("Test for Transition", () => {
     });
 
     it("transition", async () => {
-        const paramValue = await paramStorage.getVoterFee();
+        const paramValue = await paramStorage.getVoteCost();
         const voteCost = paramValue.value.div(paramValue.multiple);
         await expect(receptionController.transition(proposalData.proposalId))
             .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
@@ -186,7 +188,7 @@ describe("Test for Transition", () => {
 
     it("check the cost of voting", async () => {
         for (const voter of deployments.accounts.voters) {
-            const vc = await paramStorage.getVoterFee();
+            const vc = await paramStorage.getVoteCost();
             const voteCost = vc.value.div(vc.multiple);
             const oldBalance = balances.get(voter.address);
             if (oldBalance !== undefined) {

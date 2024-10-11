@@ -39,6 +39,17 @@ interface IProposalStorage {
         FUND
     }
 
+    enum SystemProposalType {
+        NORMAL,
+        PARAMETER
+    }
+
+    struct SystemProposalParam {
+        string name;
+        uint256 value;
+        uint256 multiple;
+    }
+
     struct ProposalCreateData {
         ProposalType proposalType;
         string title;
@@ -48,6 +59,8 @@ interface IProposalStorage {
         uint256 assessmentPeriod;
         uint256 votePeriod;
         bytes32 documentId;
+        SystemProposalType systemType;
+        SystemProposalParam[] params;
     }
 
     struct ProposalData {
@@ -61,6 +74,8 @@ interface IProposalStorage {
         uint256 endAssess;
         uint256 beginVote;
         uint256 endVote;
+        SystemProposalType systemType;
+        SystemProposalParam[] params;
         ProposalStates states;
         ProposalPeriod period;
         AssessmentResult assessmentResult;
@@ -68,7 +83,6 @@ interface IProposalStorage {
         ExecutionStates executionStates;
         bool sendVoteCost;
     }
-
     function isAvailableProposalId(bytes32 proposalId) external view returns (bool);
     function createProposal(ProposalCreateData calldata data) external;
     function getProposal(bytes32 proposalId) external view returns (ProposalData memory);
@@ -81,6 +95,6 @@ interface IProposalStorage {
     function getPeriod(bytes32 proposalId) external view returns (ProposalPeriod);
     function getPeriodToTransition(bytes32 proposalId) external view returns (ProposalPeriod);
 
-    function updateWithdrawalStates(bytes32 proposalId) external;
+    function updateExecutionStates(bytes32 proposalId) external;
     function updateSendVoteCost(bytes32 proposalId) external;
 }

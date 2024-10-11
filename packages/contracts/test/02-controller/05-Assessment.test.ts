@@ -2,7 +2,7 @@ import "@nomiclabs/hardhat-ethers";
 import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 
-import { AssessmentResult, ProposalPeriod, ProposalStates, ProposalType } from "../../src/types";
+import { AssessmentResult, ProposalPeriod, ProposalStates, ProposalType, SystemProposalType } from "../../src/types";
 import { Amount } from "../../src/utils/Amount";
 import { ContractUtils } from "../../src/utils/ContractUtils";
 import {
@@ -40,6 +40,8 @@ describe("Test for Assessment - No Ballot", () => {
         assessmentPeriod: BigNumber.from(7),
         votePeriod: BigNumber.from(14),
         documentId: ContractUtils.getRandomId(),
+        systemType: SystemProposalType.NORMAL,
+        params: [],
     };
 
     it("deploy", async () => {
@@ -107,6 +109,8 @@ describe("Test for Assessment - Rejected", () => {
         assessmentPeriod: BigNumber.from(7),
         votePeriod: BigNumber.from(14),
         documentId: ContractUtils.getRandomId(),
+        systemType: SystemProposalType.NORMAL,
+        params: [],
     };
 
     it("deploy", async () => {
@@ -196,6 +200,8 @@ describe("Test for Assessment - Approved", () => {
         assessmentPeriod: BigNumber.from(7),
         votePeriod: BigNumber.from(14),
         documentId: ContractUtils.getRandomId(),
+        systemType: SystemProposalType.NORMAL,
+        params: [],
     };
 
     it("deploy", async () => {

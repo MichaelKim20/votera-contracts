@@ -2,7 +2,7 @@ import "@nomiclabs/hardhat-ethers";
 import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 
-import { ProposalType, VoteraComponentID } from "../../src/types";
+import { ProposalType, SystemProposalType, VoteraComponentID } from "../../src/types";
 import { Amount } from "../../src/utils/Amount";
 import { ContractUtils } from "../../src/utils/ContractUtils";
 import { AddressStorage, ParamStorage, ParticipantStorage, ProposalStorage, VoteStorage } from "../../typechain-types";
@@ -34,6 +34,8 @@ describe("Test for VoteStorage", () => {
         assessmentPeriod: BigNumber.from(7),
         votePeriod: BigNumber.from(14),
         documentId: ContractUtils.getRandomId(),
+        systemType: SystemProposalType.NORMAL,
+        params: [],
     };
 
     it("deploy", async () => {
@@ -83,7 +85,7 @@ describe("Test for VoteStorage", () => {
     });
 
     it("check the cost of voting", async () => {
-        const vc = await paramStorage.getVoterFee();
+        const vc = await paramStorage.getVoteCost();
         const voteCost = vc.value.div(vc.multiple);
         for (const voter of deployments.accounts.voters) {
             const oldBalance = balances.get(voter.address);

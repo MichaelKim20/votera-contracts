@@ -22,6 +22,15 @@ contract ProposalStorage is Component, IProposalStorage {
         addressStorage.setAddress(VoteraConst.PROPOSAL_STORAGE_ID(), address(this));
     }
 
+    modifier onlyExecutable() {
+        require(
+            msg.sender == addressStorage.getAddress(VoteraConst.COMMONS_BUDGET_ID()) ||
+                msg.sender == addressStorage.getAddress(VoteraConst.PARAM_STORAGE_ID()),
+            "E1054"
+        );
+        _;
+    }
+
     function isAvailableProposalId(bytes32 proposalId) external view override returns (bool) {
         if (_proposals[proposalId].proposalId == bytes32(0x00)) return true;
         else return false;
@@ -41,6 +50,11 @@ contract ProposalStorage is Component, IProposalStorage {
         proposal.proposalId = data.proposalId;
         proposal.documentId = data.documentId;
         proposal.sendVoteCost = false;
+
+        proposal.systemType = data.systemType;
+        for (uint256 idx = 0; idx < data.params.length; idx++) {
+            proposal.params.push(data.params[idx]);
+        }
 
         uint256 ONE_DAY = 86400;
 
@@ -173,20 +187,34 @@ contract ProposalStorage is Component, IProposalStorage {
         }
 
         if ((proposal.states == ProposalStates.OPENED) && (proposal.period == ProposalPeriod.EXECUTION)) {
-            if (proposal.executionStates == ExecutionStates.FINISHED) {
+            if (proposal.executionStates == ExecutionStates.NONE) {
+                if (proposal.proposalType == ProposalType.SYSTEM) {
+                    if (proposal.systemType == SystemProposalType.PARAMETER) {
+                        getExecutionManager().execute(proposalId);
+                    } else {
+                        _updateExecutionStates(proposalId);
+                    }
+                }
+            } else if (proposal.executionStates == ExecutionStates.FINISHED) {
                 proposal.period = ProposalPeriod.FINISHED;
                 emit UpdatedProposalPeriod(proposalId, proposal.period);
             }
         }
     }
 
-    function updateWithdrawalStates(bytes32 proposalId) external override onlyCommonsBudget {
+    function updateExecutionStates(bytes32 proposalId) external override onlyExecutable {
+        _updateExecutionStates(proposalId);
+    }
+
+    function updateSendVoteCost(bytes32 proposalId) external override onlyCommonsBudget {
+        _updateSendVoteCost(proposalId);
+    }
+
+    function _updateExecutionStates(bytes32 proposalId) internal {
         require(_proposals[proposalId].proposalId == proposalId, "E2001");
         if (_proposals[proposalId].states != ProposalStates.OPENED) return;
 
         ProposalData storage proposal = _proposals[proposalId];
-        require(proposal.proposalType == ProposalType.FUND, "E2021");
-        require(proposal.period == ProposalPeriod.EXECUTION, "E2022");
         require(proposal.executionStates == ExecutionStates.NONE, "E2023");
 
         proposal.executionStates = ExecutionStates.FINISHED;
@@ -198,7 +226,7 @@ contract ProposalStorage is Component, IProposalStorage {
         emit UpdatedProposalPeriod(proposalId, proposal.period);
     }
 
-    function updateSendVoteCost(bytes32 proposalId) external override onlyCommonsBudget {
+    function _updateSendVoteCost(bytes32 proposalId) internal {
         require(_proposals[proposalId].proposalId == proposalId, "E2001");
         if (_proposals[proposalId].states != ProposalStates.OPENED) return;
 

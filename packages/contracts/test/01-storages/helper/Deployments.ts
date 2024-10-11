@@ -139,7 +139,7 @@ async function deployCommonsBudget(accounts: IAccount, deployment: Deployments) 
 
         await accounts.owner.sendTransaction({
             to: contract.address,
-            value: Amount.make("1000000000", 18).value,
+            value: Amount.make("100000000", 18).value,
         });
 
         const balance = new BOACoin(await ethers.provider.getBalance(contract.address));

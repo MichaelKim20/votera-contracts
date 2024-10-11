@@ -12,6 +12,8 @@ interface IReceptionController {
         uint256 assessmentPeriod;
         uint256 votePeriod;
         bytes32 documentId;
+        IProposalStorage.SystemProposalType systemType;
+        IProposalStorage.SystemProposalParam[] params;
     }
 
     function isAvailableProposalId(bytes32 proposalId) external view returns (bool);

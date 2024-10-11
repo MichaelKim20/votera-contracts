@@ -30,7 +30,7 @@ contract CommonsBudget is Component, ICommonsBudget {
         require(proposal.proposer == proposer, "E2024");
 
         payable(proposer).transfer(proposal.fundAmount);
-        getProposalStorage().updateWithdrawalStates(proposalId);
+        getProposalStorage().updateExecutionStates(proposalId);
 
         emit Withdrawn(proposalId, proposer, proposal.fundAmount);
     }
@@ -40,7 +40,7 @@ contract CommonsBudget is Component, ICommonsBudget {
         if (proposal.sendVoteCost) return;
         if (proposal.states != IProposalStorage.ProposalStates.OPENED) return;
 
-        IParamStorage.ParamValue memory value = getParamStorage().getVoterFee();
+        IParamStorage.ParamValue memory value = getParamStorage().getVoteCost();
 
         IParticipantStorage participantStorage = getParticipantStorage();
         uint256 length = participantStorage.getVoterLength(proposalId);
