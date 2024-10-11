@@ -6,6 +6,7 @@ import {
     AddressStorage,
     AssessmentStorage,
     CommonsBudget,
+    IssuedContract,
     ParamStorage,
     ParticipantStorage,
     ProposalStorage,
@@ -83,6 +84,7 @@ export class Deployments {
         const deployers: FnDeployer[] = [
             transferToVoter,
             deployAddressStorage,
+            deployIssuedContract,
             deployCommonsBudget,
             deployParamStorage,
             deployParticipantStorage,
@@ -123,6 +125,30 @@ async function deployAddressStorage(accounts: IAccount, deployment: Deployments)
     console.log(`Deployed ${contractName} to ${contract.address}`);
 }
 
+async function deployIssuedContract(accounts: IAccount, deployment: Deployments) {
+    const contractName = "IssuedContract";
+    console.log(`Deploy ${contractName}...`);
+
+    const factory = await ethers.getContractFactory("IssuedContract");
+    const contract = (await factory.connect(accounts.deployer).deploy()) as AddressStorage;
+    await contract.deployed();
+    await contract.deployTransaction.wait();
+
+    deployment.addContract(contractName, contract.address, contract);
+    console.log(`Deployed ${contractName} to ${contract.address}`);
+    const addressStorage = deployment.getContract("AddressStorage") as AddressStorage;
+    if (addressStorage !== undefined) {
+        await addressStorage.connect(accounts.deployer).setAddress("IssuedContract", contract.address);
+    }
+    await accounts.owner.sendTransaction({
+        to: contract.address,
+        value: Amount.make("100000000", 18).value,
+    });
+
+    const balance = new BOACoin(await ethers.provider.getBalance(contract.address));
+    console.log(`Balance of Issued Contract: ${balance.toDisplayString(true, 2)}`);
+}
+
 async function deployCommonsBudget(accounts: IAccount, deployment: Deployments) {
     const contractName = "CommonsBudget";
     console.log(`Deploy ${contractName}...`);
@@ -137,13 +163,10 @@ async function deployCommonsBudget(accounts: IAccount, deployment: Deployments) 
         deployment.addContract(contractName, contract.address, contract);
         console.log(`Deployed ${contractName} to ${contract.address}`);
 
-        await accounts.owner.sendTransaction({
-            to: contract.address,
-            value: Amount.make("100000000", 18).value,
-        });
-
-        const balance = new BOACoin(await ethers.provider.getBalance(contract.address));
-        console.log(`Balance of Commons Budget: ${balance.toDisplayString(true, 2)}`);
+        const issuedContract = deployment.getContract("IssuedContract") as IssuedContract;
+        if (issuedContract !== undefined) {
+            await issuedContract.connect(accounts.deployer).setCommonsBudgetAddress(contract.address);
+        }
     }
 }
 

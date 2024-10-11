@@ -29,6 +29,9 @@ contract CommonsBudget is Component, ICommonsBudget {
         require(proposal.executionStates == IProposalStorage.ExecutionStates.NONE, "1304");
         require(proposal.proposer == proposer, "1305");
 
+        if (address(this).balance < proposal.fundAmount)
+            getIssuedContract().transferBudget(proposal.fundAmount - address(this).balance);
+
         payable(proposer).transfer(proposal.fundAmount);
         getProposalStorage().updateExecutionStates(proposalId);
 
@@ -44,6 +47,11 @@ contract CommonsBudget is Component, ICommonsBudget {
 
         IParticipantStorage participantStorage = getParticipantStorage();
         uint256 length = participantStorage.getVoterLength(proposalId);
+        uint256 totalAmount = (length * value.value) / value.multiple;
+
+        if (address(this).balance < totalAmount)
+            getIssuedContract().transferBudget(totalAmount - address(this).balance);
+
         for (uint256 idx = 0; idx < length; idx++) {
             address voter = participantStorage.getVoterByIndex(proposalId, idx);
             payable(voter).transfer(value.value / value.multiple);

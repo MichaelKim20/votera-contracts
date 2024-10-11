@@ -74,6 +74,7 @@
     "dependencies": {
         "@openzeppelin/contracts": "^4.9.5",
         "@openzeppelin/contracts-upgradeable": "^4.9.5",
-        "@openzeppelin/hardhat-upgrades": "^1.28.0"
+        "@openzeppelin/hardhat-upgrades": "^1.28.0",
+        "commons-budget-contract": "^2.0.0"
     }
 }

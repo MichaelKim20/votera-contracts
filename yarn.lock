@@ -2222,6 +2222,13 @@ commander@^8.1.0:
   resolved "https://registry.yarnpkg.com/commander/-/commander-8.3.0.tgz#4837ea1b2da67b9c616a67afbb0fafee567bca66"
   integrity sha512-OkTL9umf+He2DZkUq8f8J9of7yL6RJKI24dVITBmNfZBmri9zYZQrKkuXiKhyfPSu8tUhnVBB1iKXevvnlR4Ww==
 
+commons-budget-contract@^2.0.0:
+  version "2.0.0"
+  resolved "https://registry.yarnpkg.com/commons-budget-contract/-/commons-budget-contract-2.0.0.tgz#49f8267556006a45ea2efc264a294d97442a93c3"
+  integrity sha512-7Zlctg4r1CmMfdoxm8q6QQ8+GjvH1Zur3QS/eojYNur/CN0wNoByk96HX4uAAlnmzVwjhi6T3i8RvhZkJZJDNQ==
+  dependencies:
+    "@openzeppelin/contracts" "^4.9.5"
+
 compare-versions@^6.0.0:
   version "6.1.0"
   resolved "https://registry.yarnpkg.com/compare-versions/-/compare-versions-6.1.0.tgz#3f2131e3ae93577df111dba133e6db876ffe127a"

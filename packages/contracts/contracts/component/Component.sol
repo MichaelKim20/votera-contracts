@@ -20,6 +20,8 @@ import "./AddressStorage.sol";
 
 import "../lib/VoteraConst.sol";
 
+import "commons-budget-contract/contracts/IIssuedContract.sol";
+
 contract Component {
     AddressStorage internal addressStorage;
 
@@ -71,6 +73,10 @@ contract Component {
     modifier onlyProposalStorage() {
         require(msg.sender == addressStorage.getAddress(VoteraConst.PROPOSAL_STORAGE_ID()), "1064");
         _;
+    }
+
+    function getIssuedContract() internal view returns (IIssuedContract) {
+        return IIssuedContract(addressStorage.getAddress("IssuedContract"));
     }
 
     function getAssessmentStorage() internal view returns (IAssessmentStorage) {
