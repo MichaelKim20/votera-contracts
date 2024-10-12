@@ -73,7 +73,8 @@ contract VoteStorage is Component, IVoteStorage {
     function getBallotList(
         bytes32 proposalId,
         uint256 startIndex,
-        uint256 endIndex
+        uint256 endIndex,
+        SortType sortType
     ) external view override returns (BallotData[] memory) {
         require(_votes[proposalId].proposalId == proposalId, "1101");
         uint256 length = _votes[proposalId].keys.length;
@@ -88,7 +89,9 @@ contract VoteStorage is Component, IVoteStorage {
         }
         BallotData[] memory res = new BallotData[](last - first);
         for (uint256 idx = first; idx < last; idx++) {
-            address voter = _votes[proposalId].keys[idx];
+            address voter = _votes[proposalId].keys[
+                sortType == SortType.ASC ? idx : _votes[proposalId].keys.length - idx - 1
+            ];
             res[idx - first] = _votes[proposalId].ballots[voter];
         }
         return res;

@@ -34,9 +34,10 @@ contract AssessmentController is Component, IAssessmentController {
     function getBallotList(
         bytes32 proposalId,
         uint256 startIndex,
-        uint256 endIndex
+        uint256 endIndex,
+        SortType sortType
     ) external view override returns (IAssessmentStorage.BallotData[] memory) {
-        return getAssessmentStorage().getBallotList(proposalId, startIndex, endIndex);
+        return getAssessmentStorage().getBallotList(proposalId, startIndex, endIndex, sortType);
     }
 
     function getBallotLength(bytes32 proposalId) external view override returns (uint256) {
@@ -51,9 +52,10 @@ contract AssessmentController is Component, IAssessmentController {
     function getCommentList(
         bytes32 proposalId,
         uint256 startIndex,
-        uint256 endIndex
+        uint256 endIndex,
+        SortType sortType
     ) external view override returns (IAssessmentStorage.CommentData[] memory) {
-        return getAssessmentStorage().getCommentList(proposalId, startIndex, endIndex);
+        return getAssessmentStorage().getCommentList(proposalId, startIndex, endIndex, sortType);
     }
 
     function getCommentLength(bytes32 proposalId) external view override returns (uint256) {

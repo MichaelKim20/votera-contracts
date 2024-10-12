@@ -55,7 +55,8 @@ contract ParticipantStorage is Component, IParticipantStorage {
 
     function getParticipantList(
         uint256 startIndex,
-        uint256 endIndex
+        uint256 endIndex,
+        IComponent.SortType sortType
     ) external view override returns (address[] memory) {
         uint256 length = _participants.length;
         uint256 first;
@@ -69,7 +70,7 @@ contract ParticipantStorage is Component, IParticipantStorage {
         }
         address[] memory res = new address[](last - first);
         for (uint256 idx = first; idx < last; idx++) {
-            res[idx - first] = _participants[idx];
+            res[idx - first] = _participants[sortType == SortType.ASC ? idx : _participants.length - idx - 1];
         }
         return res;
     }
@@ -99,16 +100,24 @@ contract ParticipantStorage is Component, IParticipantStorage {
         }
     }
 
-    function getVoterByIndex(bytes32 proposalId, uint256 idx) external view override returns (address) {
+    function getVoterByIndex(
+        bytes32 proposalId,
+        uint256 idx,
+        IComponent.SortType sortType
+    ) external view override returns (address) {
         require(_participantPackages[proposalId].proposalId == proposalId, "1101");
         require(idx < _participantPackages[proposalId].participants.length, "1114");
-        return _participantPackages[proposalId].participants[idx];
+        return
+            _participantPackages[proposalId].participants[
+                sortType == SortType.ASC ? idx : _participantPackages[proposalId].participants.length - idx - 1
+            ];
     }
 
     function getVoterList(
         bytes32 proposalId,
         uint256 startIndex,
-        uint256 endIndex
+        uint256 endIndex,
+        IComponent.SortType sortType
     ) external view override returns (address[] memory) {
         require(_participantPackages[proposalId].proposalId == proposalId, "1101");
         uint256 length = _participantPackages[proposalId].participants.length;
@@ -123,7 +132,9 @@ contract ParticipantStorage is Component, IParticipantStorage {
         }
         address[] memory res = new address[](last - first);
         for (uint256 idx = first; idx < last; idx++) {
-            res[idx - first] = _participantPackages[proposalId].participants[idx];
+            res[idx - first] = _participantPackages[proposalId].participants[
+                sortType == SortType.ASC ? idx : _participantPackages[proposalId].participants.length - idx - 1
+            ];
         }
         return res;
     }

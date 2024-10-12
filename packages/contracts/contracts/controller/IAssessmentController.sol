@@ -2,6 +2,7 @@
 pragma solidity ^0.8.2;
 
 import "../storage/IAssessmentStorage.sol";
+import "../component/IComponent.sol";
 
 interface IAssessmentController {
     function getSummary(bytes32 proposalId) external view returns (uint256[5] memory);
@@ -11,7 +12,8 @@ interface IAssessmentController {
     function getBallotList(
         bytes32 proposalId,
         uint256 startIndex,
-        uint256 endIndex
+        uint256 endIndex,
+        IComponent.SortType sortType
     ) external view returns (IAssessmentStorage.BallotData[] memory);
     function getBallotLength(bytes32 proposalId) external view returns (uint256);
 
@@ -19,7 +21,8 @@ interface IAssessmentController {
     function getCommentList(
         bytes32 proposalId,
         uint256 startIndex,
-        uint256 endIndex
+        uint256 endIndex,
+        IComponent.SortType sortType
     ) external view returns (IAssessmentStorage.CommentData[] memory);
     function getCommentLength(bytes32 proposalId) external view returns (uint256);
 }

@@ -2,7 +2,7 @@ import "@nomiclabs/hardhat-ethers";
 import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 
-import { ProposalPeriod, ProposalType, SystemProposalType, VoteraComponentID } from "../../src/types";
+import { ProposalPeriod, ProposalType, SortType, SystemProposalType, VoteraComponentID } from "../../src/types";
 import { ContractUtils } from "../../src/utils/ContractUtils";
 import { AddressStorage, AssessmentStorage, ParticipantStorage, ProposalStorage } from "../../typechain-types";
 import { Deployments } from "./helper/Deployments";
@@ -129,23 +129,23 @@ describe("Test for AssessmentStorage", () => {
             (
                 await assessmentStorage.getBallot(proposalCreateData.proposalId, deployments.accounts.voters[0].address)
             ).items.map((m) => m.toNumber())
-        ).to.have.all.members([5, 5, 5, 5, 5]);
+        ).to.be.deep.equal([5, 5, 5, 5, 5]);
         expect(
             (
                 await assessmentStorage.getBallot(proposalCreateData.proposalId, deployments.accounts.voters[1].address)
             ).items.map((m) => m.toNumber())
-        ).to.have.all.members([6, 6, 6, 6, 6]);
+        ).to.be.deep.equal([6, 6, 6, 6, 6]);
         expect(
             (
                 await assessmentStorage.getBallot(proposalCreateData.proposalId, deployments.accounts.voters[2].address)
             ).items.map((m) => m.toNumber())
-        ).to.have.all.members([7, 7, 7, 7, 7]);
+        ).to.be.deep.equal([7, 7, 7, 7, 7]);
     });
 
     it("getSummary", async () => {
         expect(
             (await assessmentStorage.getSummary(proposalCreateData.proposalId)).map((m) => m.toNumber())
-        ).to.have.all.members([18, 18, 18, 18, 18]);
+        ).to.be.deep.equal([18, 18, 18, 18, 18]);
     });
 
     it("getBallotLength", async () => {
@@ -154,27 +154,71 @@ describe("Test for AssessmentStorage", () => {
 
     it("getBallotList", async () => {
         expect(
-            (await assessmentStorage.getBallotList(proposalCreateData.proposalId, 0, 1)).map((m) => m.voter)
-        ).to.have.all.members([deployments.accounts.voters[0].address]);
+            (await assessmentStorage.getBallotList(proposalCreateData.proposalId, 0, 1, SortType.ASC)).map(
+                (m) => m.voter
+            )
+        ).to.be.deep.equal([deployments.accounts.voters[0].address]);
         expect(
-            (await assessmentStorage.getBallotList(proposalCreateData.proposalId, 0, 2)).map((m) => m.voter)
-        ).to.have.all.members([deployments.accounts.voters[0].address, deployments.accounts.voters[1].address]);
+            (await assessmentStorage.getBallotList(proposalCreateData.proposalId, 0, 2, SortType.ASC)).map(
+                (m) => m.voter
+            )
+        ).to.be.deep.equal([deployments.accounts.voters[0].address, deployments.accounts.voters[1].address]);
         expect(
-            (await assessmentStorage.getBallotList(proposalCreateData.proposalId, 1, 3)).map((m) => m.voter)
-        ).to.have.all.members([deployments.accounts.voters[1].address, deployments.accounts.voters[2].address]);
+            (await assessmentStorage.getBallotList(proposalCreateData.proposalId, 1, 3, SortType.ASC)).map(
+                (m) => m.voter
+            )
+        ).to.be.deep.equal([deployments.accounts.voters[1].address, deployments.accounts.voters[2].address]);
         expect(
-            (await assessmentStorage.getBallotList(proposalCreateData.proposalId, 0, 3)).map((m) => m.voter)
-        ).to.have.all.members([
+            (await assessmentStorage.getBallotList(proposalCreateData.proposalId, 0, 3, SortType.ASC)).map(
+                (m) => m.voter
+            )
+        ).to.be.deep.equal([
             deployments.accounts.voters[0].address,
             deployments.accounts.voters[1].address,
             deployments.accounts.voters[2].address,
         ]);
         expect(
-            (await assessmentStorage.getBallotList(proposalCreateData.proposalId, 0, 4)).map((m) => m.voter)
-        ).to.have.all.members([
+            (await assessmentStorage.getBallotList(proposalCreateData.proposalId, 0, 4, SortType.ASC)).map(
+                (m) => m.voter
+            )
+        ).to.be.deep.equal([
             deployments.accounts.voters[0].address,
             deployments.accounts.voters[1].address,
             deployments.accounts.voters[2].address,
+        ]);
+
+        expect(
+            (await assessmentStorage.getBallotList(proposalCreateData.proposalId, 0, 1, SortType.DSC)).map(
+                (m) => m.voter
+            )
+        ).to.be.deep.equal([deployments.accounts.voters[2].address]);
+        expect(
+            (await assessmentStorage.getBallotList(proposalCreateData.proposalId, 0, 2, SortType.DSC)).map(
+                (m) => m.voter
+            )
+        ).to.be.deep.equal([deployments.accounts.voters[2].address, deployments.accounts.voters[1].address]);
+        expect(
+            (await assessmentStorage.getBallotList(proposalCreateData.proposalId, 1, 3, SortType.DSC)).map(
+                (m) => m.voter
+            )
+        ).to.be.deep.equal([deployments.accounts.voters[1].address, deployments.accounts.voters[0].address]);
+        expect(
+            (await assessmentStorage.getBallotList(proposalCreateData.proposalId, 0, 3, SortType.DSC)).map(
+                (m) => m.voter
+            )
+        ).to.be.deep.equal([
+            deployments.accounts.voters[2].address,
+            deployments.accounts.voters[1].address,
+            deployments.accounts.voters[0].address,
+        ]);
+        expect(
+            (await assessmentStorage.getBallotList(proposalCreateData.proposalId, 0, 4, SortType.DSC)).map(
+                (m) => m.voter
+            )
+        ).to.be.deep.equal([
+            deployments.accounts.voters[2].address,
+            deployments.accounts.voters[1].address,
+            deployments.accounts.voters[0].address,
         ]);
     });
 
@@ -217,25 +261,75 @@ describe("Test for AssessmentStorage", () => {
 
     it("getCommentList", async () => {
         expect(
-            (await assessmentStorage.getCommentList(proposalCreateData.proposalId, 0, 1)).map((m) => m.message)
-        ).to.have.all.members(["0"]);
+            (await assessmentStorage.getCommentList(proposalCreateData.proposalId, 0, 1, SortType.ASC)).map(
+                (m) => m.message
+            )
+        ).to.be.deep.equal(["0"]);
         expect(
-            (await assessmentStorage.getCommentList(proposalCreateData.proposalId, 1, 2)).map((m) => m.message)
-        ).to.have.all.members(["1"]);
+            (await assessmentStorage.getCommentList(proposalCreateData.proposalId, 1, 2, SortType.ASC)).map(
+                (m) => m.message
+            )
+        ).to.be.deep.equal(["1"]);
         expect(
-            (await assessmentStorage.getCommentList(proposalCreateData.proposalId, 2, 3)).map((m) => m.message)
-        ).to.have.all.members(["2"]);
+            (await assessmentStorage.getCommentList(proposalCreateData.proposalId, 2, 3, SortType.ASC)).map(
+                (m) => m.message
+            )
+        ).to.be.deep.equal(["2"]);
         expect(
-            (await assessmentStorage.getCommentList(proposalCreateData.proposalId, 0, 2)).map((m) => m.message)
-        ).to.have.all.members(["0", "1"]);
+            (await assessmentStorage.getCommentList(proposalCreateData.proposalId, 0, 2, SortType.ASC)).map(
+                (m) => m.message
+            )
+        ).to.be.deep.equal(["0", "1"]);
         expect(
-            (await assessmentStorage.getCommentList(proposalCreateData.proposalId, 1, 3)).map((m) => m.message)
-        ).to.have.all.members(["1", "2"]);
+            (await assessmentStorage.getCommentList(proposalCreateData.proposalId, 1, 3, SortType.ASC)).map(
+                (m) => m.message
+            )
+        ).to.be.deep.equal(["1", "2"]);
         expect(
-            (await assessmentStorage.getCommentList(proposalCreateData.proposalId, 0, 3)).map((m) => m.message)
-        ).to.have.all.members(["0", "1", "2"]);
+            (await assessmentStorage.getCommentList(proposalCreateData.proposalId, 0, 3, SortType.ASC)).map(
+                (m) => m.message
+            )
+        ).to.be.deep.equal(["0", "1", "2"]);
         expect(
-            (await assessmentStorage.getCommentList(proposalCreateData.proposalId, 0, 4)).map((m) => m.message)
-        ).to.have.all.members(["0", "1", "2"]);
+            (await assessmentStorage.getCommentList(proposalCreateData.proposalId, 0, 4, SortType.ASC)).map(
+                (m) => m.message
+            )
+        ).to.be.deep.equal(["0", "1", "2"]);
+
+        expect(
+            (await assessmentStorage.getCommentList(proposalCreateData.proposalId, 0, 1, SortType.DSC)).map(
+                (m) => m.message
+            )
+        ).to.be.deep.equal(["2"]);
+        expect(
+            (await assessmentStorage.getCommentList(proposalCreateData.proposalId, 1, 2, SortType.DSC)).map(
+                (m) => m.message
+            )
+        ).to.be.deep.equal(["1"]);
+        expect(
+            (await assessmentStorage.getCommentList(proposalCreateData.proposalId, 2, 3, SortType.DSC)).map(
+                (m) => m.message
+            )
+        ).to.be.deep.equal(["0"]);
+        expect(
+            (await assessmentStorage.getCommentList(proposalCreateData.proposalId, 0, 2, SortType.DSC)).map(
+                (m) => m.message
+            )
+        ).to.be.deep.equal(["2", "1"]);
+        expect(
+            (await assessmentStorage.getCommentList(proposalCreateData.proposalId, 1, 3, SortType.DSC)).map(
+                (m) => m.message
+            )
+        ).to.be.deep.equal(["1", "0"]);
+        expect(
+            (await assessmentStorage.getCommentList(proposalCreateData.proposalId, 0, 3, SortType.DSC)).map(
+                (m) => m.message
+            )
+        ).to.be.deep.equal(["2", "1", "0"]);
+        expect(
+            (await assessmentStorage.getCommentList(proposalCreateData.proposalId, 0, 4, SortType.DSC)).map(
+                (m) => m.message
+            )
+        ).to.be.deep.equal(["2", "1", "0"]);
     });
 });

@@ -94,7 +94,7 @@ describe("Test for Vote - System Param - VoteCost", () => {
         const x = Math.floor((q + ten) / 2);
         const y = Math.floor((q - ten) / 2);
 
-        expect([q, ten, x, y]).to.have.all.members([34, 10, 22, 12]);
+        expect([q, ten, x, y]).to.be.deep.equal([34, 10, 22, 12]);
         for (let idx = 0; idx < deployments.accounts.voters.length; idx++) {
             const voter = deployments.accounts.voters[idx];
             if (idx < x) {
@@ -106,9 +106,9 @@ describe("Test for Vote - System Param - VoteCost", () => {
     });
 
     it("getSummary", async () => {
-        expect((await voteController.getSummary(proposalData.proposalId)).map((m) => m.toNumber())).to.have.all.members(
-            [0, 22, 12]
-        );
+        expect((await voteController.getSummary(proposalData.proposalId)).map((m) => m.toNumber())).to.be.deep.equal([
+            0, 22, 12,
+        ]);
     });
 
     it("Increase time to end of vote + 10", async () => {
@@ -209,7 +209,7 @@ describe("Test for Vote - System Param - AssessmentAverage / AssessmentIndividua
         const x = Math.floor((q + ten) / 2);
         const y = Math.floor((q - ten) / 2);
 
-        expect([q, ten, x, y]).to.have.all.members([34, 10, 22, 12]);
+        expect([q, ten, x, y]).to.be.deep.equal([34, 10, 22, 12]);
         for (let idx = 0; idx < deployments.accounts.voters.length; idx++) {
             const voter = deployments.accounts.voters[idx];
             if (idx < x) {
@@ -221,9 +221,9 @@ describe("Test for Vote - System Param - AssessmentAverage / AssessmentIndividua
     });
 
     it("getSummary", async () => {
-        expect((await voteController.getSummary(proposalData.proposalId)).map((m) => m.toNumber())).to.have.all.members(
-            [0, 22, 12]
-        );
+        expect((await voteController.getSummary(proposalData.proposalId)).map((m) => m.toNumber())).to.be.deep.equal([
+            0, 22, 12,
+        ]);
     });
 
     it("Increase time to end of vote + 10", async () => {
@@ -327,7 +327,7 @@ describe("Test for Vote - System Param - VoteQuorumFactor / ApprovalDiffPercent"
         const x = Math.floor((q + ten) / 2);
         const y = Math.floor((q - ten) / 2);
 
-        expect([q, ten, x, y]).to.have.all.members([34, 10, 22, 12]);
+        expect([q, ten, x, y]).to.be.deep.equal([34, 10, 22, 12]);
         for (let idx = 0; idx < deployments.accounts.voters.length; idx++) {
             const voter = deployments.accounts.voters[idx];
             if (idx < x) {
@@ -339,9 +339,9 @@ describe("Test for Vote - System Param - VoteQuorumFactor / ApprovalDiffPercent"
     });
 
     it("getSummary", async () => {
-        expect((await voteController.getSummary(proposalData.proposalId)).map((m) => m.toNumber())).to.have.all.members(
-            [0, 22, 12]
-        );
+        expect((await voteController.getSummary(proposalData.proposalId)).map((m) => m.toNumber())).to.be.deep.equal([
+            0, 22, 12,
+        ]);
     });
 
     it("Increase time to end of vote + 10", async () => {
@@ -445,7 +445,7 @@ describe("Test for Vote - System Param - FundProposalFee / SystemProposalFee", (
         const x = Math.floor((q + ten) / 2);
         const y = Math.floor((q - ten) / 2);
 
-        expect([q, ten, x, y]).to.have.all.members([34, 10, 22, 12]);
+        expect([q, ten, x, y]).to.be.deep.equal([34, 10, 22, 12]);
         for (let idx = 0; idx < deployments.accounts.voters.length; idx++) {
             const voter = deployments.accounts.voters[idx];
             if (idx < x) {
@@ -457,9 +457,9 @@ describe("Test for Vote - System Param - FundProposalFee / SystemProposalFee", (
     });
 
     it("getSummary", async () => {
-        expect((await voteController.getSummary(proposalData.proposalId)).map((m) => m.toNumber())).to.have.all.members(
-            [0, 22, 12]
-        );
+        expect((await voteController.getSummary(proposalData.proposalId)).map((m) => m.toNumber())).to.be.deep.equal([
+            0, 22, 12,
+        ]);
     });
 
     it("Increase time to end of vote + 10", async () => {

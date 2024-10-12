@@ -56,15 +56,19 @@ contract ReceptionController is Component, IReceptionController {
         return getProposalStorage().getProposal(proposalId);
     }
 
-    function getProposalByIndex(uint256 idx) external view override returns (IProposalStorage.ProposalData memory) {
-        return getProposalStorage().getProposalByIndex(idx);
+    function getProposalByIndex(
+        uint256 idx,
+        SortType sortType
+    ) external view override returns (IProposalStorage.ProposalData memory) {
+        return getProposalStorage().getProposalByIndex(idx, sortType);
     }
 
     function getProposalList(
         uint256 startIndex,
-        uint256 endIndex
+        uint256 endIndex,
+        SortType sortType
     ) external view override returns (IProposalStorage.ProposalData[] memory) {
-        return getProposalStorage().getProposalList(startIndex, endIndex);
+        return getProposalStorage().getProposalList(startIndex, endIndex, sortType);
     }
 
     function getLength() external view override returns (uint256) {

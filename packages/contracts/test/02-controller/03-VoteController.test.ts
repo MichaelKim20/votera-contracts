@@ -2,7 +2,7 @@ import "@nomiclabs/hardhat-ethers";
 import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 
-import { ProposalType, SystemProposalType } from "../../src/types";
+import { ProposalType, SortType, SystemProposalType } from "../../src/types";
 import { Amount } from "../../src/utils/Amount";
 import { ContractUtils } from "../../src/utils/ContractUtils";
 import { ParticipantManager, ReceptionController, VoteController } from "../../typechain-types";
@@ -74,38 +74,40 @@ describe("Test for VoteController", () => {
     });
 
     it("getVoterByIndex", async () => {
-        expect(await voteController.getVoterByIndex(proposalCreateData[0].proposalId, 0)).to.be.equal(
+        expect(await voteController.getVoterByIndex(proposalCreateData[0].proposalId, 0, SortType.ASC)).to.be.equal(
             deployments.accounts.voters[0].address
         );
-        expect(await voteController.getVoterByIndex(proposalCreateData[0].proposalId, 1)).to.be.equal(
+        expect(await voteController.getVoterByIndex(proposalCreateData[0].proposalId, 1, SortType.ASC)).to.be.equal(
             deployments.accounts.voters[1].address
         );
-        expect(await voteController.getVoterByIndex(proposalCreateData[0].proposalId, 2)).to.be.equal(
+        expect(await voteController.getVoterByIndex(proposalCreateData[0].proposalId, 2, SortType.ASC)).to.be.equal(
             deployments.accounts.voters[2].address
         );
     });
 
     it("getVoterList", async () => {
-        expect(await voteController.getVoterList(proposalCreateData[0].proposalId, 0, 1)).to.have.all.members([
+        expect(
+            await voteController.getVoterList(proposalCreateData[0].proposalId, 0, 1, SortType.ASC)
+        ).to.be.deep.equal([deployments.accounts.voters[0].address]);
+        expect(
+            await voteController.getVoterList(proposalCreateData[0].proposalId, 0, 2, SortType.ASC)
+        ).to.be.deep.equal([deployments.accounts.voters[0].address, deployments.accounts.voters[1].address]);
+        expect(
+            await voteController.getVoterList(proposalCreateData[0].proposalId, 1, 2, SortType.ASC)
+        ).to.be.deep.equal([deployments.accounts.voters[1].address]);
+        expect(
+            await voteController.getVoterList(proposalCreateData[0].proposalId, 1, 3, SortType.ASC)
+        ).to.be.deep.equal([deployments.accounts.voters[1].address, deployments.accounts.voters[2].address]);
+        expect(
+            await voteController.getVoterList(proposalCreateData[0].proposalId, 0, 3, SortType.ASC)
+        ).to.be.deep.equal([
             deployments.accounts.voters[0].address,
-        ]);
-        expect(await voteController.getVoterList(proposalCreateData[0].proposalId, 0, 2)).to.have.all.members([
-            deployments.accounts.voters[0].address,
-            deployments.accounts.voters[1].address,
-        ]);
-        expect(await voteController.getVoterList(proposalCreateData[0].proposalId, 1, 2)).to.have.all.members([
-            deployments.accounts.voters[1].address,
-        ]);
-        expect(await voteController.getVoterList(proposalCreateData[0].proposalId, 1, 3)).to.have.all.members([
             deployments.accounts.voters[1].address,
             deployments.accounts.voters[2].address,
         ]);
-        expect(await voteController.getVoterList(proposalCreateData[0].proposalId, 0, 3)).to.have.all.members([
-            deployments.accounts.voters[0].address,
-            deployments.accounts.voters[1].address,
-            deployments.accounts.voters[2].address,
-        ]);
-        expect(await voteController.getVoterList(proposalCreateData[0].proposalId, 0, 4)).to.have.all.members([
+        expect(
+            await voteController.getVoterList(proposalCreateData[0].proposalId, 0, 4, SortType.ASC)
+        ).to.be.deep.equal([
             deployments.accounts.voters[0].address,
             deployments.accounts.voters[1].address,
             deployments.accounts.voters[2].address,
@@ -171,7 +173,7 @@ describe("Test for VoteController", () => {
     it("getSummary", async () => {
         expect(
             (await voteController.getSummary(proposalCreateData[0].proposalId)).map((m) => m.toNumber())
-        ).to.have.all.members([1, 1, 1]);
+        ).to.be.deep.equal([1, 1, 1]);
     });
 
     it("getBallotLength", async () => {
@@ -180,25 +182,35 @@ describe("Test for VoteController", () => {
 
     it("getBallotList", async () => {
         expect(
-            (await voteController.getBallotList(proposalCreateData[0].proposalId, 0, 1)).map((m) => m.voter)
-        ).to.have.all.members([deployments.accounts.voters[0].address]);
+            (await voteController.getBallotList(proposalCreateData[0].proposalId, 0, 1, SortType.ASC)).map(
+                (m) => m.voter
+            )
+        ).to.be.deep.equal([deployments.accounts.voters[0].address]);
 
         expect(
-            (await voteController.getBallotList(proposalCreateData[0].proposalId, 0, 2)).map((m) => m.voter)
-        ).to.have.all.members([deployments.accounts.voters[0].address, deployments.accounts.voters[1].address]);
+            (await voteController.getBallotList(proposalCreateData[0].proposalId, 0, 2, SortType.ASC)).map(
+                (m) => m.voter
+            )
+        ).to.be.deep.equal([deployments.accounts.voters[0].address, deployments.accounts.voters[1].address]);
         expect(
-            (await voteController.getBallotList(proposalCreateData[0].proposalId, 1, 3)).map((m) => m.voter)
-        ).to.have.all.members([deployments.accounts.voters[1].address, deployments.accounts.voters[2].address]);
+            (await voteController.getBallotList(proposalCreateData[0].proposalId, 1, 3, SortType.ASC)).map(
+                (m) => m.voter
+            )
+        ).to.be.deep.equal([deployments.accounts.voters[1].address, deployments.accounts.voters[2].address]);
         expect(
-            (await voteController.getBallotList(proposalCreateData[0].proposalId, 0, 3)).map((m) => m.voter)
-        ).to.have.all.members([
+            (await voteController.getBallotList(proposalCreateData[0].proposalId, 0, 3, SortType.ASC)).map(
+                (m) => m.voter
+            )
+        ).to.be.deep.equal([
             deployments.accounts.voters[0].address,
             deployments.accounts.voters[1].address,
             deployments.accounts.voters[2].address,
         ]);
         expect(
-            (await voteController.getBallotList(proposalCreateData[0].proposalId, 0, 4)).map((m) => m.voter)
-        ).to.have.all.members([
+            (await voteController.getBallotList(proposalCreateData[0].proposalId, 0, 4, SortType.ASC)).map(
+                (m) => m.voter
+            )
+        ).to.be.deep.equal([
             deployments.accounts.voters[0].address,
             deployments.accounts.voters[1].address,
             deployments.accounts.voters[2].address,

@@ -2,7 +2,7 @@ import "@nomiclabs/hardhat-ethers";
 import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 
-import { ProposalType, SystemProposalType } from "../../src/types";
+import { ProposalType, SortType, SystemProposalType } from "../../src/types";
 import { Amount, BOACoin } from "../../src/utils/Amount";
 import { ContractUtils } from "../../src/utils/ContractUtils";
 import { CommonsBudget, ReceptionController } from "../../typechain-types";
@@ -106,7 +106,7 @@ describe("Test for ReceptionController - Business proposal ", () => {
     });
 
     it("getProposalByIndex", async () => {
-        expect((await receptionController.getProposalByIndex(0)).proposalId).to.be.equal(
+        expect((await receptionController.getProposalByIndex(0, SortType.ASC)).proposalId).to.be.equal(
             proposalCreateData[0].proposalId
         );
     });
@@ -115,7 +115,7 @@ describe("Test for ReceptionController - Business proposal ", () => {
         const notExistId = ContractUtils.getRandomId();
         await expect(receptionController.getProposal(notExistId)).to.be.revertedWith("1101");
         const notExistIndex = (await receptionController.getLength()).toNumber() + 1;
-        await expect(receptionController.getProposalByIndex(notExistIndex)).to.be.revertedWith("1114");
+        await expect(receptionController.getProposalByIndex(notExistIndex, SortType.ASC)).to.be.revertedWith("1114");
     });
 
     it("createProposal others", async () => {
@@ -132,26 +132,26 @@ describe("Test for ReceptionController - Business proposal ", () => {
     });
 
     it("getProposalList", async () => {
-        expect((await receptionController.getProposalList(0, 1)).map((m) => m.title)).to.have.all.members([
+        expect((await receptionController.getProposalList(0, 1, SortType.ASC)).map((m) => m.title)).to.be.deep.equal([
             proposalCreateData[0].title,
         ]);
-        expect((await receptionController.getProposalList(0, 2)).map((m) => m.title)).to.have.all.members([
+        expect((await receptionController.getProposalList(0, 2, SortType.ASC)).map((m) => m.title)).to.be.deep.equal([
             proposalCreateData[0].title,
             proposalCreateData[1].title,
         ]);
-        expect((await receptionController.getProposalList(1, 2)).map((m) => m.title)).to.have.all.members([
+        expect((await receptionController.getProposalList(1, 2, SortType.ASC)).map((m) => m.title)).to.be.deep.equal([
             proposalCreateData[1].title,
         ]);
-        expect((await receptionController.getProposalList(1, 3)).map((m) => m.title)).to.have.all.members([
+        expect((await receptionController.getProposalList(1, 3, SortType.ASC)).map((m) => m.title)).to.be.deep.equal([
             proposalCreateData[1].title,
             proposalCreateData[2].title,
         ]);
-        expect((await receptionController.getProposalList(0, 3)).map((m) => m.title)).to.have.all.members([
+        expect((await receptionController.getProposalList(0, 3, SortType.ASC)).map((m) => m.title)).to.be.deep.equal([
             proposalCreateData[0].title,
             proposalCreateData[1].title,
             proposalCreateData[2].title,
         ]);
-        expect((await receptionController.getProposalList(0, 4)).map((m) => m.title)).to.have.all.members([
+        expect((await receptionController.getProposalList(0, 4, SortType.ASC)).map((m) => m.title)).to.be.deep.equal([
             proposalCreateData[0].title,
             proposalCreateData[1].title,
             proposalCreateData[2].title,
@@ -250,7 +250,7 @@ describe("Test for ReceptionController - System proposal ", () => {
     });
 
     it("getProposalByIndex", async () => {
-        expect((await receptionController.getProposalByIndex(0)).proposalId).to.be.equal(
+        expect((await receptionController.getProposalByIndex(0, SortType.ASC)).proposalId).to.be.equal(
             proposalCreateData[0].proposalId
         );
     });
@@ -259,7 +259,7 @@ describe("Test for ReceptionController - System proposal ", () => {
         const notExistId = ContractUtils.getRandomId();
         await expect(receptionController.getProposal(notExistId)).to.be.revertedWith("1101");
         const notExistIndex = (await receptionController.getLength()).toNumber() + 1;
-        await expect(receptionController.getProposalByIndex(notExistIndex)).to.be.revertedWith("1114");
+        await expect(receptionController.getProposalByIndex(notExistIndex, SortType.ASC)).to.be.revertedWith("1114");
     });
 
     it("createProposal others", async () => {
@@ -276,26 +276,26 @@ describe("Test for ReceptionController - System proposal ", () => {
     });
 
     it("getProposalList", async () => {
-        expect((await receptionController.getProposalList(0, 1)).map((m) => m.title)).to.have.all.members([
+        expect((await receptionController.getProposalList(0, 1, SortType.ASC)).map((m) => m.title)).to.be.deep.equal([
             proposalCreateData[0].title,
         ]);
-        expect((await receptionController.getProposalList(0, 2)).map((m) => m.title)).to.have.all.members([
+        expect((await receptionController.getProposalList(0, 2, SortType.ASC)).map((m) => m.title)).to.be.deep.equal([
             proposalCreateData[0].title,
             proposalCreateData[1].title,
         ]);
-        expect((await receptionController.getProposalList(1, 2)).map((m) => m.title)).to.have.all.members([
+        expect((await receptionController.getProposalList(1, 2, SortType.ASC)).map((m) => m.title)).to.be.deep.equal([
             proposalCreateData[1].title,
         ]);
-        expect((await receptionController.getProposalList(1, 3)).map((m) => m.title)).to.have.all.members([
+        expect((await receptionController.getProposalList(1, 3, SortType.ASC)).map((m) => m.title)).to.be.deep.equal([
             proposalCreateData[1].title,
             proposalCreateData[2].title,
         ]);
-        expect((await receptionController.getProposalList(0, 3)).map((m) => m.title)).to.have.all.members([
+        expect((await receptionController.getProposalList(0, 3, SortType.ASC)).map((m) => m.title)).to.be.deep.equal([
             proposalCreateData[0].title,
             proposalCreateData[1].title,
             proposalCreateData[2].title,
         ]);
-        expect((await receptionController.getProposalList(0, 4)).map((m) => m.title)).to.have.all.members([
+        expect((await receptionController.getProposalList(0, 4, SortType.ASC)).map((m) => m.title)).to.be.deep.equal([
             proposalCreateData[0].title,
             proposalCreateData[1].title,
             proposalCreateData[2].title,

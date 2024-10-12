@@ -106,7 +106,7 @@ describe("Test for Vote - No Ballot", () => {
             deployments.accounts.voters.length
         );
         const summary = await assessmentController.getSummary(proposalData.proposalId);
-        expect(summary.map((m) => m.toNumber())).to.have.all.members([
+        expect(summary.map((m) => m.toNumber())).to.be.deep.equal([
             10 * deployments.accounts.voters.length,
             10 * deployments.accounts.voters.length,
             5 * deployments.accounts.voters.length,
@@ -224,7 +224,7 @@ describe("Test for Vote - INVALID_QUORUM", () => {
             deployments.accounts.voters.length
         );
         const summary = await assessmentController.getSummary(proposalData.proposalId);
-        expect(summary.map((m) => m.toNumber())).to.have.all.members([
+        expect(summary.map((m) => m.toNumber())).to.be.deep.equal([
             10 * deployments.accounts.voters.length,
             10 * deployments.accounts.voters.length,
             5 * deployments.accounts.voters.length,
@@ -351,7 +351,7 @@ describe("Test for Vote - REJECTED", () => {
             deployments.accounts.voters.length
         );
         const summary = await assessmentController.getSummary(proposalData.proposalId);
-        expect(summary.map((m) => m.toNumber())).to.have.all.members([
+        expect(summary.map((m) => m.toNumber())).to.be.deep.equal([
             10 * deployments.accounts.voters.length,
             10 * deployments.accounts.voters.length,
             5 * deployments.accounts.voters.length,
@@ -384,7 +384,7 @@ describe("Test for Vote - REJECTED", () => {
         const ten = Math.floor(deployments.accounts.voters.length / 10); // 10
         const x = Math.floor((q + ten) / 2); // 22
         const y = Math.floor((q - ten) / 2) + 1; // 13
-        expect([q, ten, x, y]).to.have.all.members([34, 10, 22, 13]);
+        expect([q, ten, x, y]).to.be.deep.equal([34, 10, 22, 13]);
         for (let idx = 0; idx < deployments.accounts.voters.length; idx++) {
             const voter = deployments.accounts.voters[idx];
             if (idx < x) {
@@ -396,9 +396,9 @@ describe("Test for Vote - REJECTED", () => {
     });
 
     it("getSummary", async () => {
-        expect((await voteController.getSummary(proposalData.proposalId)).map((m) => m.toNumber())).to.have.all.members(
-            [0, 22, 13]
-        );
+        expect((await voteController.getSummary(proposalData.proposalId)).map((m) => m.toNumber())).to.be.deep.equal([
+            0, 22, 13,
+        ]);
     });
 
     it("Increase time to end of vote + 10", async () => {
@@ -492,7 +492,7 @@ describe("Test for Vote - APPROVED", () => {
             deployments.accounts.voters.length
         );
         const summary = await assessmentController.getSummary(proposalData.proposalId);
-        expect(summary.map((m) => m.toNumber())).to.have.all.members([
+        expect(summary.map((m) => m.toNumber())).to.be.deep.equal([
             10 * deployments.accounts.voters.length,
             10 * deployments.accounts.voters.length,
             5 * deployments.accounts.voters.length,
@@ -526,7 +526,7 @@ describe("Test for Vote - APPROVED", () => {
         const x = Math.floor((q + ten) / 2); // 22
         const y = Math.floor((q - ten) / 2); // 12
 
-        expect([q, ten, x, y]).to.have.all.members([34, 10, 22, 12]);
+        expect([q, ten, x, y]).to.be.deep.equal([34, 10, 22, 12]);
         for (let idx = 0; idx < deployments.accounts.voters.length; idx++) {
             const voter = deployments.accounts.voters[idx];
             if (idx < x) {
@@ -538,9 +538,9 @@ describe("Test for Vote - APPROVED", () => {
     });
 
     it("getSummary", async () => {
-        expect((await voteController.getSummary(proposalData.proposalId)).map((m) => m.toNumber())).to.have.all.members(
-            [0, 22, 12]
-        );
+        expect((await voteController.getSummary(proposalData.proposalId)).map((m) => m.toNumber())).to.be.deep.equal([
+            0, 22, 12,
+        ]);
     });
 
     it("Increase time to end of vote + 10", async () => {

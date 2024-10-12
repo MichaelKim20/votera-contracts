@@ -2,6 +2,7 @@
 pragma solidity ^0.8.2;
 
 import "../storage/IProposalStorage.sol";
+import "../component/IComponent.sol";
 
 interface IReceptionController {
     struct ProposalCreateData {
@@ -20,10 +21,14 @@ interface IReceptionController {
     function isAvailableProposalId(bytes32 proposalId) external view returns (bool);
     function createProposal(ProposalCreateData calldata data) external payable;
     function getProposal(bytes32 proposalId) external view returns (IProposalStorage.ProposalData memory);
-    function getProposalByIndex(uint256 idx) external view returns (IProposalStorage.ProposalData memory);
+    function getProposalByIndex(
+        uint256 idx,
+        IComponent.SortType sortType
+    ) external view returns (IProposalStorage.ProposalData memory);
     function getProposalList(
         uint256 startIndex,
-        uint256 endIndex
+        uint256 endIndex,
+        IComponent.SortType sortType
     ) external view returns (IProposalStorage.ProposalData[] memory);
     function getLength() external view returns (uint256);
 

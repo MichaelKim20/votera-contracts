@@ -58,3 +58,8 @@ export enum SystemProposalType {
     NORMAL,
     PARAMETER,
 }
+
+export enum SortType {
+    ASC,
+    DSC,
+}

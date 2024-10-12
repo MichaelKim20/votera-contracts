@@ -2,7 +2,7 @@ import "@nomiclabs/hardhat-ethers";
 import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 
-import { ProposalType, SystemProposalType, VoteraComponentID } from "../../src/types";
+import { ProposalType, SortType, SystemProposalType, VoteraComponentID } from "../../src/types";
 import { Amount } from "../../src/utils/Amount";
 import { ContractUtils } from "../../src/utils/ContractUtils";
 import { AddressStorage, ParamStorage, ParticipantStorage, ProposalStorage, VoteStorage } from "../../typechain-types";
@@ -167,9 +167,9 @@ describe("Test for VoteStorage", () => {
     });
 
     it("getSummary", async () => {
-        expect(
-            (await voteStorage.getSummary(proposalCreateData.proposalId)).map((m) => m.toNumber())
-        ).to.have.all.members([1, 1, 1]);
+        expect((await voteStorage.getSummary(proposalCreateData.proposalId)).map((m) => m.toNumber())).to.be.deep.equal(
+            [1, 1, 1]
+        );
     });
 
     it("getBallotLength", async () => {
@@ -178,27 +178,51 @@ describe("Test for VoteStorage", () => {
 
     it("getBallotList", async () => {
         expect(
-            (await voteStorage.getBallotList(proposalCreateData.proposalId, 0, 1)).map((m) => m.voter)
-        ).to.have.all.members([deployments.accounts.voters[0].address]);
+            (await voteStorage.getBallotList(proposalCreateData.proposalId, 0, 1, SortType.ASC)).map((m) => m.voter)
+        ).to.be.deep.equal([deployments.accounts.voters[0].address]);
         expect(
-            (await voteStorage.getBallotList(proposalCreateData.proposalId, 0, 2)).map((m) => m.voter)
-        ).to.have.all.members([deployments.accounts.voters[0].address, deployments.accounts.voters[1].address]);
+            (await voteStorage.getBallotList(proposalCreateData.proposalId, 0, 2, SortType.ASC)).map((m) => m.voter)
+        ).to.be.deep.equal([deployments.accounts.voters[0].address, deployments.accounts.voters[1].address]);
         expect(
-            (await voteStorage.getBallotList(proposalCreateData.proposalId, 1, 3)).map((m) => m.voter)
-        ).to.have.all.members([deployments.accounts.voters[1].address, deployments.accounts.voters[2].address]);
+            (await voteStorage.getBallotList(proposalCreateData.proposalId, 1, 3, SortType.ASC)).map((m) => m.voter)
+        ).to.be.deep.equal([deployments.accounts.voters[1].address, deployments.accounts.voters[2].address]);
         expect(
-            (await voteStorage.getBallotList(proposalCreateData.proposalId, 0, 3)).map((m) => m.voter)
-        ).to.have.all.members([
+            (await voteStorage.getBallotList(proposalCreateData.proposalId, 0, 3, SortType.ASC)).map((m) => m.voter)
+        ).to.be.deep.equal([
             deployments.accounts.voters[0].address,
             deployments.accounts.voters[1].address,
             deployments.accounts.voters[2].address,
         ]);
         expect(
-            (await voteStorage.getBallotList(proposalCreateData.proposalId, 0, 4)).map((m) => m.voter)
-        ).to.have.all.members([
+            (await voteStorage.getBallotList(proposalCreateData.proposalId, 0, 4, SortType.ASC)).map((m) => m.voter)
+        ).to.be.deep.equal([
             deployments.accounts.voters[0].address,
             deployments.accounts.voters[1].address,
             deployments.accounts.voters[2].address,
+        ]);
+
+        expect(
+            (await voteStorage.getBallotList(proposalCreateData.proposalId, 0, 1, SortType.DSC)).map((m) => m.voter)
+        ).to.be.deep.equal([deployments.accounts.voters[2].address]);
+        expect(
+            (await voteStorage.getBallotList(proposalCreateData.proposalId, 0, 2, SortType.DSC)).map((m) => m.voter)
+        ).to.be.deep.equal([deployments.accounts.voters[2].address, deployments.accounts.voters[1].address]);
+        expect(
+            (await voteStorage.getBallotList(proposalCreateData.proposalId, 1, 3, SortType.DSC)).map((m) => m.voter)
+        ).to.be.deep.equal([deployments.accounts.voters[1].address, deployments.accounts.voters[0].address]);
+        expect(
+            (await voteStorage.getBallotList(proposalCreateData.proposalId, 0, 3, SortType.DSC)).map((m) => m.voter)
+        ).to.be.deep.equal([
+            deployments.accounts.voters[2].address,
+            deployments.accounts.voters[1].address,
+            deployments.accounts.voters[0].address,
+        ]);
+        expect(
+            (await voteStorage.getBallotList(proposalCreateData.proposalId, 0, 4, SortType.DSC)).map((m) => m.voter)
+        ).to.be.deep.equal([
+            deployments.accounts.voters[2].address,
+            deployments.accounts.voters[1].address,
+            deployments.accounts.voters[0].address,
         ]);
     });
 });

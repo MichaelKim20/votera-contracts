@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.2;
 
+import "../component/IComponent.sol";
+
 interface IProposalStorage {
     enum ProposalStates {
         NONE,
@@ -88,8 +90,12 @@ interface IProposalStorage {
     function isAvailableProposalId(bytes32 proposalId) external view returns (bool);
     function createProposal(ProposalCreateData calldata data) external;
     function getProposal(bytes32 proposalId) external view returns (ProposalData memory);
-    function getProposalByIndex(uint256 idx) external view returns (ProposalData memory);
-    function getProposalList(uint256 startIndex, uint256 endIndex) external view returns (ProposalData[] memory);
+    function getProposalByIndex(uint256 idx, IComponent.SortType sortType) external view returns (ProposalData memory);
+    function getProposalList(
+        uint256 startIndex,
+        uint256 endIndex,
+        IComponent.SortType sortType
+    ) external view returns (ProposalData[] memory);
     function getLength() external view returns (uint256);
 
     function transition(bytes32 proposalId) external;

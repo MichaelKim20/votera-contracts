@@ -53,7 +53,7 @@ contract CommonsBudget is Component, ICommonsBudget {
             getIssuedContract().transferBudget(totalAmount - address(this).balance);
 
         for (uint256 idx = 0; idx < length; idx++) {
-            address voter = participantStorage.getVoterByIndex(proposalId, idx);
+            address voter = participantStorage.getVoterByIndex(proposalId, idx, SortType.ASC);
             payable(voter).transfer(value.value / value.multiple);
         }
         getProposalStorage().updateSendVoteCost(proposalId);

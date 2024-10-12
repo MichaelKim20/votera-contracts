@@ -157,7 +157,7 @@ describe("Test for Assessment - Rejected", () => {
             deployments.accounts.voters.length
         );
         const summary = await assessmentController.getSummary(proposalData.proposalId);
-        expect(summary.map((m) => m.toNumber())).to.have.all.members([
+        expect(summary.map((m) => m.toNumber())).to.be.deep.equal([
             5 * deployments.accounts.voters.length,
             5 * deployments.accounts.voters.length,
             5 * deployments.accounts.voters.length,
@@ -249,7 +249,7 @@ describe("Test for Assessment - Approved", () => {
             deployments.accounts.voters.length
         );
         const summary = await assessmentController.getSummary(proposalData.proposalId);
-        expect(summary.map((m) => m.toNumber())).to.have.all.members([
+        expect(summary.map((m) => m.toNumber())).to.be.deep.equal([
             10 * deployments.accounts.voters.length,
             10 * deployments.accounts.voters.length,
             5 * deployments.accounts.voters.length,

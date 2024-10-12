@@ -2,7 +2,7 @@ import "@nomiclabs/hardhat-ethers";
 import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 
-import { ProposalPeriod, ProposalType, SystemProposalType, VoteraComponentID } from "../../src/types";
+import { ProposalPeriod, ProposalType, SortType, SystemProposalType, VoteraComponentID } from "../../src/types";
 import { Amount } from "../../src/utils/Amount";
 import { ContractUtils } from "../../src/utils/ContractUtils";
 import { AddressStorage, ProposalStorage } from "../../typechain-types";
@@ -98,14 +98,16 @@ describe("Test for ProposalStorage", () => {
     });
 
     it("getProposalByIndex", async () => {
-        expect((await proposalStorage.getProposalByIndex(0)).proposalId).to.be.equal(proposalCreateData[0].proposalId);
+        expect((await proposalStorage.getProposalByIndex(0, SortType.ASC)).proposalId).to.be.equal(
+            proposalCreateData[0].proposalId
+        );
     });
 
     it("not exists item", async () => {
         const notExistId = ContractUtils.getRandomId();
         await expect(proposalStorage.getProposal(notExistId)).to.be.revertedWith("1101");
         const notExistIndex = (await proposalStorage.getLength()).toNumber() + 1;
-        await expect(proposalStorage.getProposalByIndex(notExistIndex)).to.be.revertedWith("1114");
+        await expect(proposalStorage.getProposalByIndex(notExistIndex, SortType.ASC)).to.be.revertedWith("1114");
     });
 
     it("createProposal others", async () => {
@@ -116,29 +118,54 @@ describe("Test for ProposalStorage", () => {
     });
 
     it("getProposalList", async () => {
-        expect((await proposalStorage.getProposalList(0, 1)).map((m) => m.title)).to.have.all.members([
+        expect((await proposalStorage.getProposalList(0, 1, SortType.ASC)).map((m) => m.title)).to.be.deep.equal([
             proposalCreateData[0].title,
         ]);
-        expect((await proposalStorage.getProposalList(0, 2)).map((m) => m.title)).to.have.all.members([
+        expect((await proposalStorage.getProposalList(0, 2, SortType.ASC)).map((m) => m.title)).to.be.deep.equal([
             proposalCreateData[0].title,
             proposalCreateData[1].title,
         ]);
-        expect((await proposalStorage.getProposalList(1, 2)).map((m) => m.title)).to.have.all.members([
+        expect((await proposalStorage.getProposalList(1, 2, SortType.ASC)).map((m) => m.title)).to.be.deep.equal([
             proposalCreateData[1].title,
         ]);
-        expect((await proposalStorage.getProposalList(1, 3)).map((m) => m.title)).to.have.all.members([
+        expect((await proposalStorage.getProposalList(1, 3, SortType.ASC)).map((m) => m.title)).to.be.deep.equal([
             proposalCreateData[1].title,
             proposalCreateData[2].title,
         ]);
-        expect((await proposalStorage.getProposalList(0, 3)).map((m) => m.title)).to.have.all.members([
+        expect((await proposalStorage.getProposalList(0, 3, SortType.ASC)).map((m) => m.title)).to.be.deep.equal([
             proposalCreateData[0].title,
             proposalCreateData[1].title,
             proposalCreateData[2].title,
         ]);
-        expect((await proposalStorage.getProposalList(0, 4)).map((m) => m.title)).to.have.all.members([
+        expect((await proposalStorage.getProposalList(0, 4, SortType.ASC)).map((m) => m.title)).to.be.deep.equal([
             proposalCreateData[0].title,
             proposalCreateData[1].title,
             proposalCreateData[2].title,
+        ]);
+
+        expect((await proposalStorage.getProposalList(0, 1, SortType.DSC)).map((m) => m.title)).to.be.deep.equal([
+            proposalCreateData[2].title,
+        ]);
+        expect((await proposalStorage.getProposalList(0, 2, SortType.DSC)).map((m) => m.title)).to.be.deep.equal([
+            proposalCreateData[2].title,
+            proposalCreateData[1].title,
+        ]);
+        expect((await proposalStorage.getProposalList(1, 2, SortType.DSC)).map((m) => m.title)).to.be.deep.equal([
+            proposalCreateData[1].title,
+        ]);
+        expect((await proposalStorage.getProposalList(1, 3, SortType.DSC)).map((m) => m.title)).to.be.deep.equal([
+            proposalCreateData[1].title,
+            proposalCreateData[0].title,
+        ]);
+        expect((await proposalStorage.getProposalList(0, 3, SortType.DSC)).map((m) => m.title)).to.be.deep.equal([
+            proposalCreateData[2].title,
+            proposalCreateData[1].title,
+            proposalCreateData[0].title,
+        ]);
+        expect((await proposalStorage.getProposalList(0, 4, SortType.DSC)).map((m) => m.title)).to.be.deep.equal([
+            proposalCreateData[2].title,
+            proposalCreateData[1].title,
+            proposalCreateData[0].title,
         ]);
     });
 });

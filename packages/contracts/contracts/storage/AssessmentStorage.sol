@@ -84,7 +84,8 @@ contract AssessmentStorage is Component, IAssessmentStorage {
     function getBallotList(
         bytes32 proposalId,
         uint256 startIndex,
-        uint256 endIndex
+        uint256 endIndex,
+        SortType sortType
     ) external view override returns (BallotData[] memory) {
         require(_assessments[proposalId].proposalId == proposalId, "1101");
         uint256 length = _assessments[proposalId].keys.length;
@@ -99,7 +100,9 @@ contract AssessmentStorage is Component, IAssessmentStorage {
         }
         BallotData[] memory res = new BallotData[](last - first);
         for (uint256 idx = first; idx < last; idx++) {
-            address voter = _assessments[proposalId].keys[idx];
+            address voter = _assessments[proposalId].keys[
+                sortType == SortType.ASC ? idx : _assessments[proposalId].keys.length - idx - 1
+            ];
             res[idx - first] = _assessments[proposalId].ballots[voter];
         }
         return res;
@@ -129,7 +132,8 @@ contract AssessmentStorage is Component, IAssessmentStorage {
     function getCommentList(
         bytes32 proposalId,
         uint256 startIndex,
-        uint256 endIndex
+        uint256 endIndex,
+        SortType sortType
     ) external view override returns (CommentData[] memory) {
         require(_assessments[proposalId].proposalId == proposalId, "1101");
         uint256 length = _assessments[proposalId].comments.length;
@@ -144,7 +148,9 @@ contract AssessmentStorage is Component, IAssessmentStorage {
         }
         CommentData[] memory res = new CommentData[](last - first);
         for (uint256 idx = first; idx < last; idx++) {
-            res[idx - first] = _assessments[proposalId].comments[idx];
+            res[idx - first] = _assessments[proposalId].comments[
+                sortType == SortType.ASC ? idx : _assessments[proposalId].comments.length - idx - 1
+            ];
         }
         return res;
     }

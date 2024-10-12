@@ -22,7 +22,9 @@ import "../lib/VoteraConst.sol";
 
 import "commons-budget-contract/contracts/IIssuedContract.sol";
 
-contract Component {
+import "./IComponent.sol";
+
+contract Component is IComponent {
     AddressStorage internal addressStorage;
 
     constructor(address addr) {

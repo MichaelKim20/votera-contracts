@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.2;
 
+import "../component/IComponent.sol";
+
 interface IParticipantStorage {
     function getParticipant(uint256 idx) external view returns (address);
 
@@ -10,18 +12,27 @@ interface IParticipantStorage {
 
     function getLength() external view returns (uint256);
 
-    function getParticipantList(uint256 startIndex, uint256 endIndex) external view returns (address[] memory);
+    function getParticipantList(
+        uint256 startIndex,
+        uint256 endIndex,
+        IComponent.SortType sortType
+    ) external view returns (address[] memory);
 
     function isAvailableProposalId(bytes32 proposalId) external view returns (bool);
 
     function createParticipant(bytes32 proposalId) external;
 
-    function getVoterByIndex(bytes32 proposalId, uint256 idx) external view returns (address);
+    function getVoterByIndex(
+        bytes32 proposalId,
+        uint256 idx,
+        IComponent.SortType sortType
+    ) external view returns (address);
 
     function getVoterList(
         bytes32 proposalId,
         uint256 startIndex,
-        uint256 endIndex
+        uint256 endIndex,
+        IComponent.SortType sortType
     ) external view returns (address[] memory);
 
     function getVoterLength(bytes32 proposalId) external view returns (uint256);

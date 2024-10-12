@@ -90,14 +90,16 @@ contract ProposalStorage is Component, IProposalStorage {
         return _proposals[proposalId];
     }
 
-    function getProposalByIndex(uint256 idx) external view override returns (ProposalData memory) {
+    function getProposalByIndex(uint256 idx, SortType sortType) external view override returns (ProposalData memory) {
         require(idx < _keys.length, "1114");
+        if (sortType == SortType.DSC) idx = _keys.length - idx - 1;
         return _proposals[_keys[idx]];
     }
 
     function getProposalList(
         uint256 startIndex,
-        uint256 endIndex
+        uint256 endIndex,
+        SortType sortType
     ) external view override returns (ProposalData[] memory) {
         uint256 length = _keys.length;
         uint256 first;
@@ -111,7 +113,7 @@ contract ProposalStorage is Component, IProposalStorage {
         }
         ProposalData[] memory res = new ProposalData[](last - first);
         for (uint256 idx = first; idx < last; idx++) {
-            bytes32 proposalId = _keys[idx];
+            bytes32 proposalId = _keys[sortType == SortType.ASC ? idx : _keys.length - idx - 1];
             res[idx - first] = _proposals[proposalId];
         }
         return res;

@@ -2,7 +2,7 @@ import "@nomiclabs/hardhat-ethers";
 import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 
-import { ProposalType, SystemProposalType } from "../../src/types";
+import { ProposalType, SortType, SystemProposalType } from "../../src/types";
 import { Amount } from "../../src/utils/Amount";
 import { ContractUtils } from "../../src/utils/ContractUtils";
 import { AssessmentController, ParticipantManager, ReceptionController } from "../../typechain-types";
@@ -110,7 +110,7 @@ describe("Test for AssessmentController", () => {
                     deployments.accounts.voters[0].address
                 )
             ).items.map((m) => m.toNumber())
-        ).to.have.all.members([5, 5, 5, 5, 5]);
+        ).to.be.deep.equal([5, 5, 5, 5, 5]);
         expect(
             (
                 await assessmentController.getBallot(
@@ -118,7 +118,7 @@ describe("Test for AssessmentController", () => {
                     deployments.accounts.voters[1].address
                 )
             ).items.map((m) => m.toNumber())
-        ).to.have.all.members([6, 6, 6, 6, 6]);
+        ).to.be.deep.equal([6, 6, 6, 6, 6]);
         expect(
             (
                 await assessmentController.getBallot(
@@ -126,12 +126,12 @@ describe("Test for AssessmentController", () => {
                     deployments.accounts.voters[2].address
                 )
             ).items.map((m) => m.toNumber())
-        ).to.have.all.members([7, 7, 7, 7, 7]);
+        ).to.be.deep.equal([7, 7, 7, 7, 7]);
     });
 
     it("getSummary", async () => {
         const summary = await assessmentController.getSummary(proposalCreateData.proposalId);
-        expect(summary.map((m) => m.toNumber())).to.have.all.members([18, 18, 18, 18, 18]);
+        expect(summary.map((m) => m.toNumber())).to.be.deep.equal([18, 18, 18, 18, 18]);
     });
 
     it("getBallotLength", async () => {
@@ -140,24 +140,34 @@ describe("Test for AssessmentController", () => {
 
     it("getBallotList", async () => {
         expect(
-            (await assessmentController.getBallotList(proposalCreateData.proposalId, 0, 1)).map((m) => m.voter)
-        ).to.have.all.members([deployments.accounts.voters[0].address]);
+            (await assessmentController.getBallotList(proposalCreateData.proposalId, 0, 1, SortType.ASC)).map(
+                (m) => m.voter
+            )
+        ).to.be.deep.equal([deployments.accounts.voters[0].address]);
         expect(
-            (await assessmentController.getBallotList(proposalCreateData.proposalId, 0, 2)).map((m) => m.voter)
-        ).to.have.all.members([deployments.accounts.voters[0].address, deployments.accounts.voters[1].address]);
+            (await assessmentController.getBallotList(proposalCreateData.proposalId, 0, 2, SortType.ASC)).map(
+                (m) => m.voter
+            )
+        ).to.be.deep.equal([deployments.accounts.voters[0].address, deployments.accounts.voters[1].address]);
         expect(
-            (await assessmentController.getBallotList(proposalCreateData.proposalId, 1, 3)).map((m) => m.voter)
-        ).to.have.all.members([deployments.accounts.voters[1].address, deployments.accounts.voters[2].address]);
+            (await assessmentController.getBallotList(proposalCreateData.proposalId, 1, 3, SortType.ASC)).map(
+                (m) => m.voter
+            )
+        ).to.be.deep.equal([deployments.accounts.voters[1].address, deployments.accounts.voters[2].address]);
         expect(
-            (await assessmentController.getBallotList(proposalCreateData.proposalId, 0, 3)).map((m) => m.voter)
-        ).to.have.all.members([
+            (await assessmentController.getBallotList(proposalCreateData.proposalId, 0, 3, SortType.ASC)).map(
+                (m) => m.voter
+            )
+        ).to.be.deep.equal([
             deployments.accounts.voters[0].address,
             deployments.accounts.voters[1].address,
             deployments.accounts.voters[2].address,
         ]);
         expect(
-            (await assessmentController.getBallotList(proposalCreateData.proposalId, 0, 4)).map((m) => m.voter)
-        ).to.have.all.members([
+            (await assessmentController.getBallotList(proposalCreateData.proposalId, 0, 4, SortType.ASC)).map(
+                (m) => m.voter
+            )
+        ).to.be.deep.equal([
             deployments.accounts.voters[0].address,
             deployments.accounts.voters[1].address,
             deployments.accounts.voters[2].address,
@@ -182,25 +192,39 @@ describe("Test for AssessmentController", () => {
 
     it("getCommentList", async () => {
         expect(
-            (await assessmentController.getCommentList(proposalCreateData.proposalId, 0, 1)).map((m) => m.message)
-        ).to.have.all.members(["0"]);
+            (await assessmentController.getCommentList(proposalCreateData.proposalId, 0, 1, SortType.ASC)).map(
+                (m) => m.message
+            )
+        ).to.be.deep.equal(["0"]);
         expect(
-            (await assessmentController.getCommentList(proposalCreateData.proposalId, 1, 2)).map((m) => m.message)
-        ).to.have.all.members(["1"]);
+            (await assessmentController.getCommentList(proposalCreateData.proposalId, 1, 2, SortType.ASC)).map(
+                (m) => m.message
+            )
+        ).to.be.deep.equal(["1"]);
         expect(
-            (await assessmentController.getCommentList(proposalCreateData.proposalId, 2, 3)).map((m) => m.message)
-        ).to.have.all.members(["2"]);
+            (await assessmentController.getCommentList(proposalCreateData.proposalId, 2, 3, SortType.ASC)).map(
+                (m) => m.message
+            )
+        ).to.be.deep.equal(["2"]);
         expect(
-            (await assessmentController.getCommentList(proposalCreateData.proposalId, 0, 2)).map((m) => m.message)
-        ).to.have.all.members(["0", "1"]);
+            (await assessmentController.getCommentList(proposalCreateData.proposalId, 0, 2, SortType.ASC)).map(
+                (m) => m.message
+            )
+        ).to.be.deep.equal(["0", "1"]);
         expect(
-            (await assessmentController.getCommentList(proposalCreateData.proposalId, 1, 3)).map((m) => m.message)
-        ).to.have.all.members(["1", "2"]);
+            (await assessmentController.getCommentList(proposalCreateData.proposalId, 1, 3, SortType.ASC)).map(
+                (m) => m.message
+            )
+        ).to.be.deep.equal(["1", "2"]);
         expect(
-            (await assessmentController.getCommentList(proposalCreateData.proposalId, 0, 3)).map((m) => m.message)
-        ).to.have.all.members(["0", "1", "2"]);
+            (await assessmentController.getCommentList(proposalCreateData.proposalId, 0, 3, SortType.ASC)).map(
+                (m) => m.message
+            )
+        ).to.be.deep.equal(["0", "1", "2"]);
         expect(
-            (await assessmentController.getCommentList(proposalCreateData.proposalId, 0, 4)).map((m) => m.message)
-        ).to.have.all.members(["0", "1", "2"]);
+            (await assessmentController.getCommentList(proposalCreateData.proposalId, 0, 4, SortType.ASC)).map(
+                (m) => m.message
+            )
+        ).to.be.deep.equal(["0", "1", "2"]);
     });
 });
