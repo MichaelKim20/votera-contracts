@@ -5,7 +5,7 @@ import "@openzeppelin/hardhat-upgrades";
 import { ProposalType, SortType, SystemProposalType } from "../../src/types";
 import { Amount, BOACoin } from "../../src/utils/Amount";
 import { ContractUtils } from "../../src/utils/ContractUtils";
-import { CommonsBudget, IssuedContract, ReceptionController } from "../../typechain-types";
+import { BudgetManager, IssuedContract, ReceptionController } from "../../typechain-types";
 import { Deployments } from "./helper/Deployments";
 
 import { BigNumber } from "@ethersproject/bignumber";
@@ -18,7 +18,7 @@ chai.use(solidity);
 describe("Test for ReceptionController - Business proposal ", () => {
     const deployments = new Deployments();
     let receptionController: ReceptionController;
-    let commonsBudget: CommonsBudget;
+    let budgetManager: BudgetManager;
     let issuedContract: IssuedContract;
     const proposalCreateData = [
         {
@@ -65,7 +65,7 @@ describe("Test for ReceptionController - Business proposal ", () => {
     it("deploy", async () => {
         await deployments.doDeployAll();
         receptionController = deployments.getContract("ReceptionController") as ReceptionController;
-        commonsBudget = deployments.getContract("CommonsBudget") as CommonsBudget;
+        budgetManager = deployments.getContract("BudgetManager") as BudgetManager;
         issuedContract = deployments.getContract("IssuedContract") as IssuedContract;
         expect(await receptionController.getLength()).to.be.equal(0);
     });
@@ -94,6 +94,8 @@ describe("Test for ReceptionController - Business proposal ", () => {
 
         const balance2 = await ethers.provider.getBalance(issuedContract.address);
         expect(balance2).to.be.equal(balance1.add(fee));
+        const balance3 = await ethers.provider.getBalance(budgetManager.address);
+        expect(balance3).to.be.equal(BigNumber.from(0));
     });
 
     it("getLength", async () => {
@@ -163,7 +165,7 @@ describe("Test for ReceptionController - Business proposal ", () => {
 describe("Test for ReceptionController - System proposal ", () => {
     const deployments = new Deployments();
     let receptionController: ReceptionController;
-    let commonsBudget: CommonsBudget;
+    let budgetManager: BudgetManager;
     let issuedContract: IssuedContract;
     const proposalCreateData = [
         {
@@ -210,7 +212,7 @@ describe("Test for ReceptionController - System proposal ", () => {
     it("deploy", async () => {
         await deployments.doDeployAll();
         receptionController = deployments.getContract("ReceptionController") as ReceptionController;
-        commonsBudget = deployments.getContract("CommonsBudget") as CommonsBudget;
+        budgetManager = deployments.getContract("BudgetManager") as BudgetManager;
         issuedContract = deployments.getContract("IssuedContract") as IssuedContract;
 
         expect(await receptionController.getLength()).to.be.equal(0);
@@ -240,6 +242,8 @@ describe("Test for ReceptionController - System proposal ", () => {
 
         const balance2 = await ethers.provider.getBalance(issuedContract.address);
         expect(balance2).to.be.equal(balance1.add(fee));
+        const balance3 = await ethers.provider.getBalance(budgetManager.address);
+        expect(balance3).to.be.equal(BigNumber.from(0));
     });
 
     it("getLength", async () => {

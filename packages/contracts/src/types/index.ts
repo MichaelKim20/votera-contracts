@@ -45,7 +45,7 @@ export enum VoteraComponentID {
     ASSESSMENT_CONTROLLER = "AssessmentController",
     RECEPTION_CONTROLLER = "ReceptionController",
     VOTE_CONTROLLER = "VoteController",
-    COMMONS_BUDGET = "CommonsBudget",
+    BUDGET_MANAGER = "BudgetManager",
     ASSESSMENT_STORAGE = "AssessmentStorage",
     PARAM_STORAGE = "ParamStorage",
     PARTICIPANT_STORAGE = "ParticipantStorage",

@@ -11,7 +11,7 @@ import "../controller/IAssessmentController.sol";
 import "../controller/IReceptionController.sol";
 import "../controller/IVoteController.sol";
 
-import "../service/ICommonsBudget.sol";
+import "../manager/IBudgetManager.sol";
 
 import "../manager/IParticipantManager.sol";
 import "../manager/IExecutionManager.sol";
@@ -57,8 +57,8 @@ abstract contract Component is IComponent {
         _;
     }
 
-    modifier onlyCommonsBudget() {
-        require(msg.sender == addressStorage.getAddress(VoteraConst.COMMONS_BUDGET_ID()), "1062");
+    modifier onlyBudgetManager() {
+        require(msg.sender == addressStorage.getAddress(VoteraConst.BUDGET_MANAGER_ID()), "1062");
         _;
     }
 
@@ -108,8 +108,8 @@ abstract contract Component is IComponent {
         return IVoteController(addressStorage.getAddress(VoteraConst.VOTE_CONTROLLER_ID()));
     }
 
-    function getCommonsBudget() internal view returns (ICommonsBudget) {
-        return ICommonsBudget(addressStorage.getAddress(VoteraConst.COMMONS_BUDGET_ID()));
+    function getBudgetManager() internal view returns (IBudgetManager) {
+        return IBudgetManager(addressStorage.getAddress(VoteraConst.BUDGET_MANAGER_ID()));
     }
 
     function getParticipantManager() internal view returns (IParticipantManager) {

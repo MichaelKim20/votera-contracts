@@ -5,7 +5,7 @@ library VoteraConst {
     string public constant _ASSESSMENT_CONTROLLER_ID = "AssessmentController";
     string public constant _RECEPTION_CONTROLLER_ID = "ReceptionController";
     string public constant _VOTE_CONTROLLER_ID = "VoteController";
-    string public constant _COMMONS_BUDGET_ID = "CommonsBudget";
+    string public constant _BUDGET_MANAGER_ID = "BudgetManager";
     string public constant _ASSESSMENT_STORAGE_ID = "AssessmentStorage";
     string public constant _PARAM_STORAGE_ID = "ParamStorage";
     string public constant _PARTICIPANT_STORAGE_ID = "ParticipantStorage";
@@ -26,8 +26,8 @@ library VoteraConst {
         return _VOTE_CONTROLLER_ID;
     }
 
-    function COMMONS_BUDGET_ID() internal pure returns (string memory) {
-        return _COMMONS_BUDGET_ID;
+    function BUDGET_MANAGER_ID() internal pure returns (string memory) {
+        return _BUDGET_MANAGER_ID;
     }
 
     function ASSESSMENT_STORAGE_ID() internal pure returns (string memory) {

@@ -5,7 +5,7 @@ import { HardhatAccount } from "../../../src/HardhatAccount";
 import {
     AddressStorage,
     AssessmentStorage,
-    CommonsBudget,
+    BudgetManager,
     IssuedContract,
     ParamStorage,
     ParticipantStorage,
@@ -85,7 +85,7 @@ export class Deployments {
             transferToVoter,
             deployAddressStorage,
             deployIssuedContract,
-            deployCommonsBudget,
+            deployBudgetManager,
             deployParamStorage,
             deployParticipantStorage,
             deployProposalStorage,
@@ -149,17 +149,17 @@ async function deployIssuedContract(accounts: IAccount, deployment: Deployments)
     console.log(`Balance of Issued Contract: ${balance.toDisplayString(true, 2)}`);
 }
 
-async function deployCommonsBudget(accounts: IAccount, deployment: Deployments) {
-    const contractName = "CommonsBudget";
+async function deployBudgetManager(accounts: IAccount, deployment: Deployments) {
+    const contractName = "BudgetManager";
     console.log(`Deploy ${contractName}...`);
 
     const addressStorage = deployment.getContract("AddressStorage") as AddressStorage;
     if (addressStorage !== undefined) {
-        const factory = await ethers.getContractFactory("CommonsBudget");
+        const factory = await ethers.getContractFactory("BudgetManager");
         const contract = (await upgrades.deployProxy(factory.connect(accounts.deployer), [addressStorage.address], {
             initializer: "initialize",
             kind: "uups",
-        })) as CommonsBudget;
+        })) as BudgetManager;
         await contract.deployed();
         await contract.deployTransaction.wait();
 

@@ -8,7 +8,7 @@ import { ContractUtils } from "../../src/utils/ContractUtils";
 import {
     AssessmentController,
     AssessmentStorage,
-    CommonsBudget,
+    BudgetManager,
     ExecutionManager,
     ParamStorage,
     ParticipantManager,
@@ -39,7 +39,7 @@ describe("Test for Transition", () => {
     let paramStorage: ParamStorage;
     let assessmentStorage: AssessmentStorage;
     let proposalStorage: ProposalStorage;
-    let commonsBudget: CommonsBudget;
+    let budgetManager: BudgetManager;
     let endAssessTimeStamp: number;
     let endVoteTimeStamp: number;
     const balances: Map<string, BigNumber> = new Map<string, BigNumber>();
@@ -68,7 +68,7 @@ describe("Test for Transition", () => {
         paramStorage = deployments.getContract("ParamStorage") as ParamStorage;
         assessmentStorage = deployments.getContract("AssessmentStorage") as AssessmentStorage;
         proposalStorage = deployments.getContract("ProposalStorage") as ProposalStorage;
-        commonsBudget = deployments.getContract("CommonsBudget") as CommonsBudget;
+        budgetManager = deployments.getContract("BudgetManager") as BudgetManager;
 
         expect(await receptionController.getLength()).to.be.equal(0);
     });
@@ -179,7 +179,7 @@ describe("Test for Transition", () => {
         await expect(receptionController.transition(proposalData.proposalId))
             .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
             .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.VOTE })
-            .emit(commonsBudget, "SentVoteCost")
+            .emit(budgetManager, "SentVoteCost")
             .withNamedArgs({
                 proposalId: proposalData.proposalId,
                 amount: voteCost,
@@ -243,7 +243,7 @@ describe("Test for Transition", () => {
         expect(await executionManager.canBeWithdrawn(proposalData.proposalId)).to.be.equal(true);
         const balance1 = await ethers.provider.getBalance(deployments.accounts.users[0].address);
         await expect(executionManager.connect(deployments.accounts.users[0]).execute(proposalData.proposalId))
-            .to.be.emit(commonsBudget, "Withdrawn")
+            .to.be.emit(budgetManager, "Withdrawn")
             .withNamedArgs({
                 proposalId: proposalData.proposalId,
                 proposer: proposalData.proposer,

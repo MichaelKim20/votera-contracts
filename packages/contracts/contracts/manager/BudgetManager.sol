@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.2;
 
-import "./ICommonsBudget.sol";
+import "./IBudgetManager.sol";
 
 import "../component/AddressStorage.sol";
 import "../component/Component.sol";
@@ -11,7 +11,7 @@ import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 import "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 
-contract CommonsBudget is Initializable, OwnableUpgradeable, UUPSUpgradeable, Component, ICommonsBudget {
+contract BudgetManager is Initializable, OwnableUpgradeable, UUPSUpgradeable, Component, IBudgetManager {
     event Received(address, uint256);
     event Withdrawn(bytes32 proposalId, address proposer, uint256 amount);
     event SentVoteCost(bytes32 proposalId, uint256 amount, uint256 length);
@@ -23,7 +23,7 @@ contract CommonsBudget is Initializable, OwnableUpgradeable, UUPSUpgradeable, Co
     function initialize(address addr) external initializer {
         require(addr != address(0x0), "1001");
         addressStorage = AddressStorage(addr);
-        addressStorage.setAddress(VoteraConst.COMMONS_BUDGET_ID(), address(this));
+        addressStorage.setAddress(VoteraConst.BUDGET_MANAGER_ID(), address(this));
         __UUPSUpgradeable_init();
         __Ownable_init_unchained();
     }

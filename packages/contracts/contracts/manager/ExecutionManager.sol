@@ -69,7 +69,7 @@ contract ExecutionManager is Initializable, OwnableUpgradeable, UUPSUpgradeable,
     function execute(bytes32 proposalId) external override {
         IProposalStorage.ProposalData memory proposal = getProposalStorage().getProposal(proposalId);
         if (proposal.proposalType == IProposalStorage.ProposalType.FUND) {
-            getCommonsBudget().withdraw(proposalId, msg.sender);
+            getBudgetManager().withdraw(proposalId, msg.sender);
         } else if (proposal.systemType == IProposalStorage.SystemProposalType.PARAMETER) {
             getParamStorage().changeParams(proposalId);
         }

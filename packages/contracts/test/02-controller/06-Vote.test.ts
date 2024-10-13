@@ -15,7 +15,7 @@ import { ContractUtils } from "../../src/utils/ContractUtils";
 import {
     AssessmentController,
     AssessmentStorage,
-    CommonsBudget,
+    BudgetManager,
     ParamStorage,
     ParticipantManager,
     ProposalStorage,
@@ -42,7 +42,7 @@ describe("Test for Vote - No Ballot", () => {
     let paramStorage: ParamStorage;
     let assessmentStorage: AssessmentStorage;
     let proposalStorage: ProposalStorage;
-    let commonsBudget: CommonsBudget;
+    let budgetManager: BudgetManager;
     let endAssessTimeStamp: number;
     let endVoteTimeStamp: number;
 
@@ -69,7 +69,7 @@ describe("Test for Vote - No Ballot", () => {
         paramStorage = deployments.getContract("ParamStorage") as ParamStorage;
         assessmentStorage = deployments.getContract("AssessmentStorage") as AssessmentStorage;
         proposalStorage = deployments.getContract("ProposalStorage") as ProposalStorage;
-        commonsBudget = deployments.getContract("CommonsBudget") as CommonsBudget;
+        budgetManager = deployments.getContract("BudgetManager") as BudgetManager;
 
         expect(await receptionController.getLength()).to.be.equal(0);
     });
@@ -125,7 +125,7 @@ describe("Test for Vote - No Ballot", () => {
         await expect(receptionController.transition(proposalData.proposalId))
             .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
             .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.VOTE })
-            .emit(commonsBudget, "SentVoteCost")
+            .emit(budgetManager, "SentVoteCost")
             .withNamedArgs({
                 proposalId: proposalData.proposalId,
                 amount: voteCost,
@@ -160,7 +160,7 @@ describe("Test for Vote - INVALID_QUORUM", () => {
     let paramStorage: ParamStorage;
     let assessmentStorage: AssessmentStorage;
     let proposalStorage: ProposalStorage;
-    let commonsBudget: CommonsBudget;
+    let budgetManager: BudgetManager;
     let endAssessTimeStamp: number;
     let endVoteTimeStamp: number;
 
@@ -187,7 +187,7 @@ describe("Test for Vote - INVALID_QUORUM", () => {
         paramStorage = deployments.getContract("ParamStorage") as ParamStorage;
         assessmentStorage = deployments.getContract("AssessmentStorage") as AssessmentStorage;
         proposalStorage = deployments.getContract("ProposalStorage") as ProposalStorage;
-        commonsBudget = deployments.getContract("CommonsBudget") as CommonsBudget;
+        budgetManager = deployments.getContract("BudgetManager") as BudgetManager;
 
         expect(await receptionController.getLength()).to.be.equal(0);
     });
@@ -243,7 +243,7 @@ describe("Test for Vote - INVALID_QUORUM", () => {
         await expect(receptionController.transition(proposalData.proposalId))
             .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
             .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.VOTE })
-            .emit(commonsBudget, "SentVoteCost")
+            .emit(budgetManager, "SentVoteCost")
             .withNamedArgs({
                 proposalId: proposalData.proposalId,
                 amount: voteCost,
@@ -287,7 +287,7 @@ describe("Test for Vote - REJECTED", () => {
     let paramStorage: ParamStorage;
     let assessmentStorage: AssessmentStorage;
     let proposalStorage: ProposalStorage;
-    let commonsBudget: CommonsBudget;
+    let budgetManager: BudgetManager;
     let endAssessTimeStamp: number;
     let endVoteTimeStamp: number;
 
@@ -314,7 +314,7 @@ describe("Test for Vote - REJECTED", () => {
         paramStorage = deployments.getContract("ParamStorage") as ParamStorage;
         assessmentStorage = deployments.getContract("AssessmentStorage") as AssessmentStorage;
         proposalStorage = deployments.getContract("ProposalStorage") as ProposalStorage;
-        commonsBudget = deployments.getContract("CommonsBudget") as CommonsBudget;
+        budgetManager = deployments.getContract("BudgetManager") as BudgetManager;
 
         expect(await receptionController.getLength()).to.be.equal(0);
     });
@@ -370,7 +370,7 @@ describe("Test for Vote - REJECTED", () => {
         await expect(receptionController.transition(proposalData.proposalId))
             .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
             .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.VOTE })
-            .emit(commonsBudget, "SentVoteCost")
+            .emit(budgetManager, "SentVoteCost")
             .withNamedArgs({
                 proposalId: proposalData.proposalId,
                 amount: voteCost,
@@ -428,7 +428,7 @@ describe("Test for Vote - APPROVED", () => {
     let paramStorage: ParamStorage;
     let assessmentStorage: AssessmentStorage;
     let proposalStorage: ProposalStorage;
-    let commonsBudget: CommonsBudget;
+    let BudgetManager: BudgetManager;
     let endAssessTimeStamp: number;
     let endVoteTimeStamp: number;
 
@@ -455,7 +455,7 @@ describe("Test for Vote - APPROVED", () => {
         paramStorage = deployments.getContract("ParamStorage") as ParamStorage;
         assessmentStorage = deployments.getContract("AssessmentStorage") as AssessmentStorage;
         proposalStorage = deployments.getContract("ProposalStorage") as ProposalStorage;
-        commonsBudget = deployments.getContract("CommonsBudget") as CommonsBudget;
+        BudgetManager = deployments.getContract("BudgetManager") as BudgetManager;
 
         expect(await receptionController.getLength()).to.be.equal(0);
     });
@@ -511,7 +511,7 @@ describe("Test for Vote - APPROVED", () => {
         await expect(receptionController.transition(proposalData.proposalId))
             .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
             .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.VOTE })
-            .emit(commonsBudget, "SentVoteCost")
+            .emit(BudgetManager, "SentVoteCost")
             .withNamedArgs({
                 proposalId: proposalData.proposalId,
                 amount: voteCost,

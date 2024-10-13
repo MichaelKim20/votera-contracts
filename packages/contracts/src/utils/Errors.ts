@@ -9,7 +9,7 @@ export class ResponseMessage {
         ["1061", "Caller is not VoteController."],
         ["1054", "Caller is not Controller."],
         ["1061", "Caller is not PartisanManager."],
-        ["1062", "Caller is not CommonsBudget."],
+        ["1062", "Caller is not BudgetManager."],
         ["1063", "Caller is not Execution Manager."],
         ["1066", "Caller is not ProposalStorage."],
         ["1071", "Caller is not a component responsible for final execution"],

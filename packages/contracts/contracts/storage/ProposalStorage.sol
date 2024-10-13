@@ -36,7 +36,7 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
 
     modifier onlyExecutable() {
         require(
-            msg.sender == addressStorage.getAddress(VoteraConst.COMMONS_BUDGET_ID()) ||
+            msg.sender == addressStorage.getAddress(VoteraConst.BUDGET_MANAGER_ID()) ||
                 msg.sender == addressStorage.getAddress(VoteraConst.PARAM_STORAGE_ID()),
             "1071"
         );
@@ -91,7 +91,7 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
         _keys.push(data.proposalId);
 
         if (data.proposalType == ProposalType.SYSTEM) {
-            getCommonsBudget().sendVoteCost(proposal.proposalId);
+            getBudgetManager().sendVoteCost(proposal.proposalId);
         }
         emit UpdatedProposalStates(proposal.proposalId, proposal.states);
         emit UpdatedProposalPeriod(proposal.proposalId, proposal.period);
@@ -178,7 +178,7 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
                 proposal.assessmentResult = getAssessmentStorage().getAssessmentResult(proposalId);
                 if (proposal.assessmentResult == AssessmentResult.APPROVED) {
                     proposal.period = ProposalPeriod.VOTE;
-                    getCommonsBudget().sendVoteCost(proposal.proposalId);
+                    getBudgetManager().sendVoteCost(proposal.proposalId);
                     emit UpdatedProposalPeriod(proposalId, proposal.period);
                 } else {
                     proposal.states = ProposalStates.CLOSED;
@@ -221,7 +221,7 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
         _updateExecutionStates(proposalId);
     }
 
-    function updateSendVoteCost(bytes32 proposalId) external override onlyCommonsBudget {
+    function updateSendVoteCost(bytes32 proposalId) external override onlyBudgetManager {
         _updateSendVoteCost(proposalId);
     }
 
