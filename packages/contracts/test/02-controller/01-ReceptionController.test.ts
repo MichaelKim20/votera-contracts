@@ -5,7 +5,7 @@ import "@openzeppelin/hardhat-upgrades";
 import { ProposalType, SortType, SystemProposalType } from "../../src/types";
 import { Amount, BOACoin } from "../../src/utils/Amount";
 import { ContractUtils } from "../../src/utils/ContractUtils";
-import { CommonsBudget, ReceptionController } from "../../typechain-types";
+import { CommonsBudget, IssuedContract, ReceptionController } from "../../typechain-types";
 import { Deployments } from "./helper/Deployments";
 
 import { BigNumber } from "@ethersproject/bignumber";
@@ -19,6 +19,7 @@ describe("Test for ReceptionController - Business proposal ", () => {
     const deployments = new Deployments();
     let receptionController: ReceptionController;
     let commonsBudget: CommonsBudget;
+    let issuedContract: IssuedContract;
     const proposalCreateData = [
         {
             proposalType: ProposalType.FUND,
@@ -65,7 +66,7 @@ describe("Test for ReceptionController - Business proposal ", () => {
         await deployments.doDeployAll();
         receptionController = deployments.getContract("ReceptionController") as ReceptionController;
         commonsBudget = deployments.getContract("CommonsBudget") as CommonsBudget;
-
+        issuedContract = deployments.getContract("IssuedContract") as IssuedContract;
         expect(await receptionController.getLength()).to.be.equal(0);
     });
 
@@ -83,7 +84,7 @@ describe("Test for ReceptionController - Business proposal ", () => {
     });
 
     it("createProposal", async () => {
-        const balance1 = await ethers.provider.getBalance(commonsBudget.address);
+        const balance1 = await ethers.provider.getBalance(issuedContract.address);
 
         const fee = proposalCreateData[0].fundAmount.div(1000);
         await receptionController
@@ -91,7 +92,7 @@ describe("Test for ReceptionController - Business proposal ", () => {
             .createProposal(proposalCreateData[0], { value: fee });
         expect(await receptionController.isAvailableProposalId(proposalCreateData[0].proposalId)).to.be.equal(false);
 
-        const balance2 = await ethers.provider.getBalance(commonsBudget.address);
+        const balance2 = await ethers.provider.getBalance(issuedContract.address);
         expect(balance2).to.be.equal(balance1.add(fee));
     });
 
@@ -163,6 +164,7 @@ describe("Test for ReceptionController - System proposal ", () => {
     const deployments = new Deployments();
     let receptionController: ReceptionController;
     let commonsBudget: CommonsBudget;
+    let issuedContract: IssuedContract;
     const proposalCreateData = [
         {
             proposalType: ProposalType.SYSTEM,
@@ -209,6 +211,7 @@ describe("Test for ReceptionController - System proposal ", () => {
         await deployments.doDeployAll();
         receptionController = deployments.getContract("ReceptionController") as ReceptionController;
         commonsBudget = deployments.getContract("CommonsBudget") as CommonsBudget;
+        issuedContract = deployments.getContract("IssuedContract") as IssuedContract;
 
         expect(await receptionController.getLength()).to.be.equal(0);
     });
@@ -227,7 +230,7 @@ describe("Test for ReceptionController - System proposal ", () => {
     });
 
     it("createProposal", async () => {
-        const balance1 = await ethers.provider.getBalance(commonsBudget.address);
+        const balance1 = await ethers.provider.getBalance(issuedContract.address);
 
         const fee = BOACoin.make(100).value;
         await receptionController
@@ -235,7 +238,7 @@ describe("Test for ReceptionController - System proposal ", () => {
             .createProposal(proposalCreateData[0], { value: fee });
         expect(await receptionController.isAvailableProposalId(proposalCreateData[0].proposalId)).to.be.equal(false);
 
-        const balance2 = await ethers.provider.getBalance(commonsBudget.address);
+        const balance2 = await ethers.provider.getBalance(issuedContract.address);
         expect(balance2).to.be.equal(balance1.add(fee));
     });
 

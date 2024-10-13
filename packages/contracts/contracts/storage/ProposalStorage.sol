@@ -9,7 +9,11 @@ import "../controller/IReceptionController.sol";
 import "../controller/IVoteController.sol";
 import "../lib/VoteraConst.sol";
 
-contract ProposalStorage is Component, IProposalStorage {
+import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
+import "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
+import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
+
+contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Component, IProposalStorage {
     bytes32[] private _keys;
     mapping(bytes32 => ProposalData) private _proposals;
 
@@ -18,8 +22,16 @@ contract ProposalStorage is Component, IProposalStorage {
     event UpdatedExecutionStates(bytes32 proposalId, ExecutionStates states);
     event UpdatedSendVoteCode(bytes32 proposalId, bool value);
 
-    constructor(address addr) Component(addr) {
+    function initialize(address addr) external initializer {
+        require(addr != address(0x0), "1001");
+        addressStorage = AddressStorage(addr);
         addressStorage.setAddress(VoteraConst.PROPOSAL_STORAGE_ID(), address(this));
+        __UUPSUpgradeable_init();
+        __Ownable_init_unchained();
+    }
+
+    function _authorizeUpgrade(address newImplementation) internal virtual override {
+        require(_msgSender() == owner(), "Unauthorized access");
     }
 
     modifier onlyExecutable() {

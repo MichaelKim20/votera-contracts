@@ -6,9 +6,21 @@ import "../storage/IParticipantStorage.sol";
 import "../component/Component.sol";
 import "../lib/VoteraConst.sol";
 
-contract ParticipantManager is Component, IParticipantManager {
-    constructor(address addr) Component(addr) {
+import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
+import "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
+import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
+
+contract ParticipantManager is Initializable, OwnableUpgradeable, UUPSUpgradeable, Component, IParticipantManager {
+    function initialize(address addr) external initializer {
+        require(addr != address(0x0), "1001");
+        addressStorage = AddressStorage(addr);
         addressStorage.setAddress(VoteraConst.PARTICIPANT_MANAGER_ID(), address(this));
+        __UUPSUpgradeable_init();
+        __Ownable_init_unchained();
+    }
+
+    function _authorizeUpgrade(address newImplementation) internal virtual override {
+        require(_msgSender() == owner(), "Unauthorized access");
     }
 
     function getParticipant(uint256 idx) external view override returns (address) {

@@ -6,13 +6,19 @@ import "./IParamStorage.sol";
 import "../component/Component.sol";
 import "../lib/VoteraConst.sol";
 
-contract ParamStorage is Component, IParamStorage {
+import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
+import "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
+import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
+
+contract ParamStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Component, IParamStorage {
     mapping(string => ParamValue) private params;
 
     event SetParam(string name, uint256 value, uint256 multiple);
     event Executed(bytes32 proposalId, address proposer);
 
-    constructor(address addr) Component(addr) {
+    function initialize(address addr) external initializer {
+        require(addr != address(0x0), "1001");
+        addressStorage = AddressStorage(addr);
         addressStorage.setAddress(VoteraConst.PARAM_STORAGE_ID(), address(this));
         _setParam("FundProposalFee", 1, 1000);
         _setParam("SystemProposalFee", 100e18, 1);
@@ -21,6 +27,12 @@ contract ParamStorage is Component, IParamStorage {
         _setParam("VoteCost", 5e15, 1);
         _setParam("AssessmentAverage", 7, 1);
         _setParam("AssessmentIndividual", 5, 1);
+        __UUPSUpgradeable_init();
+        __Ownable_init_unchained();
+    }
+
+    function _authorizeUpgrade(address newImplementation) internal virtual override {
+        require(_msgSender() == owner(), "Unauthorized access");
     }
 
     function getFundProposalFee() external view override returns (ParamValue memory param) {
@@ -68,7 +80,7 @@ contract ParamStorage is Component, IParamStorage {
         }
 
         getProposalStorage().updateExecutionStates(proposalId);
-        emit Executed(proposalId, msg.sender);
+        emit Executed(proposalId, _msgSender());
     }
 
     function _setParam(string memory name, uint256 value, uint256 multiple) internal {

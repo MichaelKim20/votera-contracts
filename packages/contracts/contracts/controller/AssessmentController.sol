@@ -10,9 +10,21 @@ import "../storage/IVoteStorage.sol";
 import "../component/Component.sol";
 import "../lib/VoteraConst.sol";
 
-contract AssessmentController is Component, IAssessmentController {
-    constructor(address addr) Component(addr) {
+import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
+import "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
+import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
+
+contract AssessmentController is Initializable, OwnableUpgradeable, UUPSUpgradeable, Component, IAssessmentController {
+    function initialize(address addr) external initializer {
+        require(addr != address(0x0), "1001");
+        addressStorage = AddressStorage(addr);
         addressStorage.setAddress(VoteraConst.ASSESSMENT_CONTROLLER_ID(), address(this));
+        __UUPSUpgradeable_init();
+        __Ownable_init_unchained();
+    }
+
+    function _authorizeUpgrade(address newImplementation) internal virtual override {
+        require(_msgSender() == owner(), "Unauthorized access");
     }
 
     function getSummary(bytes32 proposalId) external view override returns (uint256[5] memory) {
@@ -21,7 +33,7 @@ contract AssessmentController is Component, IAssessmentController {
 
     function postBallot(bytes32 proposalId, uint256[5] calldata items) external override {
         getProposalStorage().transition(proposalId);
-        getAssessmentStorage().postBallot(proposalId, msg.sender, items);
+        getAssessmentStorage().postBallot(proposalId, _msgSender(), items);
     }
 
     function getBallot(
@@ -46,7 +58,7 @@ contract AssessmentController is Component, IAssessmentController {
 
     function postComment(bytes32 proposalId, string calldata message) external override {
         getProposalStorage().transition(proposalId);
-        getAssessmentStorage().postComment(proposalId, msg.sender, message);
+        getAssessmentStorage().postComment(proposalId, _msgSender(), message);
     }
 
     function getCommentList(

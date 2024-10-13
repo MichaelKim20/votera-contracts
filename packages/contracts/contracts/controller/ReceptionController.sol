@@ -11,9 +11,21 @@ import "../component/Component.sol";
 
 import "../lib/VoteraConst.sol";
 
-contract ReceptionController is Component, IReceptionController {
-    constructor(address addr) Component(addr) {
+import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
+import "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
+import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
+
+contract ReceptionController is Initializable, OwnableUpgradeable, UUPSUpgradeable, Component, IReceptionController {
+    function initialize(address addr) external initializer {
+        require(addr != address(0x0), "1001");
+        addressStorage = AddressStorage(addr);
         addressStorage.setAddress(VoteraConst.RECEPTION_CONTROLLER_ID(), address(this));
+        __UUPSUpgradeable_init();
+        __Ownable_init_unchained();
+    }
+
+    function _authorizeUpgrade(address newImplementation) internal virtual override {
+        require(_msgSender() == owner(), "Unauthorized access");
     }
 
     function isAvailableProposalId(bytes32 proposalId) external view override returns (bool) {
@@ -30,7 +42,7 @@ contract ReceptionController is Component, IReceptionController {
             appropriateFee = (data.fundAmount * value.value) / value.multiple;
         }
         require(msg.value >= appropriateFee, "1201");
-        payable(address(getCommonsBudget())).transfer(msg.value);
+        payable(address(getIssuedContract())).transfer(msg.value);
         IProposalStorage.ProposalCreateData memory createData;
         createData.proposalType = data.proposalType;
         createData.title = data.title;

@@ -9,9 +9,21 @@ import "../storage/IParticipantStorage.sol";
 import "../storage/IVoteStorage.sol";
 import "../component/Component.sol";
 
-contract VoteController is Component, IVoteController {
-    constructor(address addr) Component(addr) {
+import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
+import "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
+import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
+
+contract VoteController is Initializable, OwnableUpgradeable, UUPSUpgradeable, Component, IVoteController {
+    function initialize(address addr) external initializer {
+        require(addr != address(0x0), "1001");
+        addressStorage = AddressStorage(addr);
         addressStorage.setAddress(VoteraConst.VOTE_CONTROLLER_ID(), address(this));
+        __UUPSUpgradeable_init();
+        __Ownable_init_unchained();
+    }
+
+    function _authorizeUpgrade(address newImplementation) internal virtual override {
+        require(_msgSender() == owner(), "Unauthorized access");
     }
 
     function getSummary(bytes32 proposalId) external view override returns (uint256[3] memory) {

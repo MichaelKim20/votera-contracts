@@ -15,6 +15,7 @@ import {
     ProposalStorage,
     ReceptionController,
     VoteStorage,
+    VoteController,
 } from "../../../typechain-types";
 
 import { BaseContract, Wallet } from "ethers";
@@ -164,7 +165,10 @@ async function deployCommonsBudget(accounts: IAccount, deployment: Deployments) 
     const addressStorage = deployment.getContract("AddressStorage") as AddressStorage;
     if (addressStorage !== undefined) {
         const factory = await ethers.getContractFactory("CommonsBudget");
-        const contract = (await factory.connect(accounts.deployer).deploy(addressStorage.address)) as CommonsBudget;
+        const contract = (await upgrades.deployProxy(factory.connect(accounts.deployer), [addressStorage.address], {
+            initializer: "initialize",
+            kind: "uups",
+        })) as CommonsBudget;
         await contract.deployed();
         await contract.deployTransaction.wait();
 
@@ -185,7 +189,10 @@ async function deployParamStorage(accounts: IAccount, deployment: Deployments) {
     const addressStorage = deployment.getContract("AddressStorage") as AddressStorage;
     if (addressStorage !== undefined) {
         const factory = await ethers.getContractFactory("ParamStorage");
-        const contract = (await factory.connect(accounts.deployer).deploy(addressStorage.address)) as ParamStorage;
+        const contract = (await upgrades.deployProxy(factory.connect(accounts.deployer), [addressStorage.address], {
+            initializer: "initialize",
+            kind: "uups",
+        })) as ParamStorage;
         await contract.deployed();
         await contract.deployTransaction.wait();
 
@@ -201,9 +208,10 @@ async function deployParticipantStorage(accounts: IAccount, deployment: Deployme
     const addressStorage = deployment.getContract("AddressStorage") as AddressStorage;
     if (addressStorage !== undefined) {
         const factory = await ethers.getContractFactory("ParticipantStorage");
-        const contract = (await factory
-            .connect(accounts.deployer)
-            .deploy(addressStorage.address)) as ParticipantStorage;
+        const contract = (await upgrades.deployProxy(factory.connect(accounts.deployer), [addressStorage.address], {
+            initializer: "initialize",
+            kind: "uups",
+        })) as ParticipantStorage;
         await contract.deployed();
         await contract.deployTransaction.wait();
 
@@ -219,7 +227,10 @@ async function deployProposalStorage(accounts: IAccount, deployment: Deployments
     const addressStorage = deployment.getContract("AddressStorage") as AddressStorage;
     if (addressStorage !== undefined) {
         const factory = await ethers.getContractFactory("ProposalStorage");
-        const contract = (await factory.connect(accounts.deployer).deploy(addressStorage.address)) as ProposalStorage;
+        const contract = (await upgrades.deployProxy(factory.connect(accounts.deployer), [addressStorage.address], {
+            initializer: "initialize",
+            kind: "uups",
+        })) as ProposalStorage;
         await contract.deployed();
         await contract.deployTransaction.wait();
 
@@ -235,7 +246,10 @@ async function deployAssessmentStorage(accounts: IAccount, deployment: Deploymen
     const addressStorage = deployment.getContract("AddressStorage") as AddressStorage;
     if (addressStorage !== undefined) {
         const factory = await ethers.getContractFactory("AssessmentStorage");
-        const contract = (await factory.connect(accounts.deployer).deploy(addressStorage.address)) as AssessmentStorage;
+        const contract = (await upgrades.deployProxy(factory.connect(accounts.deployer), [addressStorage.address], {
+            initializer: "initialize",
+            kind: "uups",
+        })) as AssessmentStorage;
         await contract.deployed();
         await contract.deployTransaction.wait();
 
@@ -251,7 +265,10 @@ async function deployVoteStorage(accounts: IAccount, deployment: Deployments) {
     const addressStorage = deployment.getContract("AddressStorage") as AddressStorage;
     if (addressStorage !== undefined) {
         const factory = await ethers.getContractFactory("VoteStorage");
-        const contract = (await factory.connect(accounts.deployer).deploy(addressStorage.address)) as VoteStorage;
+        const contract = (await upgrades.deployProxy(factory.connect(accounts.deployer), [addressStorage.address], {
+            initializer: "initialize",
+            kind: "uups",
+        })) as VoteStorage;
         await contract.deployed();
         await contract.deployTransaction.wait();
 
@@ -267,9 +284,10 @@ async function deployReceptionController(accounts: IAccount, deployment: Deploym
     const addressStorage = deployment.getContract("AddressStorage") as AddressStorage;
     if (addressStorage !== undefined) {
         const factory = await ethers.getContractFactory("ReceptionController");
-        const contract = (await factory
-            .connect(accounts.deployer)
-            .deploy(addressStorage.address)) as ReceptionController;
+        const contract = (await upgrades.deployProxy(factory.connect(accounts.deployer), [addressStorage.address], {
+            initializer: "initialize",
+            kind: "uups",
+        })) as ReceptionController;
         await contract.deployed();
         await contract.deployTransaction.wait();
 
@@ -285,9 +303,10 @@ async function deployAssessmentController(accounts: IAccount, deployment: Deploy
     const addressStorage = deployment.getContract("AddressStorage") as AddressStorage;
     if (addressStorage !== undefined) {
         const factory = await ethers.getContractFactory("AssessmentController");
-        const contract = (await factory
-            .connect(accounts.deployer)
-            .deploy(addressStorage.address)) as AssessmentController;
+        const contract = (await upgrades.deployProxy(factory.connect(accounts.deployer), [addressStorage.address], {
+            initializer: "initialize",
+            kind: "uups",
+        })) as AssessmentController;
         await contract.deployed();
         await contract.deployTransaction.wait();
 
@@ -303,9 +322,10 @@ async function deployVoteController(accounts: IAccount, deployment: Deployments)
     const addressStorage = deployment.getContract("AddressStorage") as AddressStorage;
     if (addressStorage !== undefined) {
         const factory = await ethers.getContractFactory("VoteController");
-        const contract = (await factory
-            .connect(accounts.deployer)
-            .deploy(addressStorage.address)) as AssessmentController;
+        const contract = (await upgrades.deployProxy(factory.connect(accounts.deployer), [addressStorage.address], {
+            initializer: "initialize",
+            kind: "uups",
+        })) as VoteController;
         await contract.deployed();
         await contract.deployTransaction.wait();
 
@@ -321,9 +341,10 @@ async function deployParticipantManager(accounts: IAccount, deployment: Deployme
     const addressStorage = deployment.getContract("AddressStorage") as AddressStorage;
     if (addressStorage !== undefined) {
         const factory = await ethers.getContractFactory("ParticipantManager");
-        const contract = (await factory
-            .connect(accounts.deployer)
-            .deploy(addressStorage.address)) as ParticipantManager;
+        const contract = (await upgrades.deployProxy(factory.connect(accounts.deployer), [addressStorage.address], {
+            initializer: "initialize",
+            kind: "uups",
+        })) as ParticipantManager;
         await contract.deployed();
         await contract.deployTransaction.wait();
 
@@ -339,7 +360,10 @@ async function deployExecutionManager(accounts: IAccount, deployment: Deployment
     const addressStorage = deployment.getContract("AddressStorage") as AddressStorage;
     if (addressStorage !== undefined) {
         const factory = await ethers.getContractFactory("ExecutionManager");
-        const contract = (await factory.connect(accounts.deployer).deploy(addressStorage.address)) as ExecutionManager;
+        const contract = (await upgrades.deployProxy(factory.connect(accounts.deployer), [addressStorage.address], {
+            initializer: "initialize",
+            kind: "uups",
+        })) as ExecutionManager;
         await contract.deployed();
         await contract.deployTransaction.wait();
 

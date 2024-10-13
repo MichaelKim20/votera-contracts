@@ -24,13 +24,8 @@ import "commons-budget-contract/contracts/IIssuedContract.sol";
 
 import "./IComponent.sol";
 
-contract Component is IComponent {
+abstract contract Component is IComponent {
     AddressStorage internal addressStorage;
-
-    constructor(address addr) {
-        require(addr != address(0x0), "1001");
-        addressStorage = AddressStorage(addr);
-    }
 
     modifier onlyAssessmentController() {
         require(msg.sender == addressStorage.getAddress(VoteraConst.ASSESSMENT_CONTROLLER_ID()), "1051");

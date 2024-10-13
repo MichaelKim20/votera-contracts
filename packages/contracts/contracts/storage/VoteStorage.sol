@@ -9,14 +9,26 @@ import "../controller/IReceptionController.sol";
 import "../controller/IVoteController.sol";
 import "../lib/VoteraConst.sol";
 
-contract VoteStorage is Component, IVoteStorage {
+import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
+import "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
+import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
+
+contract VoteStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Component, IVoteStorage {
     bytes32[] private _keys;
     mapping(bytes32 => VoteData) private _votes;
 
     event PostBallot(bytes32 proposalId, address voter, Candidate choice);
 
-    constructor(address addr) Component(addr) {
+    function initialize(address addr) external initializer {
+        require(addr != address(0x0), "1001");
+        addressStorage = AddressStorage(addr);
         addressStorage.setAddress(VoteraConst.VOTE_STORAGE_ID(), address(this));
+        __UUPSUpgradeable_init();
+        __Ownable_init_unchained();
+    }
+
+    function _authorizeUpgrade(address newImplementation) internal virtual override {
+        require(_msgSender() == owner(), "Unauthorized access");
     }
 
     function isAvailableProposalId(bytes32 proposalId) external view override returns (bool) {
