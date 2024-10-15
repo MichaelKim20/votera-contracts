@@ -13,12 +13,15 @@ import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 import "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 
+/// @notice 투표에 대한 정보를 저장하는데 필요한 기능을 제공한다.
 contract VoteStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Component, IVoteStorage {
     bytes32[] private _keys;
     mapping(bytes32 => VoteData) private _votes;
 
     event PostBallot(bytes32 proposalId, address voter, Candidate choice);
 
+    /// @notice 초기화 한다
+    /// @param addr AddressStorage 의 주소
     function initialize(address addr) external initializer {
         require(addr != address(0x0), "1001");
         addressStorage = AddressStorage(addr);
@@ -31,11 +34,15 @@ contract VoteStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Comp
         require(_msgSender() == owner(), "Unauthorized access");
     }
 
+    /// @notice 사용가능한 제안아이디인지 확인해 준다
+    /// @param proposalId 제안아이디
     function isAvailableProposalId(bytes32 proposalId) external view override returns (bool) {
         if (_votes[proposalId].proposalId == bytes32(0x00)) return true;
         else return false;
     }
 
+    /// @notice 제안에 해당하는 투표정보를 생성한다
+    /// @param proposalId 제안아이디
     function createVote(bytes32 proposalId) external override onlyReceptionController {
         require(proposalId != bytes32(0x0), "1103");
         require(_votes[proposalId].proposalId == bytes32(0x00), "1104");
@@ -46,15 +53,22 @@ contract VoteStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Comp
         _keys.push(proposalId);
     }
 
+    /// @notice 투표정보의 갯수를 리턴한다
     function getLength() external view override returns (uint256) {
         return _keys.length;
     }
 
+    /// @notice 투표에 대한 결과를 제공한다.
+    /// @param proposalId 제안아이디
     function getSummary(bytes32 proposalId) external view override returns (uint256[3] memory) {
         require(_votes[proposalId].proposalId == proposalId, "1101");
         return _votes[proposalId].summary;
     }
 
+    /// @notice 투표를 한다
+    /// @param proposalId 제안아이디
+    /// @param voter 투표자
+    /// @param choice 선택한 값
     function postBallot(bytes32 proposalId, address voter, Candidate choice) external override onlyVoteController {
         require(voter != address(0x0), "1105");
         require(_votes[proposalId].proposalId == proposalId, "1101");
@@ -77,12 +91,20 @@ contract VoteStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Comp
         }
     }
 
+    /// @notice 투표용지의 값을 제공한다
+    /// @param proposalId 제안아이디
+    /// @param voter 투표자
     function getBallot(bytes32 proposalId, address voter) external view override returns (BallotData memory) {
         require(_votes[proposalId].proposalId == proposalId, "1101");
 
         return _votes[proposalId].ballots[voter];
     }
 
+    /// @notice 전체 투표용지들 중 지정된 범위에 존재하는 투표용지들을 제공한다
+    /// @param proposalId 제안아이디
+    /// @param startIndex 시작 인덱스
+    /// @param endIndex 마지막 인덱스
+    /// @param sortType 정렬방식
     function getBallotList(
         bytes32 proposalId,
         uint256 startIndex,
@@ -110,11 +132,15 @@ contract VoteStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Comp
         return res;
     }
 
+    /// @notice 전체 투표용지의 갯수를 제공한다
+    /// @param proposalId 제안아이디
     function getBallotLength(bytes32 proposalId) external view override returns (uint256) {
         require(_votes[proposalId].proposalId == proposalId, "1101");
         return _votes[proposalId].keys.length;
     }
 
+    /// @notice 투표의 결과를 리턴한다
+    /// @param proposalId 제안아이디
     function getVoteResult(bytes32 proposalId) external view override returns (IProposalStorage.VoteResult) {
         require(_votes[proposalId].proposalId == proposalId, "1101");
 

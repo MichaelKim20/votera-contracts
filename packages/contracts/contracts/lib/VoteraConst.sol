@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.2;
 
+/// @notice 각종 상수들을 제공합니다.
 library VoteraConst {
     string public constant _ASSESSMENT_CONTROLLER_ID = "AssessmentController";
     string public constant _RECEPTION_CONTROLLER_ID = "ReceptionController";

@@ -15,7 +15,10 @@ import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 import "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 
+/// @notice 제안서에 대한 프론트엔드에서 필요한 기능을 제공한다.
 contract ReceptionController is Initializable, OwnableUpgradeable, UUPSUpgradeable, Component, IReceptionController {
+    /// @notice 초기화 한다
+    /// @param addr AddressStorage 의 주소
     function initialize(address addr) external initializer {
         require(addr != address(0x0), "1001");
         addressStorage = AddressStorage(addr);
@@ -28,10 +31,14 @@ contract ReceptionController is Initializable, OwnableUpgradeable, UUPSUpgradeab
         require(_msgSender() == owner(), "Unauthorized access");
     }
 
+    /// @notice 사용가능한 제안아이디인지 확인해 준다
+    /// @param proposalId 제안아이디
     function isAvailableProposalId(bytes32 proposalId) external view override returns (bool) {
         return getProposalStorage().isAvailableProposalId(proposalId);
     }
 
+    /// @notice 제안을 생성한다
+    /// @param data 제안 생성 정보
     function createProposal(ProposalCreateData calldata data) external payable override {
         uint256 appropriateFee;
         if (data.proposalType == IProposalStorage.ProposalType.SYSTEM) {
@@ -64,10 +71,15 @@ contract ReceptionController is Initializable, OwnableUpgradeable, UUPSUpgradeab
         getVoteStorage().createVote(createData.proposalId);
     }
 
+    /// @notice 제안아이디에 해당하는 제안정보를 제공한다
+    /// @param proposalId 제안아이디
     function getProposal(bytes32 proposalId) external view override returns (IProposalStorage.ProposalData memory) {
         return getProposalStorage().getProposal(proposalId);
     }
 
+    /// @notice 제안 인덱스에 해당하는 제안정보를 제공한다
+    /// @param idx 인덱스
+    /// @param sortType 정렬방식
     function getProposalByIndex(
         uint256 idx,
         SortType sortType
@@ -75,6 +87,10 @@ contract ReceptionController is Initializable, OwnableUpgradeable, UUPSUpgradeab
         return getProposalStorage().getProposalByIndex(idx, sortType);
     }
 
+    /// @notice 모든 제안정보들을 중 요청한 범위에 존재하는 제안정보들을 제공한다
+    /// @param startIndex 시작 인덱스
+    /// @param endIndex 마지막 인덱스
+    /// @param sortType 정렬방식
     function getProposalList(
         uint256 startIndex,
         uint256 endIndex,
@@ -83,22 +99,31 @@ contract ReceptionController is Initializable, OwnableUpgradeable, UUPSUpgradeab
         return getProposalStorage().getProposalList(startIndex, endIndex, sortType);
     }
 
+    /// @notice 모든 제안정보들의 갯수를 제공한다
     function getLength() external view override returns (uint256) {
         return getProposalStorage().getLength();
     }
 
+    /// @notice 제안의 다음단계로의 진입을 체크한다
+    /// @param proposalId 제안아이디
     function transition(bytes32 proposalId) external override {
         getProposalStorage().transition(proposalId);
     }
 
+    /// @notice 제안의 상태를 제공한다
+    /// @param proposalId 제안아이디
     function getStates(bytes32 proposalId) external view override returns (IProposalStorage.ProposalStates) {
         return getProposalStorage().getStates(proposalId);
     }
 
+    /// @notice 제안의 기간을 제공한다
+    /// @param proposalId 제안아이디
     function getPeriod(bytes32 proposalId) external view override returns (IProposalStorage.ProposalPeriod) {
         return getProposalStorage().getPeriod(proposalId);
     }
 
+    /// @notice 제안이 기간이 전환된 후의 기간을 제공한다
+    /// @param proposalId 제안아이디
     function getPeriodToTransition(
         bytes32 proposalId
     ) external view override returns (IProposalStorage.ProposalPeriod) {

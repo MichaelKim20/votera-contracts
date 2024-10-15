@@ -10,7 +10,10 @@ import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 import "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 
+/// @notice 제안서의 유권자 정보에 필요한 기능을 제공합니다.
 contract ParticipantManager is Initializable, OwnableUpgradeable, UUPSUpgradeable, Component, IParticipantManager {
+    /// @notice 초기화 한다
+    /// @param addr AddressStorage 의 주소
     function initialize(address addr) external initializer {
         require(addr != address(0x0), "1001");
         addressStorage = AddressStorage(addr);
@@ -23,22 +26,32 @@ contract ParticipantManager is Initializable, OwnableUpgradeable, UUPSUpgradeabl
         require(_msgSender() == owner(), "Unauthorized access");
     }
 
+    /// @notice 유권자의 지갑주소를 제공한다.
+    /// @param idx 배열의 순번
     function getParticipant(uint256 idx) external view override returns (address) {
         return getParticipantStorage().getParticipant(idx);
     }
 
+    /// @notice 새로운 유권자들을 추가한다
+    /// @param items 유권자들의 지갑주소로 구성된 배열
     function addParticipants(address[] calldata items) external override {
         getParticipantStorage().addParticipants(items);
     }
 
+    /// @notice 새로운 유권자를 추가한다
+    /// @param item 유권자의 지갑주소
     function addParticipant(address item) external override {
         getParticipantStorage().addParticipant(item);
     }
 
+    /// @notice 기존 유권자들을 제거한다
+    /// @param items 유권자들의 지갑주소로 구성된 배열
     function removeParticipants(address[] calldata items) external override {
         getParticipantStorage().removeParticipants(items);
     }
 
+    /// @notice 기존 유권자를 제거한다
+    /// @param item 유권자의 지갑주소
     function removeParticipant(address item) external override {
         getParticipantStorage().removeParticipant(item);
     }

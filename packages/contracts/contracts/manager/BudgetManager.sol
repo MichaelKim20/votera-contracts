@@ -11,6 +11,7 @@ import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 import "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 
+/// @notice 커먼스버짓을 관리하고 있는 컨트랙트에서 필요한 기능을 제공합니다.
 contract BudgetManager is Initializable, OwnableUpgradeable, UUPSUpgradeable, Component, IBudgetManager {
     event Received(address, uint256);
     event Withdrawn(bytes32 proposalId, address proposer, uint256 amount);
@@ -20,6 +21,8 @@ contract BudgetManager is Initializable, OwnableUpgradeable, UUPSUpgradeable, Co
         emit Received(msg.sender, msg.value);
     }
 
+    /// @notice 초기화 한다
+    /// @param addr AddressStorage 의 주소
     function initialize(address addr) external initializer {
         require(addr != address(0x0), "1001");
         addressStorage = AddressStorage(addr);
@@ -32,6 +35,10 @@ contract BudgetManager is Initializable, OwnableUpgradeable, UUPSUpgradeable, Co
         require(_msgSender() == owner(), "Unauthorized access");
     }
 
+    /// @notice 승인된 제안의 요청한 펀딩자금을 인출한다.
+    /// 제안자가 ExecutionManager 에서 호출하면 ExecutionManager 가 이함수를 호출한다.
+    /// @param proposalId 제안아이디
+    /// @param proposer 제안자
     function withdraw(bytes32 proposalId, address proposer) external override onlyExecutionManager {
         IProposalStorage.ProposalData memory proposal = getProposalStorage().getProposal(proposalId);
 
@@ -50,6 +57,8 @@ contract BudgetManager is Initializable, OwnableUpgradeable, UUPSUpgradeable, Co
         emit Withdrawn(proposalId, proposer, proposal.fundAmount);
     }
 
+    /// @notice 투표비용을 유권자에게 제공한다
+    /// @param proposalId 제안아이디
     function sendVoteCost(bytes32 proposalId) external override onlyProposalStorage {
         IProposalStorage.ProposalData memory proposal = getProposalStorage().getProposal(proposalId);
         if (proposal.sendVoteCost) return;

@@ -13,6 +13,7 @@ import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 import "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 
+/// @notice 사전검사에 대한 정보를 저장하는데 필요한 기능을 제공한다.
 contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Component, IAssessmentStorage {
     bytes32[] private _keys;
     mapping(bytes32 => AssessmentData) private _assessments;
@@ -21,6 +22,8 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
     event PostBallot(bytes32 proposalId, address voter, uint256[5] items);
     event PostComment(bytes32 proposalId, address writer, string message);
 
+    /// @notice 초기화 한다
+    /// @param addr AddressStorage 의 주소
     function initialize(address addr) external initializer {
         require(addr != address(0x0), "1001");
         addressStorage = AddressStorage(addr);
@@ -33,11 +36,15 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
         require(_msgSender() == owner(), "Unauthorized access");
     }
 
+    /// @notice 사용가능한 제안아이디인지 확인해 준다
+    /// @param proposalId 제안아이디
     function isAvailableProposalId(bytes32 proposalId) external view override returns (bool) {
         if (_assessments[proposalId].proposalId == bytes32(0x00)) return true;
         else return false;
     }
 
+    /// @notice 사전평가 데이터를 생성한다
+    /// @param proposalId 제안아이디
     function createAssessment(bytes32 proposalId) external override onlyReceptionController {
         require(proposalId != bytes32(0x0), "1103");
         require(_assessments[proposalId].proposalId == bytes32(0x00), "1104");
@@ -48,15 +55,22 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
         _keys.push(proposalId);
     }
 
+    /// @notice 등록된 제안의 갯수를 리턴한다
     function getLength() external view override returns (uint256) {
         return _keys.length;
     }
 
+    /// @notice 사전검사에 대한 결과를 제공한다.
+    /// @param proposalId 제안아이디
     function getSummary(bytes32 proposalId) external view override returns (uint256[5] memory) {
         require(_assessments[proposalId].proposalId == proposalId, "1101");
         return _assessments[proposalId].summary;
     }
 
+    /// @notice 사전검사에 대한 투표를 한다
+    /// @param proposalId 제안아이디
+    /// @param voter 투표자의 지갑지소
+    /// @param items 항목별 제안에 대한 사전평가 점수
     function postBallot(
         bytes32 proposalId,
         address voter,
@@ -90,12 +104,20 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
         }
     }
 
+    /// @notice 투표용지의 값을 제공한다
+    /// @param proposalId 제안아이디
+    /// @param voter 투표자
     function getBallot(bytes32 proposalId, address voter) external view override returns (BallotData memory) {
         require(_assessments[proposalId].proposalId == proposalId, "1101");
         BallotData memory ballot = _assessments[proposalId].ballots[voter];
         return ballot;
     }
 
+    /// @notice 전체 투표용지들 중 지정된 범위에 존재하는 투표용지들을 제공한다
+    /// @param proposalId 제안아이디
+    /// @param startIndex 시작 인덱스
+    /// @param endIndex 마지막 인덱스
+    /// @param sortType 정렬방식
     function getBallotList(
         bytes32 proposalId,
         uint256 startIndex,
@@ -123,11 +145,17 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
         return res;
     }
 
+    /// @notice 전체 투표용지의 갯수를 제공한다
+    /// @param proposalId 제안아이디
     function getBallotLength(bytes32 proposalId) external view override returns (uint256) {
         require(_assessments[proposalId].proposalId == proposalId, "1101");
         return _assessments[proposalId].keys.length;
     }
 
+    /// @notice 사전검사에 대한 의견을 게시한다
+    /// @param proposalId 제안아이디
+    /// @param writer 게시자
+    /// @param message 게시글
     function postComment(
         bytes32 proposalId,
         address writer,
@@ -144,6 +172,11 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
         }
     }
 
+    /// @notice 전체 게시글들 중 지정된 범위에 존재하는 게시글들을 제공한다
+    /// @param proposalId 제안아이디
+    /// @param startIndex 시작 인덱스
+    /// @param endIndex 마지막 인덱스
+    /// @param sortType 정렬방식
     function getCommentList(
         bytes32 proposalId,
         uint256 startIndex,
@@ -170,11 +203,15 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
         return res;
     }
 
+    /// @notice 전체 게시글의 갯수를 제공한다
+    /// @param proposalId 제안아이디
     function getCommentLength(bytes32 proposalId) external view override returns (uint256) {
         require(_assessments[proposalId].proposalId == proposalId, "1101");
         return _assessments[proposalId].comments.length;
     }
 
+    /// @notice 사전평가의 결과를 리턴한다
+    /// @param proposalId 제안아이디
     function getAssessmentResult(
         bytes32 proposalId
     ) external view override returns (IProposalStorage.AssessmentResult) {

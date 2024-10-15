@@ -13,6 +13,7 @@ import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 import "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 
+/// @notice 제안서에 대한 정보를 저장하는데 필요한 기능을 제공한다.
 contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Component, IProposalStorage {
     bytes32[] private _keys;
     mapping(bytes32 => ProposalData) private _proposals;
@@ -22,6 +23,8 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
     event UpdatedExecutionStates(bytes32 proposalId, ExecutionStates states);
     event UpdatedSendVoteCode(bytes32 proposalId, bool value);
 
+    /// @notice 초기화 한다
+    /// @param addr AddressStorage 의 주소
     function initialize(address addr) external initializer {
         require(addr != address(0x0), "1001");
         addressStorage = AddressStorage(addr);
@@ -43,11 +46,15 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
         _;
     }
 
+    /// @notice 사용가능한 제안아이디인지 확인해 준다
+    /// @param proposalId 제안아이디
     function isAvailableProposalId(bytes32 proposalId) external view override returns (bool) {
         if (_proposals[proposalId].proposalId == bytes32(0x00)) return true;
         else return false;
     }
 
+    /// @notice 제안을 생성한다
+    /// @param data 제안 생성 정보
     function createProposal(ProposalCreateData calldata data) external override onlyReceptionController {
         require(data.proposalId != bytes32(0x0), "1103");
         require(_proposals[data.proposalId].proposalId == bytes32(0x00), "1104");
@@ -97,17 +104,26 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
         emit UpdatedProposalPeriod(proposal.proposalId, proposal.period);
     }
 
+    /// @notice 제안아이디에 해당하는 제안정보를 제공한다
+    /// @param proposalId 제안아이디
     function getProposal(bytes32 proposalId) external view override returns (ProposalData memory) {
         require(_proposals[proposalId].proposalId == proposalId, "1101");
         return _proposals[proposalId];
     }
 
+    /// @notice 제안 인덱스에 해당하는 제안정보를 제공한다
+    /// @param idx 인덱스
+    /// @param sortType 정렬방식
     function getProposalByIndex(uint256 idx, SortType sortType) external view override returns (ProposalData memory) {
         require(idx < _keys.length, "1114");
         if (sortType == SortType.DSC) idx = _keys.length - idx - 1;
         return _proposals[_keys[idx]];
     }
 
+    /// @notice 모든 제안정보들을 중 요청한 범위에 존재하는 제안정보들을 제공한다
+    /// @param startIndex 시작 인덱스
+    /// @param endIndex 마지막 인덱스
+    /// @param sortType 정렬방식
     function getProposalList(
         uint256 startIndex,
         uint256 endIndex,
@@ -131,20 +147,27 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
         return res;
     }
 
+    /// @notice 모든 제안정보들의 갯수를 제공한다
     function getLength() external view override returns (uint256) {
         return _keys.length;
     }
 
+    /// @notice 제안의 상태를 제공한다
+    /// @param proposalId 제안아이디
     function getStates(bytes32 proposalId) external view override returns (ProposalStates) {
         require(_proposals[proposalId].proposalId == proposalId, "1101");
         return (_proposals[proposalId].states);
     }
 
+    /// @notice 제안의 기간을 제공한다
+    /// @param proposalId 제안아이디
     function getPeriod(bytes32 proposalId) external view override returns (ProposalPeriod) {
         require(_proposals[proposalId].proposalId == proposalId, "1101");
         return (_proposals[proposalId].period);
     }
 
+    /// @notice 제안이 기간이 전환된 후의 기간을 제공한다
+    /// @param proposalId 제안아이디
     function getPeriodToTransition(bytes32 proposalId) external view override returns (ProposalPeriod) {
         require(_proposals[proposalId].proposalId == proposalId, "1101");
         ProposalData storage proposal = _proposals[proposalId];
@@ -168,6 +191,8 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
         return (period);
     }
 
+    /// @notice 제안의 다음단계로의 진입을 체크한다
+    /// @param proposalId 제안아이디
     function transition(bytes32 proposalId) external override onlyController {
         require(_proposals[proposalId].proposalId == proposalId, "1101");
         if (_proposals[proposalId].states != ProposalStates.OPENED) return;
@@ -217,10 +242,14 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
         }
     }
 
+    /// @notice 제안승인 후 예정된 실행이 이미 실행되었음을 기록한다
+    /// @param proposalId 제안아이디
     function updateExecutionStates(bytes32 proposalId) external override onlyExecutable {
         _updateExecutionStates(proposalId);
     }
 
+    /// @notice 유권자에게 제공하는 투표비용이 지불되었음을 기록한다
+    /// @param proposalId 제안아이디
     function updateSendVoteCost(bytes32 proposalId) external override onlyBudgetManager {
         _updateSendVoteCost(proposalId);
     }

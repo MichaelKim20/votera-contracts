@@ -10,7 +10,10 @@ import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 import "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 
+/// @notice 승인된 제안서의 실행에 필요한 기능을 제공합니다.
 contract ExecutionManager is Initializable, OwnableUpgradeable, UUPSUpgradeable, Component, IExecutionManager {
+    /// @notice 초기화 한다
+    /// @param addr AddressStorage 의 주소
     function initialize(address addr) external initializer {
         require(addr != address(0x0), "1001");
         addressStorage = AddressStorage(addr);
@@ -23,22 +26,32 @@ contract ExecutionManager is Initializable, OwnableUpgradeable, UUPSUpgradeable,
         require(_msgSender() == owner(), "Unauthorized access");
     }
 
+    /// @notice 제안의 유형을 제공한다
+    /// @param proposalId 제안아이디
     function getProposalType(bytes32 proposalId) external view override returns (IProposalStorage.ProposalType) {
         return getProposalStorage().getProposal(proposalId).proposalType;
     }
 
+    /// @notice 제안의 진행단계을 제공한다
+    /// @param proposalId 제안아이디
     function getProposalPeriod(bytes32 proposalId) external view override returns (IProposalStorage.ProposalPeriod) {
         return getProposalStorage().getProposal(proposalId).period;
     }
 
+    /// @notice 제안의 실행상태를 제공한다
+    /// @param proposalId 제안아이디
     function getExecutionStates(bytes32 proposalId) external view override returns (IProposalStorage.ExecutionStates) {
         return getProposalStorage().getProposal(proposalId).executionStates;
     }
 
+    /// @notice 제안의 인출금액 제공한다
+    /// @param proposalId 제안아이디
     function getWithdrawalAmount(bytes32 proposalId) external view override returns (uint256) {
         return getProposalStorage().getProposal(proposalId).fundAmount;
     }
 
+    /// @notice 인출이 가능한지 확인해 준다
+    /// @param proposalId 제안아이디
     function canBeWithdrawn(bytes32 proposalId) external view override returns (bool) {
         IProposalStorage.ProposalData memory proposal = getProposalStorage().getProposal(proposalId);
 
@@ -53,6 +66,8 @@ contract ExecutionManager is Initializable, OwnableUpgradeable, UUPSUpgradeable,
         }
     }
 
+    /// @notice 투표가 통과되어 실행이 가능한지 확인해 준다
+    /// @param proposalId 제안아이디
     function canBeExecute(bytes32 proposalId) external view override returns (bool) {
         IProposalStorage.ProposalData memory proposal = getProposalStorage().getProposal(proposalId);
 
@@ -66,6 +81,8 @@ contract ExecutionManager is Initializable, OwnableUpgradeable, UUPSUpgradeable,
         }
     }
 
+    /// @notice 제안의 통과 후 예정된 실행을 진행한다
+    /// @param proposalId 제안아이디
     function execute(bytes32 proposalId) external override {
         IProposalStorage.ProposalData memory proposal = getProposalStorage().getProposal(proposalId);
         if (proposal.proposalType == IProposalStorage.ProposalType.FUND) {

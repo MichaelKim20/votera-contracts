@@ -14,7 +14,10 @@ import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 import "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 
+/// @notice 사전검사에 대한 프론트엔드에서 필요한 기능을 제공한다.
 contract AssessmentController is Initializable, OwnableUpgradeable, UUPSUpgradeable, Component, IAssessmentController {
+    /// @notice 초기화 한다
+    /// @param addr AddressStorage 의 주소
     function initialize(address addr) external initializer {
         require(addr != address(0x0), "1001");
         addressStorage = AddressStorage(addr);
@@ -27,15 +30,23 @@ contract AssessmentController is Initializable, OwnableUpgradeable, UUPSUpgradea
         require(_msgSender() == owner(), "Unauthorized access");
     }
 
+    /// @notice 사전검사에 대한 결과를 제공한다.
+    /// @param proposalId 제안아이디
     function getSummary(bytes32 proposalId) external view override returns (uint256[5] memory) {
         return getAssessmentStorage().getSummary(proposalId);
     }
 
+    /// @notice 사전검사에 대한 투표를 한다
+    /// @param proposalId 제안아이디
+    /// @param items 항목별 제안에 대한 사전평가 점수
     function postBallot(bytes32 proposalId, uint256[5] calldata items) external override {
         getProposalStorage().transition(proposalId);
         getAssessmentStorage().postBallot(proposalId, _msgSender(), items);
     }
 
+    /// @notice 투표용지의 값을 제공한다
+    /// @param proposalId 제안아이디
+    /// @param voter 투표자
     function getBallot(
         bytes32 proposalId,
         address voter
@@ -43,6 +54,11 @@ contract AssessmentController is Initializable, OwnableUpgradeable, UUPSUpgradea
         return getAssessmentStorage().getBallot(proposalId, voter);
     }
 
+    /// @notice 전체 투표용지들 중 지정된 범위에 존재하는 투표용지들을 제공한다
+    /// @param proposalId 제안아이디
+    /// @param startIndex 시작 인덱스
+    /// @param endIndex 마지막 인덱스
+    /// @param sortType 정렬방식
     function getBallotList(
         bytes32 proposalId,
         uint256 startIndex,
@@ -52,15 +68,25 @@ contract AssessmentController is Initializable, OwnableUpgradeable, UUPSUpgradea
         return getAssessmentStorage().getBallotList(proposalId, startIndex, endIndex, sortType);
     }
 
+    /// @notice 전체 투표용지의 갯수를 제공한다
+    /// @param proposalId 제안아이디
     function getBallotLength(bytes32 proposalId) external view override returns (uint256) {
         return getAssessmentStorage().getBallotLength(proposalId);
     }
 
+    /// @notice 사전검사에 대한 의견을 게시한다
+    /// @param proposalId 제안아이디
+    /// @param message 게시글
     function postComment(bytes32 proposalId, string calldata message) external override {
         getProposalStorage().transition(proposalId);
         getAssessmentStorage().postComment(proposalId, _msgSender(), message);
     }
 
+    /// @notice 전체 게시글들 중 지정된 범위에 존재하는 게시글들을 제공한다
+    /// @param proposalId 제안아이디
+    /// @param startIndex 시작 인덱스
+    /// @param endIndex 마지막 인덱스
+    /// @param sortType 정렬방식
     function getCommentList(
         bytes32 proposalId,
         uint256 startIndex,
@@ -70,6 +96,8 @@ contract AssessmentController is Initializable, OwnableUpgradeable, UUPSUpgradea
         return getAssessmentStorage().getCommentList(proposalId, startIndex, endIndex, sortType);
     }
 
+    /// @notice 전체 게시글의 갯수를 제공한다
+    /// @param proposalId 제안아이디
     function getCommentLength(bytes32 proposalId) external view override returns (uint256) {
         return getAssessmentStorage().getCommentLength(proposalId);
     }
