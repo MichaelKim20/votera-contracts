@@ -7,3 +7,5 @@ typechain-types
 .idea
 env
 docker
+deployments
+deploy/devnet/network/chain

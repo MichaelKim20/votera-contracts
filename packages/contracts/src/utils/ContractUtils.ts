@@ -43,6 +43,12 @@ export class ContractUtils {
         return Math.floor(new Date().getTime() / 1000);
     }
 
+    public static delay(interval: number): Promise<void> {
+        return new Promise<void>((resolve, _) => {
+            setTimeout(resolve, interval);
+        });
+    }
+
     public static zeroGWEI(value: BigNumber): BigNumber {
         return value.div(1000000000).mul(1000000000);
     }

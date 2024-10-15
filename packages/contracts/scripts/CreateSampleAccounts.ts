@@ -18,6 +18,10 @@ async function main() {
             2
         )
     );
+
+    for (let idx = 0; idx < accounts.length; idx++) {
+        console.log(`"${accounts[idx].address}": {"balance": "1000000000000000000000000"},`);
+    }
 }
 
 main().catch((error) => {

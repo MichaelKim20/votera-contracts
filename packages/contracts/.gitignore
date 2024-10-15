@@ -142,3 +142,5 @@ artifacts
 
 *.iml
 
+
+deploy/devnet/network/chain/*

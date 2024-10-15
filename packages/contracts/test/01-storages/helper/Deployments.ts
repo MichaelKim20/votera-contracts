@@ -32,7 +32,7 @@ export interface IAccount {
     voters: Wallet[];
 }
 
-type FnDeployer = (accounts: IAccount, deployment: Deployments) => void;
+type FnDeployer = (accounts: IAccount, deployment: Deployments) => Promise<any>;
 
 export class Deployments {
     public deployments: Map<string, IDeployedContract>;
@@ -130,7 +130,7 @@ async function deployIssuedContract(accounts: IAccount, deployment: Deployments)
     console.log(`Deploy ${contractName}...`);
 
     const factory = await ethers.getContractFactory("IssuedContract");
-    const contract = (await factory.connect(accounts.deployer).deploy()) as AddressStorage;
+    const contract = (await factory.connect(accounts.deployer).deploy()) as IssuedContract;
     await contract.deployed();
     await contract.deployTransaction.wait();
 

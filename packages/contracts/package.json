@@ -14,6 +14,7 @@
         "lint-fix": "tslint --fix --config tslint.json \\\"{src,test}/**/*.ts\\\"",
         "formatting:check": "prettier '**/*.{json,sol,ts,js,md}' -c",
         "formatting:write": "prettier '**/*.{json,sol,ts,js,md}' --write",
+        "deploy:devnet": "hardhat run deploy/devnet/deploy.ts --network bosagora_devnet && ts-node scripts/backupDeployInfo.ts -- 3",
         "test:01-ParticipantStorage": "hardhat test test/01-storages/01-ParticipantStorage.test.ts",
         "test:02-ProposalStorage": "hardhat test test/01-storages/02-ProposalStorage.test.ts",
         "test:03-AssessmentStorage": "hardhat test test/01-storages/03-AssessmentStorage.test.ts",

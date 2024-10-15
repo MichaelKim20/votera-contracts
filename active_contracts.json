@@ -1,0 +1,47 @@
+{
+  "mainnet": {
+    "AddressStorage": "0x9F31724D872f143cb39139aa7e6b60851d559BA0",
+    "IssuedContract": "0x30DceEF3551691b5488126A2B836E7681FAbe3F0",
+    "BudgetManager": "0x4fc7a3207758208076646CcccdE825c89c785e56",
+    "ParamStorage": "0x8180727Bc94E8Ad97e129Bf47Fc3b1c6F71c754f",
+    "ParticipantStorage": "0xE5cc12Afc068a24837968D1f47219678F8Fc7982",
+    "ProposalStorage": "0x14F92B12084c0febA4A4A2Ea5C8f875304dF0535",
+    "AssessmentStorage": "0xbeF5044eE4a48D8c348ab189333c47cE7B600C6E",
+    "VoteStorage": "0x0125D93d812474a5dB7B6c972E824b3b86c6A900",
+    "ReceptionController": "0x7B8D785Cff04Ba059d69B8BF6F38624C5766E0a6",
+    "AssessmentController": "0x73b8938dd3d963a2905F9f33732A4bEcDA6863cF",
+    "VoteController": "0x621cd3880DDd9BBa6058696678cF5a24f84FDd52",
+    "ParticipantManager": "0xBb51a4598cF49C11e17cA922E0560951793a6aAF",
+    "ExecutionManager": "0x05eC33BFF467c778089b2d94F61600eAF3eDD6Ec"
+  },
+  "testnet": {
+    "AddressStorage": "0x9F31724D872f143cb39139aa7e6b60851d559BA0",
+    "IssuedContract": "0x30DceEF3551691b5488126A2B836E7681FAbe3F0",
+    "BudgetManager": "0x4fc7a3207758208076646CcccdE825c89c785e56",
+    "ParamStorage": "0x8180727Bc94E8Ad97e129Bf47Fc3b1c6F71c754f",
+    "ParticipantStorage": "0xE5cc12Afc068a24837968D1f47219678F8Fc7982",
+    "ProposalStorage": "0x14F92B12084c0febA4A4A2Ea5C8f875304dF0535",
+    "AssessmentStorage": "0xbeF5044eE4a48D8c348ab189333c47cE7B600C6E",
+    "VoteStorage": "0x0125D93d812474a5dB7B6c972E824b3b86c6A900",
+    "ReceptionController": "0x7B8D785Cff04Ba059d69B8BF6F38624C5766E0a6",
+    "AssessmentController": "0x73b8938dd3d963a2905F9f33732A4bEcDA6863cF",
+    "VoteController": "0x621cd3880DDd9BBa6058696678cF5a24f84FDd52",
+    "ParticipantManager": "0xBb51a4598cF49C11e17cA922E0560951793a6aAF",
+    "ExecutionManager": "0x05eC33BFF467c778089b2d94F61600eAF3eDD6Ec"
+  },
+  "devnet": {
+    "AddressStorage": "0x9F31724D872f143cb39139aa7e6b60851d559BA0",
+    "IssuedContract": "0x30DceEF3551691b5488126A2B836E7681FAbe3F0",
+    "BudgetManager": "0x4fc7a3207758208076646CcccdE825c89c785e56",
+    "ParamStorage": "0x8180727Bc94E8Ad97e129Bf47Fc3b1c6F71c754f",
+    "ParticipantStorage": "0xE5cc12Afc068a24837968D1f47219678F8Fc7982",
+    "ProposalStorage": "0x14F92B12084c0febA4A4A2Ea5C8f875304dF0535",
+    "AssessmentStorage": "0xbeF5044eE4a48D8c348ab189333c47cE7B600C6E",
+    "VoteStorage": "0x0125D93d812474a5dB7B6c972E824b3b86c6A900",
+    "ReceptionController": "0x7B8D785Cff04Ba059d69B8BF6F38624C5766E0a6",
+    "AssessmentController": "0x73b8938dd3d963a2905F9f33732A4bEcDA6863cF",
+    "VoteController": "0x621cd3880DDd9BBa6058696678cF5a24f84FDd52",
+    "ParticipantManager": "0xBb51a4598cF49C11e17cA922E0560951793a6aAF",
+    "ExecutionManager": "0x05eC33BFF467c778089b2d94F61600eAF3eDD6Ec"
+  }
+}
