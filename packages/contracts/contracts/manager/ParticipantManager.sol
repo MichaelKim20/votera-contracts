@@ -27,8 +27,16 @@ contract ParticipantManager is Initializable, OwnableUpgradeable, UUPSUpgradeabl
         return getParticipantStorage().getParticipant(idx);
     }
 
+    function addParticipants(address[] calldata items) external override {
+        getParticipantStorage().addParticipants(items);
+    }
+
     function addParticipant(address item) external override {
         getParticipantStorage().addParticipant(item);
+    }
+
+    function removeParticipants(address[] calldata items) external override {
+        getParticipantStorage().removeParticipants(items);
     }
 
     function removeParticipant(address item) external override {

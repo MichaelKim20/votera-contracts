@@ -37,18 +37,41 @@ contract ParticipantStorage is Initializable, OwnableUpgradeable, UUPSUpgradeabl
         return _participants[idx];
     }
 
+    function addParticipants(address[] calldata items) external override onlyParticipantManager {
+        for (uint256 idx = 0; idx < items.length; idx++) {
+            if (items[idx] != address(0x0)) _addParticipant(items[idx]);
+        }
+    }
+
     function addParticipant(address item) external override onlyParticipantManager {
         require(item != address(0x0), "1105");
-        _participants.push(item);
-        _indexes[item] = _participants.length - 1;
+        _addParticipant(item);
+    }
 
-        emit AddedParticipant(item);
+    function _addParticipant(address item) internal {
+        uint256 idx = _indexes[item];
+        if (idx >= _participants.length || _participants[idx] != item) {
+            _participants.push(item);
+            _indexes[item] = _participants.length - 1;
+
+            emit AddedParticipant(item);
+        }
+    }
+
+    function removeParticipants(address[] calldata items) external override onlyParticipantManager {
+        for (uint256 idx = 0; idx < items.length; idx++) {
+            if (items[idx] != address(0x0)) _removeParticipant(items[idx]);
+        }
     }
 
     function removeParticipant(address item) external override onlyParticipantManager {
         require(item != address(0x0), "1105");
+        _removeParticipant(item);
+    }
+
+    function _removeParticipant(address item) internal {
         uint256 idx = _indexes[item];
-        if (_participants[idx] == item) {
+        if (idx < _participants.length && _participants[idx] == item) {
             if (_participants.length > 0) {
                 uint256 lastIdx = _participants.length - 1;
                 address lastKey = _participants[lastIdx];

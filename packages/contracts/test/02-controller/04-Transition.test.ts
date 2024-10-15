@@ -74,8 +74,9 @@ describe("Test for Transition", () => {
     });
 
     it("addParticipant", async () => {
-        for (const voter of deployments.accounts.voters)
-            await participantManager.connect(deployments.accounts.owner).addParticipant(voter.address);
+        await participantManager
+            .connect(deployments.accounts.owner)
+            .addParticipants(deployments.accounts.voters.map((m) => m.address));
     });
 
     it("createProposal", async () => {

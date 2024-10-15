@@ -70,8 +70,9 @@ describe("Test for Vote - System Param - VoteCost", () => {
     });
 
     it("addParticipant", async () => {
-        for (const voter of deployments.accounts.voters)
-            await participantManager.connect(deployments.accounts.owner).addParticipant(voter.address);
+        await participantManager
+            .connect(deployments.accounts.owner)
+            .addParticipants(deployments.accounts.voters.map((m) => m.address));
     });
 
     it("createProposal", async () => {
@@ -185,8 +186,9 @@ describe("Test for Vote - System Param - AssessmentAverage / AssessmentIndividua
     });
 
     it("addParticipant", async () => {
-        for (const voter of deployments.accounts.voters)
-            await participantManager.connect(deployments.accounts.owner).addParticipant(voter.address);
+        await participantManager
+            .connect(deployments.accounts.owner)
+            .addParticipants(deployments.accounts.voters.map((m) => m.address));
     });
 
     it("createProposal", async () => {
@@ -303,8 +305,9 @@ describe("Test for Vote - System Param - VoteQuorumFactor / ApprovalDiffPercent"
     });
 
     it("addParticipant", async () => {
-        for (const voter of deployments.accounts.voters)
-            await participantManager.connect(deployments.accounts.owner).addParticipant(voter.address);
+        await participantManager
+            .connect(deployments.accounts.owner)
+            .addParticipants(deployments.accounts.voters.map((m) => m.address));
     });
 
     it("createProposal", async () => {
@@ -421,8 +424,9 @@ describe("Test for Vote - System Param - FundProposalFee / SystemProposalFee", (
     });
 
     it("addParticipant", async () => {
-        for (const voter of deployments.accounts.voters)
-            await participantManager.connect(deployments.accounts.owner).addParticipant(voter.address);
+        await participantManager
+            .connect(deployments.accounts.owner)
+            .addParticipants(deployments.accounts.voters.map((m) => m.address));
     });
 
     it("createProposal", async () => {
