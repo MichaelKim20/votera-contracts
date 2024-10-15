@@ -60,6 +60,9 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
         require(_proposals[data.proposalId].proposalId == bytes32(0x00), "1104");
         require(data.proposer != address(0x0), "1110");
         require(data.proposalType == ProposalType.FUND || data.proposalType == ProposalType.SYSTEM, "1111");
+        if (data.proposalType == ProposalType.FUND)
+            require(data.assessmentPeriod >= 7 && data.assessmentPeriod <= 14, "1117");
+        require(data.votePeriod >= 14 && data.votePeriod <= 28, "1118");
 
         ProposalData storage proposal = _proposals[data.proposalId];
         proposal.states = ProposalStates.OPENED;

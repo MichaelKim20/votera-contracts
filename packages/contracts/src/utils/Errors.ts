@@ -29,6 +29,8 @@ export class ResponseMessage {
         ["1114", "The index is out of array."],
         ["1115", "Assessment scores are not appropriate"],
         ["1116", "Vote choice are not appropriate"],
+        ["1117", "Assessment period are not appropriate"],
+        ["1118", "Vote period are not appropriate"],
         ["1201", "Proposal fee is not appropriate."],
         ["1301", "Proposal is not in progress."],
         ["1302", "Not a business proposal; withdrawal is possible only upon approval of a business proposal."],
