@@ -27,6 +27,8 @@ export class ResponseMessage {
         ["1112", "Message sender does not have voting rights. Only validators can vote."],
         ["1113", "Message sender does not have permission to write a post. Only validators can write."],
         ["1114", "The index is out of array."],
+        ["1115", "Assessment scores are not appropriate"],
+        ["1116", "Vote choice are not appropriate"],
         ["1201", "Proposal fee is not appropriate."],
         ["1301", "Proposal is not in progress."],
         ["1302", "Not a business proposal; withdrawal is possible only upon approval of a business proposal."],

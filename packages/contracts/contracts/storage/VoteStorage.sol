@@ -59,6 +59,7 @@ contract VoteStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Comp
         require(voter != address(0x0), "1105");
         require(_votes[proposalId].proposalId == proposalId, "1101");
         require(getParticipantStorage().isVoter(proposalId, voter), "1112");
+        require(uint256(choice) <= 2, "1116");
 
         IProposalStorage.ProposalData memory proposalData = getProposalStorage().getProposal(proposalId);
         if (proposalData.period == IProposalStorage.ProposalPeriod.VOTE) {

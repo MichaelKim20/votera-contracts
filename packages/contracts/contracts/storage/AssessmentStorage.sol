@@ -65,6 +65,9 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
         require(voter != address(0x0), "1105");
         require(_assessments[proposalId].proposalId == proposalId, "1101");
         require(getParticipantStorage().isVoter(proposalId, voter), "1112");
+        for (uint256 idx = 0; idx < items.length; idx++) {
+            require(items[idx] <= 10, "1115");
+        }
 
         IProposalStorage.ProposalData memory proposalData = getProposalStorage().getProposal(proposalId);
         if (proposalData.period == IProposalStorage.ProposalPeriod.ASSESSMENT) {
