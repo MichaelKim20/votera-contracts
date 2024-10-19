@@ -170,9 +170,9 @@ describe("Test for VoteController", () => {
         ).to.be.equal(2);
     });
 
-    it("getSummary", async () => {
+    it("getVoteSummary", async () => {
         expect(
-            (await voteController.getSummary(proposalCreateData[0].proposalId)).map((m) => m.toNumber())
+            (await voteController.getVoteSummary(proposalCreateData[0].proposalId)).map((m) => m.toNumber())
         ).to.be.deep.equal([1, 1, 1]);
     });
 

@@ -166,10 +166,10 @@ describe("Test for VoteStorage", () => {
         ).to.be.equal(2);
     });
 
-    it("getSummary", async () => {
-        expect((await voteStorage.getSummary(proposalCreateData.proposalId)).map((m) => m.toNumber())).to.be.deep.equal(
-            [1, 1, 1]
-        );
+    it("getVoteSummary", async () => {
+        expect(
+            (await voteStorage.getVoteSummary(proposalCreateData.proposalId)).map((m) => m.toNumber())
+        ).to.be.deep.equal([1, 1, 1]);
     });
 
     it("getBallotLength", async () => {

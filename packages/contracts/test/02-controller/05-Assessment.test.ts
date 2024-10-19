@@ -146,19 +146,19 @@ describe("Test for Assessment - Rejected", () => {
         endAssessTimeStamp = data.endAssess.toNumber();
     });
 
-    it("postBallot", async () => {
+    it("postScore", async () => {
         for (const voter of deployments.accounts.voters) {
             await expect(
-                assessmentController.connect(voter).postBallot(proposalData.proposalId, [5, 5, 5, 5, 5])
-            ).to.be.emit(assessmentStorage, "PostBallot");
+                assessmentController.connect(voter).postScore(proposalData.proposalId, [5, 5, 5, 5, 5])
+            ).to.be.emit(assessmentStorage, "PostScore");
         }
     });
 
-    it("getSummary", async () => {
-        expect(await assessmentController.getBallotLength(proposalData.proposalId)).to.be.equal(
+    it("getAssessmentSummary", async () => {
+        expect(await assessmentController.getScoreLength(proposalData.proposalId)).to.be.equal(
             deployments.accounts.voters.length
         );
-        const summary = await assessmentController.getSummary(proposalData.proposalId);
+        const summary = await assessmentController.getAssessmentSummary(proposalData.proposalId);
         expect(summary.map((m) => m.toNumber())).to.be.deep.equal([
             5 * deployments.accounts.voters.length,
             5 * deployments.accounts.voters.length,
@@ -239,19 +239,19 @@ describe("Test for Assessment - Approved", () => {
         endAssessTimeStamp = data.endAssess.toNumber();
     });
 
-    it("postBallot", async () => {
+    it("postScore", async () => {
         for (const voter of deployments.accounts.voters) {
             await expect(
-                assessmentController.connect(voter).postBallot(proposalData.proposalId, [10, 10, 5, 5, 5])
-            ).to.be.emit(assessmentStorage, "PostBallot");
+                assessmentController.connect(voter).postScore(proposalData.proposalId, [10, 10, 5, 5, 5])
+            ).to.be.emit(assessmentStorage, "PostScore");
         }
     });
 
-    it("getSummary", async () => {
-        expect(await assessmentController.getBallotLength(proposalData.proposalId)).to.be.equal(
+    it("getAssessmentSummary", async () => {
+        expect(await assessmentController.getScoreLength(proposalData.proposalId)).to.be.equal(
             deployments.accounts.voters.length
         );
-        const summary = await assessmentController.getSummary(proposalData.proposalId);
+        const summary = await assessmentController.getAssessmentSummary(proposalData.proposalId);
         expect(summary.map((m) => m.toNumber())).to.be.deep.equal([
             10 * deployments.accounts.voters.length,
             10 * deployments.accounts.voters.length,

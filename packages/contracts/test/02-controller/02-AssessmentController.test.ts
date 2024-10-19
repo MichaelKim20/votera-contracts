@@ -65,47 +65,35 @@ describe("Test for AssessmentController", () => {
         expect(await receptionController.getLength()).to.be.equal(1);
     });
 
-    it("postBallot", async () => {
+    it("postScore", async () => {
         await assessmentController
             .connect(deployments.accounts.voters[0])
-            .postBallot(proposalCreateData.proposalId, [5, 5, 5, 5, 5]);
+            .postScore(proposalCreateData.proposalId, [5, 5, 5, 5, 5]);
         await assessmentController
             .connect(deployments.accounts.voters[1])
-            .postBallot(proposalCreateData.proposalId, [6, 6, 6, 6, 6]);
+            .postScore(proposalCreateData.proposalId, [6, 6, 6, 6, 6]);
         await assessmentController
             .connect(deployments.accounts.voters[2])
-            .postBallot(proposalCreateData.proposalId, [7, 7, 7, 7, 7]);
+            .postScore(proposalCreateData.proposalId, [7, 7, 7, 7, 7]);
     });
 
-    it("getBallot", async () => {
+    it("getScore", async () => {
         expect(
-            (
-                await assessmentController.getBallot(
-                    proposalCreateData.proposalId,
-                    deployments.accounts.voters[0].address
-                )
-            ).voter
+            (await assessmentController.getScore(proposalCreateData.proposalId, deployments.accounts.voters[0].address))
+                .voter
         ).to.be.equal(deployments.accounts.voters[0].address);
         expect(
-            (
-                await assessmentController.getBallot(
-                    proposalCreateData.proposalId,
-                    deployments.accounts.voters[1].address
-                )
-            ).voter
+            (await assessmentController.getScore(proposalCreateData.proposalId, deployments.accounts.voters[1].address))
+                .voter
         ).to.be.equal(deployments.accounts.voters[1].address);
         expect(
-            (
-                await assessmentController.getBallot(
-                    proposalCreateData.proposalId,
-                    deployments.accounts.voters[2].address
-                )
-            ).voter
+            (await assessmentController.getScore(proposalCreateData.proposalId, deployments.accounts.voters[2].address))
+                .voter
         ).to.be.equal(deployments.accounts.voters[2].address);
 
         expect(
             (
-                await assessmentController.getBallot(
+                await assessmentController.getScore(
                     proposalCreateData.proposalId,
                     deployments.accounts.voters[0].address
                 )
@@ -113,7 +101,7 @@ describe("Test for AssessmentController", () => {
         ).to.be.deep.equal([5, 5, 5, 5, 5]);
         expect(
             (
-                await assessmentController.getBallot(
+                await assessmentController.getScore(
                     proposalCreateData.proposalId,
                     deployments.accounts.voters[1].address
                 )
@@ -121,7 +109,7 @@ describe("Test for AssessmentController", () => {
         ).to.be.deep.equal([6, 6, 6, 6, 6]);
         expect(
             (
-                await assessmentController.getBallot(
+                await assessmentController.getScore(
                     proposalCreateData.proposalId,
                     deployments.accounts.voters[2].address
                 )
@@ -129,33 +117,33 @@ describe("Test for AssessmentController", () => {
         ).to.be.deep.equal([7, 7, 7, 7, 7]);
     });
 
-    it("getSummary", async () => {
-        const summary = await assessmentController.getSummary(proposalCreateData.proposalId);
+    it("getAssessmentSummary", async () => {
+        const summary = await assessmentController.getAssessmentSummary(proposalCreateData.proposalId);
         expect(summary.map((m) => m.toNumber())).to.be.deep.equal([18, 18, 18, 18, 18]);
     });
 
-    it("getBallotLength", async () => {
-        expect(await assessmentController.getBallotLength(proposalCreateData.proposalId)).to.be.equal(3);
+    it("getScoreLength", async () => {
+        expect(await assessmentController.getScoreLength(proposalCreateData.proposalId)).to.be.equal(3);
     });
 
-    it("getBallotList", async () => {
+    it("getScoreList", async () => {
         expect(
-            (await assessmentController.getBallotList(proposalCreateData.proposalId, 0, 1, SortType.ASC)).map(
+            (await assessmentController.getScoreList(proposalCreateData.proposalId, 0, 1, SortType.ASC)).map(
                 (m) => m.voter
             )
         ).to.be.deep.equal([deployments.accounts.voters[0].address]);
         expect(
-            (await assessmentController.getBallotList(proposalCreateData.proposalId, 0, 2, SortType.ASC)).map(
+            (await assessmentController.getScoreList(proposalCreateData.proposalId, 0, 2, SortType.ASC)).map(
                 (m) => m.voter
             )
         ).to.be.deep.equal([deployments.accounts.voters[0].address, deployments.accounts.voters[1].address]);
         expect(
-            (await assessmentController.getBallotList(proposalCreateData.proposalId, 1, 3, SortType.ASC)).map(
+            (await assessmentController.getScoreList(proposalCreateData.proposalId, 1, 3, SortType.ASC)).map(
                 (m) => m.voter
             )
         ).to.be.deep.equal([deployments.accounts.voters[1].address, deployments.accounts.voters[2].address]);
         expect(
-            (await assessmentController.getBallotList(proposalCreateData.proposalId, 0, 3, SortType.ASC)).map(
+            (await assessmentController.getScoreList(proposalCreateData.proposalId, 0, 3, SortType.ASC)).map(
                 (m) => m.voter
             )
         ).to.be.deep.equal([
@@ -164,7 +152,7 @@ describe("Test for AssessmentController", () => {
             deployments.accounts.voters[2].address,
         ]);
         expect(
-            (await assessmentController.getBallotList(proposalCreateData.proposalId, 0, 4, SortType.ASC)).map(
+            (await assessmentController.getScoreList(proposalCreateData.proposalId, 0, 4, SortType.ASC)).map(
                 (m) => m.voter
             )
         ).to.be.deep.equal([

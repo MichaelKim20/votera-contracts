@@ -60,7 +60,7 @@ contract VoteStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Comp
 
     /// @notice 투표에 대한 결과를 제공한다.
     /// @param proposalId 제안아이디
-    function getSummary(bytes32 proposalId) external view override returns (uint256[3] memory) {
+    function getVoteSummary(bytes32 proposalId) external view override returns (uint256[3] memory) {
         require(_votes[proposalId].proposalId == proposalId, "1101");
         return _votes[proposalId].summary;
     }

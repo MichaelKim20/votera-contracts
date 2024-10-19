@@ -31,8 +31,8 @@ contract VoteController is Initializable, OwnableUpgradeable, UUPSUpgradeable, C
 
     /// @notice 투표에 대한 결과를 제공한다.
     /// @param proposalId 제안아이디
-    function getSummary(bytes32 proposalId) external view override returns (uint256[3] memory) {
-        return getVoteStorage().getSummary(proposalId);
+    function getVoteSummary(bytes32 proposalId) external view override returns (uint256[3] memory) {
+        return getVoteStorage().getVoteSummary(proposalId);
     }
 
     /// @notice 투표를 한다
@@ -108,7 +108,7 @@ contract VoteController is Initializable, OwnableUpgradeable, UUPSUpgradeable, C
     /// @notice 유권자인지 체크한다
     /// @param proposalId 제안아이디
     /// @param item 검사할 지갑의 주소
-    /// @return 유권자이면 true를 리턴하고 그렇지 않으면 false를 리턴한다
+    /// @return 유권자이면 true 를 리턴하고 그렇지 않으면 false 를 리턴한다
     function isVoter(bytes32 proposalId, address item) external view override returns (bool) {
         return getParticipantStorage().isVoter(proposalId, item);
     }

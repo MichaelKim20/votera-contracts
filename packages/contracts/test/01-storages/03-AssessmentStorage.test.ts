@@ -78,13 +78,13 @@ describe("Test for AssessmentStorage", () => {
         expect(await assessmentStorage.getLength()).to.be.equal(1);
     });
 
-    it("postBallot", async () => {
+    it("postScore", async () => {
         await expect(
             assessmentStorage
                 .connect(deployments.accounts.owner)
-                .postBallot(proposalCreateData.proposalId, deployments.accounts.voters[0].address, [5, 5, 5, 5, 5])
+                .postScore(proposalCreateData.proposalId, deployments.accounts.voters[0].address, [5, 5, 5, 5, 5])
         )
-            .to.be.emit(assessmentStorage, "PostBallot")
+            .to.be.emit(assessmentStorage, "PostScore")
             .withNamedArgs({
                 proposalId: proposalCreateData.proposalId,
                 items: [5, 5, 5, 5, 5],
@@ -92,9 +92,9 @@ describe("Test for AssessmentStorage", () => {
         await expect(
             assessmentStorage
                 .connect(deployments.accounts.owner)
-                .postBallot(proposalCreateData.proposalId, deployments.accounts.voters[1].address, [6, 6, 6, 6, 6])
+                .postScore(proposalCreateData.proposalId, deployments.accounts.voters[1].address, [6, 6, 6, 6, 6])
         )
-            .to.be.emit(assessmentStorage, "PostBallot")
+            .to.be.emit(assessmentStorage, "PostScore")
             .withNamedArgs({
                 proposalId: proposalCreateData.proposalId,
                 items: [6, 6, 6, 6, 6],
@@ -102,74 +102,74 @@ describe("Test for AssessmentStorage", () => {
         await expect(
             assessmentStorage
                 .connect(deployments.accounts.owner)
-                .postBallot(proposalCreateData.proposalId, deployments.accounts.voters[2].address, [7, 7, 7, 7, 7])
+                .postScore(proposalCreateData.proposalId, deployments.accounts.voters[2].address, [7, 7, 7, 7, 7])
         )
-            .to.be.emit(assessmentStorage, "PostBallot")
+            .to.be.emit(assessmentStorage, "PostScore")
             .withNamedArgs({
                 proposalId: proposalCreateData.proposalId,
                 items: [7, 7, 7, 7, 7],
             });
     });
 
-    it("getBallot", async () => {
+    it("getScore", async () => {
         expect(
-            (await assessmentStorage.getBallot(proposalCreateData.proposalId, deployments.accounts.voters[0].address))
+            (await assessmentStorage.getScore(proposalCreateData.proposalId, deployments.accounts.voters[0].address))
                 .voter
         ).to.be.equal(deployments.accounts.voters[0].address);
         expect(
-            (await assessmentStorage.getBallot(proposalCreateData.proposalId, deployments.accounts.voters[1].address))
+            (await assessmentStorage.getScore(proposalCreateData.proposalId, deployments.accounts.voters[1].address))
                 .voter
         ).to.be.equal(deployments.accounts.voters[1].address);
         expect(
-            (await assessmentStorage.getBallot(proposalCreateData.proposalId, deployments.accounts.voters[2].address))
+            (await assessmentStorage.getScore(proposalCreateData.proposalId, deployments.accounts.voters[2].address))
                 .voter
         ).to.be.equal(deployments.accounts.voters[2].address);
 
         expect(
             (
-                await assessmentStorage.getBallot(proposalCreateData.proposalId, deployments.accounts.voters[0].address)
+                await assessmentStorage.getScore(proposalCreateData.proposalId, deployments.accounts.voters[0].address)
             ).items.map((m) => m.toNumber())
         ).to.be.deep.equal([5, 5, 5, 5, 5]);
         expect(
             (
-                await assessmentStorage.getBallot(proposalCreateData.proposalId, deployments.accounts.voters[1].address)
+                await assessmentStorage.getScore(proposalCreateData.proposalId, deployments.accounts.voters[1].address)
             ).items.map((m) => m.toNumber())
         ).to.be.deep.equal([6, 6, 6, 6, 6]);
         expect(
             (
-                await assessmentStorage.getBallot(proposalCreateData.proposalId, deployments.accounts.voters[2].address)
+                await assessmentStorage.getScore(proposalCreateData.proposalId, deployments.accounts.voters[2].address)
             ).items.map((m) => m.toNumber())
         ).to.be.deep.equal([7, 7, 7, 7, 7]);
     });
 
     it("getSummary", async () => {
         expect(
-            (await assessmentStorage.getSummary(proposalCreateData.proposalId)).map((m) => m.toNumber())
+            (await assessmentStorage.getAssessmentSummary(proposalCreateData.proposalId)).map((m) => m.toNumber())
         ).to.be.deep.equal([18, 18, 18, 18, 18]);
     });
 
-    it("getBallotLength", async () => {
-        expect(await assessmentStorage.getBallotLength(proposalCreateData.proposalId)).to.be.equal(3);
+    it("getScoreLength", async () => {
+        expect(await assessmentStorage.getScoreLength(proposalCreateData.proposalId)).to.be.equal(3);
     });
 
-    it("getBallotList", async () => {
+    it("getScoreList", async () => {
         expect(
-            (await assessmentStorage.getBallotList(proposalCreateData.proposalId, 0, 1, SortType.ASC)).map(
+            (await assessmentStorage.getScoreList(proposalCreateData.proposalId, 0, 1, SortType.ASC)).map(
                 (m) => m.voter
             )
         ).to.be.deep.equal([deployments.accounts.voters[0].address]);
         expect(
-            (await assessmentStorage.getBallotList(proposalCreateData.proposalId, 0, 2, SortType.ASC)).map(
+            (await assessmentStorage.getScoreList(proposalCreateData.proposalId, 0, 2, SortType.ASC)).map(
                 (m) => m.voter
             )
         ).to.be.deep.equal([deployments.accounts.voters[0].address, deployments.accounts.voters[1].address]);
         expect(
-            (await assessmentStorage.getBallotList(proposalCreateData.proposalId, 1, 3, SortType.ASC)).map(
+            (await assessmentStorage.getScoreList(proposalCreateData.proposalId, 1, 3, SortType.ASC)).map(
                 (m) => m.voter
             )
         ).to.be.deep.equal([deployments.accounts.voters[1].address, deployments.accounts.voters[2].address]);
         expect(
-            (await assessmentStorage.getBallotList(proposalCreateData.proposalId, 0, 3, SortType.ASC)).map(
+            (await assessmentStorage.getScoreList(proposalCreateData.proposalId, 0, 3, SortType.ASC)).map(
                 (m) => m.voter
             )
         ).to.be.deep.equal([
@@ -178,7 +178,7 @@ describe("Test for AssessmentStorage", () => {
             deployments.accounts.voters[2].address,
         ]);
         expect(
-            (await assessmentStorage.getBallotList(proposalCreateData.proposalId, 0, 4, SortType.ASC)).map(
+            (await assessmentStorage.getScoreList(proposalCreateData.proposalId, 0, 4, SortType.ASC)).map(
                 (m) => m.voter
             )
         ).to.be.deep.equal([
@@ -188,22 +188,22 @@ describe("Test for AssessmentStorage", () => {
         ]);
 
         expect(
-            (await assessmentStorage.getBallotList(proposalCreateData.proposalId, 0, 1, SortType.DSC)).map(
+            (await assessmentStorage.getScoreList(proposalCreateData.proposalId, 0, 1, SortType.DSC)).map(
                 (m) => m.voter
             )
         ).to.be.deep.equal([deployments.accounts.voters[2].address]);
         expect(
-            (await assessmentStorage.getBallotList(proposalCreateData.proposalId, 0, 2, SortType.DSC)).map(
+            (await assessmentStorage.getScoreList(proposalCreateData.proposalId, 0, 2, SortType.DSC)).map(
                 (m) => m.voter
             )
         ).to.be.deep.equal([deployments.accounts.voters[2].address, deployments.accounts.voters[1].address]);
         expect(
-            (await assessmentStorage.getBallotList(proposalCreateData.proposalId, 1, 3, SortType.DSC)).map(
+            (await assessmentStorage.getScoreList(proposalCreateData.proposalId, 1, 3, SortType.DSC)).map(
                 (m) => m.voter
             )
         ).to.be.deep.equal([deployments.accounts.voters[1].address, deployments.accounts.voters[0].address]);
         expect(
-            (await assessmentStorage.getBallotList(proposalCreateData.proposalId, 0, 3, SortType.DSC)).map(
+            (await assessmentStorage.getScoreList(proposalCreateData.proposalId, 0, 3, SortType.DSC)).map(
                 (m) => m.voter
             )
         ).to.be.deep.equal([
@@ -212,7 +212,7 @@ describe("Test for AssessmentStorage", () => {
             deployments.accounts.voters[0].address,
         ]);
         expect(
-            (await assessmentStorage.getBallotList(proposalCreateData.proposalId, 0, 4, SortType.DSC)).map(
+            (await assessmentStorage.getScoreList(proposalCreateData.proposalId, 0, 4, SortType.DSC)).map(
                 (m) => m.voter
             )
         ).to.be.deep.equal([

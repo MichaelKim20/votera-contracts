@@ -109,19 +109,19 @@ describe("Test for Transition", () => {
         expect(data.endVote.sub(data.beginVote).toNumber()).to.be.equal(proposalData.votePeriod.toNumber() * 86400);
     });
 
-    it("postBallot", async () => {
+    it("postScore", async () => {
         for (const voter of deployments.accounts.voters) {
             await expect(
-                assessmentController.connect(voter).postBallot(proposalData.proposalId, [5, 5, 5, 5, 5])
-            ).to.be.emit(assessmentStorage, "PostBallot");
+                assessmentController.connect(voter).postScore(proposalData.proposalId, [5, 5, 5, 5, 5])
+            ).to.be.emit(assessmentStorage, "PostScore");
         }
     });
 
-    it("getSummary", async () => {
-        expect(await assessmentController.getBallotLength(proposalData.proposalId)).to.be.equal(
+    it("getAssessmentSummary", async () => {
+        expect(await assessmentController.getScoreLength(proposalData.proposalId)).to.be.equal(
             deployments.accounts.voters.length
         );
-        const summary = await assessmentController.getSummary(proposalData.proposalId);
+        const summary = await assessmentController.getAssessmentSummary(proposalData.proposalId);
         expect(summary.map((m) => m.toNumber())).to.be.deep.equal([
             5 * deployments.accounts.voters.length,
             5 * deployments.accounts.voters.length,
@@ -131,19 +131,19 @@ describe("Test for Transition", () => {
         ]);
     });
 
-    it("postBallot", async () => {
+    it("postScore", async () => {
         for (const voter of deployments.accounts.voters) {
             await expect(
-                assessmentController.connect(voter).postBallot(proposalData.proposalId, [10, 10, 5, 5, 5])
-            ).to.be.emit(assessmentStorage, "PostBallot");
+                assessmentController.connect(voter).postScore(proposalData.proposalId, [10, 10, 5, 5, 5])
+            ).to.be.emit(assessmentStorage, "PostScore");
         }
     });
 
-    it("getSummary", async () => {
-        expect(await assessmentController.getBallotLength(proposalData.proposalId)).to.be.equal(
+    it("getAssessmentSummary", async () => {
+        expect(await assessmentController.getScoreLength(proposalData.proposalId)).to.be.equal(
             deployments.accounts.voters.length
         );
-        const summary = await assessmentController.getSummary(proposalData.proposalId);
+        const summary = await assessmentController.getAssessmentSummary(proposalData.proposalId);
         expect(summary.map((m) => m.toNumber())).to.be.deep.equal([
             10 * deployments.accounts.voters.length,
             10 * deployments.accounts.voters.length,
@@ -206,12 +206,10 @@ describe("Test for Transition", () => {
         }
     });
 
-    it("getSummary", async () => {
-        expect((await voteController.getSummary(proposalData.proposalId)).map((m) => m.toNumber())).to.be.deep.equal([
-            0,
-            deployments.accounts.voters.length,
-            0,
-        ]);
+    it("getVoteSummary", async () => {
+        expect(
+            (await voteController.getVoteSummary(proposalData.proposalId)).map((m) => m.toNumber())
+        ).to.be.deep.equal([0, deployments.accounts.voters.length, 0]);
     });
 
     it("getBallotLength", async () => {

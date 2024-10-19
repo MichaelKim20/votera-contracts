@@ -38,7 +38,7 @@ interface IVoteStorage {
 
     /// @notice 투표에 대한 결과를 제공한다.
     /// @param proposalId 제안아이디
-    function getSummary(bytes32 proposalId) external view returns (uint256[3] memory);
+    function getVoteSummary(bytes32 proposalId) external view returns (uint256[3] memory);
 
     /// @notice 투표를 한다
     /// @param proposalId 제안아이디

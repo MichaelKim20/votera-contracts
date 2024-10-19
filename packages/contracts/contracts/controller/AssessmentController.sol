@@ -32,46 +32,46 @@ contract AssessmentController is Initializable, OwnableUpgradeable, UUPSUpgradea
 
     /// @notice 사전검사에 대한 결과를 제공한다.
     /// @param proposalId 제안아이디
-    function getSummary(bytes32 proposalId) external view override returns (uint256[5] memory) {
-        return getAssessmentStorage().getSummary(proposalId);
+    function getAssessmentSummary(bytes32 proposalId) external view override returns (uint256[5] memory) {
+        return getAssessmentStorage().getAssessmentSummary(proposalId);
     }
 
-    /// @notice 사전검사에 대한 투표를 한다
+    /// @notice 사전검사에 대한 참여 한다
     /// @param proposalId 제안아이디
     /// @param items 항목별 제안에 대한 사전평가 점수
-    function postBallot(bytes32 proposalId, uint256[5] calldata items) external override {
+    function postScore(bytes32 proposalId, uint256[5] calldata items) external override {
         getProposalStorage().transition(proposalId);
-        getAssessmentStorage().postBallot(proposalId, _msgSender(), items);
+        getAssessmentStorage().postScore(proposalId, _msgSender(), items);
     }
 
-    /// @notice 투표용지의 값을 제공한다
+    /// @notice 사전평가의 값을 제공한다
     /// @param proposalId 제안아이디
     /// @param voter 투표자
-    function getBallot(
+    function getScore(
         bytes32 proposalId,
         address voter
-    ) external view override returns (IAssessmentStorage.BallotData memory) {
-        return getAssessmentStorage().getBallot(proposalId, voter);
+    ) external view override returns (IAssessmentStorage.ScoreData memory) {
+        return getAssessmentStorage().getScore(proposalId, voter);
     }
 
-    /// @notice 전체 투표용지들 중 지정된 범위에 존재하는 투표용지들을 제공한다
+    /// @notice 전체 사전평가들 중 지정된 범위에 존재하는 사전평가들을 제공한다
     /// @param proposalId 제안아이디
     /// @param startIndex 시작 인덱스
     /// @param endIndex 마지막 인덱스
     /// @param sortType 정렬방식
-    function getBallotList(
+    function getScoreList(
         bytes32 proposalId,
         uint256 startIndex,
         uint256 endIndex,
         SortType sortType
-    ) external view override returns (IAssessmentStorage.BallotData[] memory) {
-        return getAssessmentStorage().getBallotList(proposalId, startIndex, endIndex, sortType);
+    ) external view override returns (IAssessmentStorage.ScoreData[] memory) {
+        return getAssessmentStorage().getScoreList(proposalId, startIndex, endIndex, sortType);
     }
 
-    /// @notice 전체 투표용지의 갯수를 제공한다
+    /// @notice 전체 사전평가의 갯수를 제공한다
     /// @param proposalId 제안아이디
-    function getBallotLength(bytes32 proposalId) external view override returns (uint256) {
-        return getAssessmentStorage().getBallotLength(proposalId);
+    function getScoreLength(bytes32 proposalId) external view override returns (uint256) {
+        return getAssessmentStorage().getScoreLength(proposalId);
     }
 
     /// @notice 사전검사에 대한 의견을 게시한다

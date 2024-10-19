@@ -19,7 +19,7 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
     mapping(bytes32 => AssessmentData) private _assessments;
     uint32 public constant MAX_ASSESS_COUNT = 5;
 
-    event PostBallot(bytes32 proposalId, address voter, uint256[5] items);
+    event PostScore(bytes32 proposalId, address voter, uint256[5] items);
     event PostComment(bytes32 proposalId, address writer, string message);
 
     /// @notice 초기화 한다
@@ -62,16 +62,16 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
 
     /// @notice 사전검사에 대한 결과를 제공한다.
     /// @param proposalId 제안아이디
-    function getSummary(bytes32 proposalId) external view override returns (uint256[5] memory) {
+    function getAssessmentSummary(bytes32 proposalId) external view override returns (uint256[5] memory) {
         require(_assessments[proposalId].proposalId == proposalId, "1101");
         return _assessments[proposalId].summary;
     }
 
-    /// @notice 사전검사에 대한 투표를 한다
+    /// @notice 사전검사에 대한 참여한다
     /// @param proposalId 제안아이디
     /// @param voter 투표자의 지갑지소
     /// @param items 항목별 제안에 대한 사전평가 점수
-    function postBallot(
+    function postScore(
         bytes32 proposalId,
         address voter,
         uint256[5] calldata items
@@ -85,7 +85,7 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
 
         IProposalStorage.ProposalData memory proposalData = getProposalStorage().getProposal(proposalId);
         if (proposalData.period == IProposalStorage.ProposalPeriod.ASSESSMENT) {
-            BallotData storage ballot = _assessments[proposalId].ballots[voter];
+            ScoreData storage ballot = _assessments[proposalId].ballots[voter];
             if (ballot.voter == voter) {
                 for (uint256 idx = 0; idx < _assessments[proposalId].ballots[voter].items.length; idx++) {
                     _assessments[proposalId].summary[idx] -= _assessments[proposalId].ballots[voter].items[idx];
@@ -100,30 +100,30 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
                 _assessments[proposalId].summary[idx] += items[idx];
             }
 
-            emit PostBallot(proposalId, voter, items);
+            emit PostScore(proposalId, voter, items);
         }
     }
 
-    /// @notice 투표용지의 값을 제공한다
+    /// @notice 사전평가의 값을 제공한다
     /// @param proposalId 제안아이디
     /// @param voter 투표자
-    function getBallot(bytes32 proposalId, address voter) external view override returns (BallotData memory) {
+    function getScore(bytes32 proposalId, address voter) external view override returns (ScoreData memory) {
         require(_assessments[proposalId].proposalId == proposalId, "1101");
-        BallotData memory ballot = _assessments[proposalId].ballots[voter];
+        ScoreData memory ballot = _assessments[proposalId].ballots[voter];
         return ballot;
     }
 
-    /// @notice 전체 투표용지들 중 지정된 범위에 존재하는 투표용지들을 제공한다
+    /// @notice 전체 사전평가들 중 지정된 범위에 존재하는 사전평가들을 제공한다
     /// @param proposalId 제안아이디
     /// @param startIndex 시작 인덱스
     /// @param endIndex 마지막 인덱스
     /// @param sortType 정렬방식
-    function getBallotList(
+    function getScoreList(
         bytes32 proposalId,
         uint256 startIndex,
         uint256 endIndex,
         SortType sortType
-    ) external view override returns (BallotData[] memory) {
+    ) external view override returns (ScoreData[] memory) {
         require(_assessments[proposalId].proposalId == proposalId, "1101");
         uint256 length = _assessments[proposalId].keys.length;
         uint256 first;
@@ -135,7 +135,7 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
             first = (endIndex <= length - 1) ? endIndex : length;
             last = (startIndex <= length) ? startIndex : length;
         }
-        BallotData[] memory res = new BallotData[](last - first);
+        ScoreData[] memory res = new ScoreData[](last - first);
         for (uint256 idx = first; idx < last; idx++) {
             address voter = _assessments[proposalId].keys[
                 sortType == SortType.ASC ? idx : _assessments[proposalId].keys.length - idx - 1
@@ -145,9 +145,9 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
         return res;
     }
 
-    /// @notice 전체 투표용지의 갯수를 제공한다
+    /// @notice 전체 사전평가들의 갯수를 제공한다
     /// @param proposalId 제안아이디
-    function getBallotLength(bytes32 proposalId) external view override returns (uint256) {
+    function getScoreLength(bytes32 proposalId) external view override returns (uint256) {
         require(_assessments[proposalId].proposalId == proposalId, "1101");
         return _assessments[proposalId].keys.length;
     }

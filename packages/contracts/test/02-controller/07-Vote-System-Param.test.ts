@@ -106,10 +106,10 @@ describe("Test for Vote - System Param - VoteCost", () => {
         }
     });
 
-    it("getSummary", async () => {
-        expect((await voteController.getSummary(proposalData.proposalId)).map((m) => m.toNumber())).to.be.deep.equal([
-            0, 22, 12,
-        ]);
+    it("getVoteSummary", async () => {
+        expect(
+            (await voteController.getVoteSummary(proposalData.proposalId)).map((m) => m.toNumber())
+        ).to.be.deep.equal([0, 22, 12]);
     });
 
     it("Increase time to end of vote + 10", async () => {
@@ -222,10 +222,10 @@ describe("Test for Vote - System Param - AssessmentAverage / AssessmentIndividua
         }
     });
 
-    it("getSummary", async () => {
-        expect((await voteController.getSummary(proposalData.proposalId)).map((m) => m.toNumber())).to.be.deep.equal([
-            0, 22, 12,
-        ]);
+    it("getVoteSummary", async () => {
+        expect(
+            (await voteController.getVoteSummary(proposalData.proposalId)).map((m) => m.toNumber())
+        ).to.be.deep.equal([0, 22, 12]);
     });
 
     it("Increase time to end of vote + 10", async () => {
@@ -341,10 +341,10 @@ describe("Test for Vote - System Param - VoteQuorumFactor / ApprovalDiffPercent"
         }
     });
 
-    it("getSummary", async () => {
-        expect((await voteController.getSummary(proposalData.proposalId)).map((m) => m.toNumber())).to.be.deep.equal([
-            0, 22, 12,
-        ]);
+    it("getVoteSummary", async () => {
+        expect(
+            (await voteController.getVoteSummary(proposalData.proposalId)).map((m) => m.toNumber())
+        ).to.be.deep.equal([0, 22, 12]);
     });
 
     it("Increase time to end of vote + 10", async () => {
@@ -460,10 +460,10 @@ describe("Test for Vote - System Param - FundProposalFee / SystemProposalFee", (
         }
     });
 
-    it("getSummary", async () => {
-        expect((await voteController.getSummary(proposalData.proposalId)).map((m) => m.toNumber())).to.be.deep.equal([
-            0, 22, 12,
-        ]);
+    it("getVoteSummary", async () => {
+        expect(
+            (await voteController.getVoteSummary(proposalData.proposalId)).map((m) => m.toNumber())
+        ).to.be.deep.equal([0, 22, 12]);
     });
 
     it("Increase time to end of vote + 10", async () => {
