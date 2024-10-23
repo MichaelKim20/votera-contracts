@@ -1,0 +1,21 @@
+################################################################################
+##                             Network interface                              ##
+################################################################################
+server:
+  # Address to which we bind (default: 127.0.0.1)
+  address: "${HOST_IP}"
+  # Port on which we bind (default: 5050)
+  port: 5051
+
+################################################################################
+##                               Logging options                              ##
+################################################################################
+logging:
+  # Values: error, warn, info, http, verbose, debug, silly
+  level: http
+
+storage:
+  s3_region: "${S3_REGION}"
+  s3_access_key: "${S3_ACCESS_KEY}"
+  s3_secret_key: "${S3_SECRET_KEY}"
+  s3_bucket: "${S3_BUCKET}"
