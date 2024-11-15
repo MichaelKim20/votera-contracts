@@ -1,0 +1,100 @@
+import "@nomiclabs/hardhat-ethers";
+import axios from "axios";
+import { Config } from "../common/Config";
+import { logger } from "../common/Logger";
+import { ContractManager } from "../contract/ContractManager";
+import { Scheduler } from "./Scheduler";
+
+import { IValidatorData, ValidatorStorage } from "../storage/ValidatorStorage";
+
+import URI from "urijs";
+import { URL } from "url";
+
+/**
+ * Creates blocks at regular intervals and stores them in IPFS and databases.
+ */
+export class WatchScheduler extends Scheduler {
+    private _storage: ValidatorStorage;
+
+    constructor(expression: string) {
+        super(expression);
+        this._storage = new ValidatorStorage();
+    }
+
+    private _config: Config | undefined;
+
+    private get config(): Config {
+        if (this._config !== undefined) return this._config;
+        else {
+            logger.error("Config is not ready yet.");
+            process.exit(1);
+        }
+    }
+
+    private _contractManager: ContractManager | undefined;
+
+    private get contractManager(): ContractManager {
+        if (this._contractManager !== undefined) return this._contractManager;
+        else {
+            logger.error("ContractManager is not ready yet.");
+            process.exit(1);
+        }
+    }
+
+    public setOption(options: any) {
+        if (options) {
+            if (options.config && options.config instanceof Config) this._config = options.config;
+            if (options.contractManager && options.contractManager instanceof ContractManager)
+                this._contractManager = options.contractManager;
+        }
+    }
+
+    public async onStart() {
+        //
+    }
+
+    protected async work() {
+        try {
+            logger.info("WatchScheduler.work()");
+            await this.getValidators();
+        } catch (error) {
+            logger.error(`Failed to execute the WatchScheduler: ${error}`);
+        }
+    }
+
+    protected async getValidators(): Promise<void> {
+        try {
+            logger.info("WatchScheduler.getValidators()");
+            const client = axios.create();
+            const response = await client.get(
+                URI(this.config.setting.CLNodeURL)
+                    .directory("/eth/v1/beacon/states/head")
+                    .filename("validators")
+                    .toString()
+            );
+
+            const votes: IValidatorData[] = [];
+            const validators = response.data.data;
+            logger.info(`validators: ${validators.length}`);
+            for (const elem of validators) {
+                if (elem.status === "active_ongoing") {
+                    const validatorKey = elem.validator.pubkey;
+                    const voter = await this.contractManager.depositContract.voterOf(validatorKey);
+                    votes.push({
+                        voter,
+                        validatorKey,
+                    });
+                }
+            }
+            const changed = this._storage.createChangedValidators(votes);
+            logger.info(`added: ${changed.added.length}; removed: ${changed.removed.length}`);
+
+            // TODO 변경사항을 스마트컨트랙트에 기록하는 기능을 추가
+
+            this._storage.applyChangedValidators(changed);
+            logger.info(votes.length);
+        } catch (error) {
+            logger.error(`Failed to execute the WatchScheduler: ${error}`);
+        }
+    }
+}
