@@ -28,19 +28,19 @@ contract ParticipantManager is Initializable, OwnableUpgradeable, UUPSUpgradeabl
 
     /// @notice 유권자의 지갑주소를 제공한다.
     /// @param idx 배열의 순번
-    function getParticipant(uint256 idx) external view override returns (address) {
+    function getParticipant(uint256 idx) external view override returns (IParticipantStorage.ParticipantData memory) {
         return getParticipantStorage().getParticipant(idx);
     }
 
     /// @notice 새로운 유권자들을 추가한다
     /// @param items 유권자들의 지갑주소로 구성된 배열
-    function addParticipants(address[] calldata items) external override {
+    function addParticipants(IParticipantStorage.ParticipantData[] calldata items) external override {
         getParticipantStorage().addParticipants(items);
     }
 
     /// @notice 새로운 유권자를 추가한다
     /// @param item 유권자의 지갑주소
-    function addParticipant(address item) external override {
+    function addParticipant(IParticipantStorage.ParticipantData calldata item) external override {
         getParticipantStorage().addParticipant(item);
     }
 
@@ -54,5 +54,17 @@ contract ParticipantManager is Initializable, OwnableUpgradeable, UUPSUpgradeabl
     /// @param item 유권자의 지갑주소
     function removeParticipant(address item) external override {
         getParticipantStorage().removeParticipant(item);
+    }
+
+    /// @notice 검증자 키에 대응하는 지갑주소를 리턴한다
+    /// @param validatorKey 검증자의 키
+    function voterOf(bytes calldata validatorKey) external view override returns (address) {
+        return getParticipantStorage().voterOf(validatorKey);
+    }
+
+    /// @notice 지갑주소에 대응하는 검증자키를 리턴한다
+    /// @param voter 지갑주소
+    function validatorKeyOf(address voter) external view override returns (bytes memory) {
+        return getParticipantStorage().validatorKeyOf(voter);
     }
 }

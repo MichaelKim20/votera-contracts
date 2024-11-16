@@ -3,6 +3,7 @@ pragma solidity ^0.8.2;
 
 import "../storage/IVoteStorage.sol";
 import "../component/IComponent.sol";
+import { IParticipantStorage } from "../storage/IParticipantStorage.sol";
 
 /// @notice 투표 대한 프론트엔드에서 필요한 최소한의 기능을 정의합니다
 interface IVoteController {

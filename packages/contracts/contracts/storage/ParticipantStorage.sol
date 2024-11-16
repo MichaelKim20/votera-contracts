@@ -15,11 +15,14 @@ import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 
 /// @notice 유권자에 대한 정보를 저장하는데 필요한 기능을 제공한다.
 contract ParticipantStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Component, IParticipantStorage {
-    address[] private _participants;
+    ParticipantData[] private _participants;
     mapping(address => uint256) private _indexes;
 
-    event AddedParticipant(address addr);
-    event RemovedParticipant(address addr);
+    mapping(address => bytes) private _toValidatorKeys;
+    mapping(bytes => address) private _toVoter;
+
+    event AddedParticipant(address voter, bytes validatorKey);
+    event RemovedParticipant(address voter);
 
     /// @notice 초기화 한다
     /// @param addr AddressStorage 의 주소
@@ -35,35 +38,46 @@ contract ParticipantStorage is Initializable, OwnableUpgradeable, UUPSUpgradeabl
         require(_msgSender() == owner(), "Unauthorized access");
     }
 
+    function voterOf(bytes calldata validatorKey) external view override returns (address) {
+        return _toVoter[validatorKey];
+    }
+
+    function validatorKeyOf(address voter) external view override returns (bytes memory) {
+        return _toValidatorKeys[voter];
+    }
+
     /// @notice 유권자의 지갑주소를 제공한다.
     /// @param idx 배열의 순번
-    function getParticipant(uint256 idx) external view override returns (address) {
+    function getParticipant(uint256 idx) external view override returns (ParticipantData memory) {
         require(idx < _participants.length, "1114");
         return _participants[idx];
     }
 
     /// @notice 새로운 유권자들을 추가한다
     /// @param items 유권자들의 지갑주소로 구성된 배열
-    function addParticipants(address[] calldata items) external override onlyParticipantManager {
+    function addParticipants(ParticipantData[] calldata items) external override onlyParticipantManager {
         for (uint256 idx = 0; idx < items.length; idx++) {
-            if (items[idx] != address(0x0)) _addParticipant(items[idx]);
+            if (items[idx].voter != address(0x0)) _addParticipant(items[idx]);
         }
     }
 
     /// @notice 새로운 유권자를 추가한다
     /// @param item 유권자의 지갑주소
-    function addParticipant(address item) external override onlyParticipantManager {
-        require(item != address(0x0), "1105");
+    function addParticipant(ParticipantData calldata item) external override onlyParticipantManager {
+        require(item.voter != address(0x0), "1105");
         _addParticipant(item);
     }
 
-    function _addParticipant(address item) internal {
-        uint256 idx = _indexes[item];
-        if (idx >= _participants.length || _participants[idx] != item) {
+    function _addParticipant(ParticipantData calldata item) internal {
+        uint256 idx = _indexes[item.voter];
+        if (idx >= _participants.length || _participants[idx].voter != item.voter) {
             _participants.push(item);
-            _indexes[item] = _participants.length - 1;
+            _indexes[item.voter] = _participants.length - 1;
 
-            emit AddedParticipant(item);
+            _toValidatorKeys[item.voter] = item.validatorKey;
+            _toVoter[item.validatorKey] = item.voter;
+
+            emit AddedParticipant(item.voter, item.validatorKey);
         }
     }
 
@@ -84,12 +98,12 @@ contract ParticipantStorage is Initializable, OwnableUpgradeable, UUPSUpgradeabl
 
     function _removeParticipant(address item) internal {
         uint256 idx = _indexes[item];
-        if (idx < _participants.length && _participants[idx] == item) {
+        if (idx < _participants.length && _participants[idx].voter == item) {
             if (_participants.length > 0) {
                 uint256 lastIdx = _participants.length - 1;
-                address lastKey = _participants[lastIdx];
+                ParticipantData memory lastKey = _participants[lastIdx];
                 _participants[idx] = _participants[lastIdx];
-                _indexes[lastKey] = idx;
+                _indexes[lastKey.voter] = idx;
             }
             _participants.pop();
 
@@ -110,7 +124,7 @@ contract ParticipantStorage is Initializable, OwnableUpgradeable, UUPSUpgradeabl
         uint256 startIndex,
         uint256 endIndex,
         IComponent.SortType sortType
-    ) external view override returns (address[] memory) {
+    ) external view override returns (ParticipantData[] memory) {
         uint256 length = _participants.length;
         uint256 first;
         uint256 last;
@@ -121,7 +135,7 @@ contract ParticipantStorage is Initializable, OwnableUpgradeable, UUPSUpgradeabl
             first = (endIndex <= length - 1) ? endIndex : length;
             last = (startIndex <= length) ? startIndex : length;
         }
-        address[] memory res = new address[](last - first);
+        ParticipantData[] memory res = new ParticipantData[](last - first);
         for (uint256 idx = first; idx < last; idx++) {
             res[idx - first] = _participants[sortType == SortType.ASC ? idx : _participants.length - idx - 1];
         }
@@ -152,8 +166,8 @@ contract ParticipantStorage is Initializable, OwnableUpgradeable, UUPSUpgradeabl
         package.proposalId = proposalId;
         package.participants = new address[](_participants.length);
         for (uint i = 0; i < _participants.length; i++) {
-            package.participants[i] = _participants[i];
-            package.exists[_participants[i]] = true;
+            package.participants[i] = _participants[i].voter;
+            package.exists[_participants[i].voter] = true;
         }
     }
 

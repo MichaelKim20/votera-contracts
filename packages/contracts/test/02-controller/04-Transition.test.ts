@@ -74,9 +74,12 @@ describe("Test for Transition", () => {
     });
 
     it("addParticipant", async () => {
-        await participantManager
-            .connect(deployments.accounts.owner)
-            .addParticipants(deployments.accounts.voters.map((m) => m.address));
+        const size = 24;
+        for (let idx = 0; idx < deployments.accounts.validators.length; idx += size) {
+            await participantManager
+                .connect(deployments.accounts.owner)
+                .addParticipants(deployments.accounts.validators.slice(idx, idx + size));
+        }
     });
 
     it("createProposal", async () => {

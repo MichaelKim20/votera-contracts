@@ -60,8 +60,8 @@ describe("Test for VoteStorage", () => {
     });
 
     it("addParticipant", async () => {
-        for (const voter of deployments.accounts.voters)
-            await participantStorage.connect(deployments.accounts.owner).addParticipant(voter.address);
+        for (const validator of deployments.accounts.validators)
+            await participantStorage.connect(deployments.accounts.owner).addParticipant(validator);
     });
 
     it("checkParticipant", async () => {

@@ -38,84 +38,126 @@ describe("Test for ParticipantStorage", () => {
 
     it("addParticipant - fail", async () => {
         await expect(
-            participantStorage
-                .connect(deployments.accounts.users[0])
-                .addParticipant(deployments.accounts.voters[0].address)
+            participantStorage.connect(deployments.accounts.users[0]).addParticipant(deployments.accounts.validators[0])
         ).to.be.revertedWith("1061");
     });
 
     it("addParticipant", async () => {
         await expect(
-            participantStorage
-                .connect(deployments.accounts.owner)
-                .addParticipant(deployments.accounts.voters[0].address)
+            participantStorage.connect(deployments.accounts.owner).addParticipant(deployments.accounts.validators[0])
         )
             .to.be.emit(participantStorage, "AddedParticipant")
             .withNamedArgs({
-                addr: deployments.accounts.voters[0].address,
+                voter: deployments.accounts.validators[0].voter,
+                validatorKey: deployments.accounts.validators[0].validatorKey,
             });
         expect(await participantStorage.getLength()).to.be.equal(1);
+        expect(await participantStorage.voterOf(deployments.accounts.validators[0].validatorKey)).to.be.equal(
+            deployments.accounts.validators[0].voter
+        );
+        expect(await participantStorage.validatorKeyOf(deployments.accounts.validators[0].voter)).to.be.equal(
+            deployments.accounts.validators[0].validatorKey
+        );
 
         await expect(
-            participantStorage
-                .connect(deployments.accounts.owner)
-                .addParticipant(deployments.accounts.voters[1].address)
+            participantStorage.connect(deployments.accounts.owner).addParticipant(deployments.accounts.validators[1])
         )
             .to.be.emit(participantStorage, "AddedParticipant")
             .withNamedArgs({
-                addr: deployments.accounts.voters[1].address,
+                voter: deployments.accounts.validators[1].voter,
+                validatorKey: deployments.accounts.validators[1].validatorKey,
             });
         expect(await participantStorage.getLength()).to.be.equal(2);
+        expect(await participantStorage.voterOf(deployments.accounts.validators[1].validatorKey)).to.be.equal(
+            deployments.accounts.validators[1].voter
+        );
+        expect(await participantStorage.validatorKeyOf(deployments.accounts.validators[1].voter)).to.be.equal(
+            deployments.accounts.validators[1].validatorKey
+        );
 
         await expect(
             await participantStorage
                 .connect(deployments.accounts.owner)
-                .addParticipant(deployments.accounts.voters[2].address)
+                .addParticipant(deployments.accounts.validators[2])
         )
             .to.be.emit(participantStorage, "AddedParticipant")
             .withNamedArgs({
-                addr: deployments.accounts.voters[2].address,
+                voter: deployments.accounts.validators[2].voter,
+                validatorKey: deployments.accounts.validators[2].validatorKey,
             });
         expect(await participantStorage.getLength()).to.be.equal(3);
+        expect(await participantStorage.voterOf(deployments.accounts.validators[2].validatorKey)).to.be.equal(
+            deployments.accounts.validators[2].voter
+        );
+        expect(await participantStorage.validatorKeyOf(deployments.accounts.validators[2].voter)).to.be.equal(
+            deployments.accounts.validators[2].validatorKey
+        );
     });
 
     it("getParticipant", async () => {
-        expect(await participantStorage.getParticipant(0)).to.be.equal(deployments.accounts.voters[0].address);
-        expect(await participantStorage.getParticipant(1)).to.be.equal(deployments.accounts.voters[1].address);
-        expect(await participantStorage.getParticipant(2)).to.be.equal(deployments.accounts.voters[2].address);
+        expect(await participantStorage.getParticipant(0)).to.be.deep.equal([
+            deployments.accounts.validators[0].voter,
+            deployments.accounts.validators[0].validatorKey,
+        ]);
+        expect(await participantStorage.getParticipant(1)).to.be.deep.equal([
+            deployments.accounts.validators[1].voter,
+            deployments.accounts.validators[1].validatorKey,
+        ]);
+        expect(await participantStorage.getParticipant(2)).to.be.deep.equal([
+            deployments.accounts.validators[2].voter,
+            deployments.accounts.validators[2].validatorKey,
+        ]);
         await expect(participantStorage.getParticipant(3)).to.be.revertedWith("1114");
         await expect(participantStorage.getParticipant(4)).to.be.revertedWith("1114");
     });
 
     it("getParticipantList", async () => {
-        expect(await participantStorage.getParticipantList(0, 1, SortType.ASC)).to.be.deep.equal([
-            deployments.accounts.voters[0].address,
-        ]);
-        expect(await participantStorage.getParticipantList(0, 2, SortType.ASC)).to.be.deep.equal([
-            deployments.accounts.voters[0].address,
-            deployments.accounts.voters[1].address,
-        ]);
-        expect(await participantStorage.getParticipantList(1, 3, SortType.ASC)).to.be.deep.equal([
-            deployments.accounts.voters[1].address,
-            deployments.accounts.voters[2].address,
-        ]);
-        expect(await participantStorage.getParticipantList(0, 3, SortType.ASC)).to.be.deep.equal([
-            deployments.accounts.voters[0].address,
-            deployments.accounts.voters[1].address,
-            deployments.accounts.voters[2].address,
-        ]);
-        expect(await participantStorage.getParticipantList(0, 4, SortType.ASC)).to.be.deep.equal([
-            deployments.accounts.voters[0].address,
-            deployments.accounts.voters[1].address,
-            deployments.accounts.voters[2].address,
-        ]);
+        const expects1 = [deployments.accounts.validators[0]];
+        expect(await participantStorage.getParticipantList(0, 1, SortType.ASC)).to.be.deep.equal(
+            expects1.map((m) => {
+                return [m.voter, m.validatorKey];
+            })
+        );
+
+        const expects2 = [deployments.accounts.validators[0], deployments.accounts.validators[1]];
+        expect(await participantStorage.getParticipantList(0, 2, SortType.ASC)).to.be.deep.equal(
+            expects2.map((m) => {
+                return [m.voter, m.validatorKey];
+            })
+        );
+        const expects3 = [deployments.accounts.validators[1], deployments.accounts.validators[2]];
+        expect(await participantStorage.getParticipantList(1, 3, SortType.ASC)).to.be.deep.equal(
+            expects3.map((m) => {
+                return [m.voter, m.validatorKey];
+            })
+        );
+        const expects4 = [
+            deployments.accounts.validators[0],
+            deployments.accounts.validators[1],
+            deployments.accounts.validators[2],
+        ];
+        expect(await participantStorage.getParticipantList(0, 3, SortType.ASC)).to.be.deep.equal(
+            expects4.map((m) => {
+                return [m.voter, m.validatorKey];
+            })
+        );
+        const expects5 = [
+            deployments.accounts.validators[0],
+            deployments.accounts.validators[1],
+            deployments.accounts.validators[2],
+        ];
+        expect(await participantStorage.getParticipantList(0, 4, SortType.ASC)).to.be.deep.equal(
+            expects5.map((m) => {
+                return [m.voter, m.validatorKey];
+            })
+        );
     });
 
     it("removeParticipant - fail", async () => {
         await expect(
             participantStorage
                 .connect(deployments.accounts.users[0])
-                .removeParticipant(deployments.accounts.voters[0].address)
+                .removeParticipant(deployments.accounts.validators[0].voter)
         ).to.be.revertedWith("1061");
     });
 
@@ -123,33 +165,33 @@ describe("Test for ParticipantStorage", () => {
         await expect(
             participantStorage
                 .connect(deployments.accounts.owner)
-                .removeParticipant(deployments.accounts.voters[0].address)
+                .removeParticipant(deployments.accounts.validators[0].voter)
         )
             .to.be.emit(participantStorage, "RemovedParticipant")
             .withNamedArgs({
-                addr: deployments.accounts.voters[0].address,
+                voter: deployments.accounts.voters[0].address,
             });
         expect(await participantStorage.getLength()).to.be.equal(2);
 
         await expect(
             participantStorage
                 .connect(deployments.accounts.owner)
-                .removeParticipant(deployments.accounts.voters[1].address)
+                .removeParticipant(deployments.accounts.validators[1].voter)
         )
             .to.be.emit(participantStorage, "RemovedParticipant")
             .withNamedArgs({
-                addr: deployments.accounts.voters[1].address,
+                voter: deployments.accounts.voters[1].address,
             });
         expect(await participantStorage.getLength()).to.be.equal(1);
 
         await expect(
             participantStorage
                 .connect(deployments.accounts.owner)
-                .removeParticipant(deployments.accounts.voters[2].address)
+                .removeParticipant(deployments.accounts.validators[2].voter)
         )
             .to.be.emit(participantStorage, "RemovedParticipant")
             .withNamedArgs({
-                addr: deployments.accounts.voters[2].address,
+                voter: deployments.accounts.voters[2].address,
             });
         expect(await participantStorage.getLength()).to.be.equal(0);
     });
@@ -160,19 +202,13 @@ describe("Test for ParticipantStorage", () => {
     });
 
     it("createParticipant", async () => {
-        await participantStorage
-            .connect(deployments.accounts.owner)
-            .addParticipant(deployments.accounts.voters[3].address);
+        await participantStorage.connect(deployments.accounts.owner).addParticipant(deployments.accounts.validators[3]);
         expect(await participantStorage.getLength()).to.be.equal(1);
 
-        await participantStorage
-            .connect(deployments.accounts.owner)
-            .addParticipant(deployments.accounts.voters[4].address);
+        await participantStorage.connect(deployments.accounts.owner).addParticipant(deployments.accounts.validators[4]);
         expect(await participantStorage.getLength()).to.be.equal(2);
 
-        await participantStorage
-            .connect(deployments.accounts.owner)
-            .addParticipant(deployments.accounts.voters[5].address);
+        await participantStorage.connect(deployments.accounts.owner).addParticipant(deployments.accounts.validators[5]);
         expect(await participantStorage.getLength()).to.be.equal(3);
 
         await participantStorage.connect(deployments.accounts.owner).createParticipant(proposalId);
@@ -184,42 +220,47 @@ describe("Test for ParticipantStorage", () => {
     });
 
     it("getVoterByIndex", async () => {
-        expect(await participantStorage.getVoterByIndex(proposalId, 0, SortType.ASC)).to.be.equal(
-            deployments.accounts.voters[3].address
+        expect(await participantStorage.getVoterByIndex(proposalId, 0, SortType.ASC)).to.be.deep.equal(
+            deployments.accounts.validators[3].voter
         );
-        expect(await participantStorage.getVoterByIndex(proposalId, 1, SortType.ASC)).to.be.equal(
-            deployments.accounts.voters[4].address
+        expect(await participantStorage.getVoterByIndex(proposalId, 1, SortType.ASC)).to.be.deep.equal(
+            deployments.accounts.validators[4].voter
         );
-        expect(await participantStorage.getVoterByIndex(proposalId, 2, SortType.ASC)).to.be.equal(
-            deployments.accounts.voters[5].address
+        expect(await participantStorage.getVoterByIndex(proposalId, 2, SortType.ASC)).to.be.deep.equal(
+            deployments.accounts.validators[5].voter
         );
         await expect(participantStorage.getVoterByIndex(proposalId, 3, SortType.ASC)).to.be.revertedWith("1114");
     });
 
     it("getVoterList", async () => {
         expect(await participantStorage.getVoterList(proposalId, 0, 1, SortType.ASC)).to.be.deep.equal([
-            deployments.accounts.voters[3].address,
+            deployments.accounts.validators[3].voter,
         ]);
+
         expect(await participantStorage.getVoterList(proposalId, 0, 2, SortType.ASC)).to.be.deep.equal([
-            deployments.accounts.voters[3].address,
-            deployments.accounts.voters[4].address,
+            deployments.accounts.validators[3].voter,
+            deployments.accounts.validators[4].voter,
         ]);
+
         expect(await participantStorage.getVoterList(proposalId, 1, 2, SortType.ASC)).to.be.deep.equal([
-            deployments.accounts.voters[4].address,
+            deployments.accounts.validators[4].voter,
         ]);
+
         expect(await participantStorage.getVoterList(proposalId, 1, 3, SortType.ASC)).to.be.deep.equal([
-            deployments.accounts.voters[4].address,
-            deployments.accounts.voters[5].address,
+            deployments.accounts.validators[4].voter,
+            deployments.accounts.validators[5].voter,
         ]);
+
         expect(await participantStorage.getVoterList(proposalId, 0, 3, SortType.ASC)).to.be.deep.equal([
-            deployments.accounts.voters[3].address,
-            deployments.accounts.voters[4].address,
-            deployments.accounts.voters[5].address,
+            deployments.accounts.validators[3].voter,
+            deployments.accounts.validators[4].voter,
+            deployments.accounts.validators[5].voter,
         ]);
+
         expect(await participantStorage.getVoterList(proposalId, 0, 4, SortType.ASC)).to.be.deep.equal([
-            deployments.accounts.voters[3].address,
-            deployments.accounts.voters[4].address,
-            deployments.accounts.voters[5].address,
+            deployments.accounts.validators[3].voter,
+            deployments.accounts.validators[4].voter,
+            deployments.accounts.validators[5].voter,
         ]);
     });
 

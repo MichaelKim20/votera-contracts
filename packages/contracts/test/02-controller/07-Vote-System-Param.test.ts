@@ -70,9 +70,12 @@ describe("Test for Vote - System Param - VoteCost", () => {
     });
 
     it("addParticipant", async () => {
-        await participantManager
-            .connect(deployments.accounts.owner)
-            .addParticipants(deployments.accounts.voters.map((m) => m.address));
+        const size = 24;
+        for (let idx = 0; idx < deployments.accounts.validators.length; idx += size) {
+            await participantManager
+                .connect(deployments.accounts.owner)
+                .addParticipants(deployments.accounts.validators.slice(idx, idx + size));
+        }
     });
 
     it("createProposal", async () => {
@@ -186,9 +189,12 @@ describe("Test for Vote - System Param - AssessmentAverage / AssessmentIndividua
     });
 
     it("addParticipant", async () => {
-        await participantManager
-            .connect(deployments.accounts.owner)
-            .addParticipants(deployments.accounts.voters.map((m) => m.address));
+        const size = 24;
+        for (let idx = 0; idx < deployments.accounts.validators.length; idx += size) {
+            await participantManager
+                .connect(deployments.accounts.owner)
+                .addParticipants(deployments.accounts.validators.slice(idx, idx + size));
+        }
     });
 
     it("createProposal", async () => {
@@ -305,9 +311,12 @@ describe("Test for Vote - System Param - VoteQuorumFactor / ApprovalDiffPercent"
     });
 
     it("addParticipant", async () => {
-        await participantManager
-            .connect(deployments.accounts.owner)
-            .addParticipants(deployments.accounts.voters.map((m) => m.address));
+        const size = 24;
+        for (let idx = 0; idx < deployments.accounts.validators.length; idx += size) {
+            await participantManager
+                .connect(deployments.accounts.owner)
+                .addParticipants(deployments.accounts.validators.slice(idx, idx + size));
+        }
     });
 
     it("createProposal", async () => {
@@ -424,9 +433,12 @@ describe("Test for Vote - System Param - FundProposalFee / SystemProposalFee", (
     });
 
     it("addParticipant", async () => {
-        await participantManager
-            .connect(deployments.accounts.owner)
-            .addParticipants(deployments.accounts.voters.map((m) => m.address));
+        const size = 24;
+        for (let idx = 0; idx < deployments.accounts.validators.length; idx += size) {
+            await participantManager
+                .connect(deployments.accounts.owner)
+                .addParticipants(deployments.accounts.validators.slice(idx, idx + size));
+        }
     });
 
     it("createProposal", async () => {

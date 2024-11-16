@@ -50,8 +50,12 @@ describe("Test for VoteController", () => {
     });
 
     it("addParticipant", async () => {
-        for (const voter of deployments.accounts.voters)
-            await participantManager.connect(deployments.accounts.owner).addParticipant(voter.address);
+        const size = 24;
+        for (let idx = 0; idx < deployments.accounts.validators.length; idx += size) {
+            await participantManager
+                .connect(deployments.accounts.owner)
+                .addParticipants(deployments.accounts.validators.slice(idx, idx + size));
+        }
     });
 
     it("createProposal", async () => {

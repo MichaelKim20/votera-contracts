@@ -5,17 +5,26 @@ import "../component/IComponent.sol";
 
 /// @notice 유권자에 대한 정보를 저장하는데 필요한 기능을 정의합니다.
 interface IParticipantStorage {
+    struct ParticipantData {
+        address voter;
+        bytes validatorKey;
+    }
+
+    function voterOf(bytes calldata validatorKey) external view returns (address);
+
+    function validatorKeyOf(address voter) external view returns (bytes memory);
+
     /// @notice 유권자의 지갑주소를 제공한다.
     /// @param idx 배열의 순번
-    function getParticipant(uint256 idx) external view returns (address);
+    function getParticipant(uint256 idx) external view returns (ParticipantData memory);
 
     /// @notice 새로운 유권자들을 추가한다
     /// @param items 유권자들의 지갑주소로 구성된 배열
-    function addParticipants(address[] calldata items) external;
+    function addParticipants(ParticipantData[] calldata items) external;
 
     /// @notice 새로운 유권자를 추가한다
     /// @param item 유권자의 지갑주소
-    function addParticipant(address item) external;
+    function addParticipant(ParticipantData calldata item) external;
 
     /// @notice 기존 유권자들을 제거한다
     /// @param items 유권자들의 지갑주소로 구성된 배열
@@ -36,7 +45,7 @@ interface IParticipantStorage {
         uint256 startIndex,
         uint256 endIndex,
         IComponent.SortType sortType
-    ) external view returns (address[] memory);
+    ) external view returns (ParticipantData[] memory);
 
     /// @notice 사용가능한 제안아이디인지 확인해 준다
     /// @param proposalId 제안아이디
