@@ -2,6 +2,7 @@ import "@nomiclabs/hardhat-ethers";
 import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 import { HardhatAccount } from "../../src/HardhatAccount";
+import { Amount, BOACoin } from "../../src/utils/Amount";
 import {
     AddressStorage,
     AssessmentController,
@@ -14,10 +15,9 @@ import {
     ParticipantStorage,
     ProposalStorage,
     ReceptionController,
-    VoteStorage,
     VoteController,
+    VoteStorage,
 } from "../../typechain-types";
-import { Amount, BOACoin } from "../../src/utils/Amount";
 
 import { BaseContract, Wallet } from "ethers";
 import { ethers, upgrades } from "hardhat";
@@ -36,10 +36,16 @@ interface IDeployedContract {
     contract: BaseContract;
 }
 
+interface IParticipantData {
+    voter: string;
+    validatorKey: string;
+}
+
 export interface IAccount {
     deployer: Wallet;
     owner: Wallet;
     voters: Wallet[];
+    validators: IParticipantData[];
 }
 
 type FnDeployer = (accounts: IAccount, deployment: Deployments) => Promise<any>;
@@ -60,13 +66,14 @@ export class Deployments {
 
         const raws = HardhatAccount.keys.map((m) => new Wallet(m, ethers.provider));
         const [deployer, owner, user01, user02, user03, user04, user05, user06, user07, user08, user09, user10] = raws;
-        const voters: any = JSON.parse(fs.readFileSync("./deploy/devnet/votes.json", "utf8")).map(
-            (m: { privateKey: string }) => m.privateKey
-        );
+        const voters: any = JSON.parse(fs.readFileSync("./deploy/devnet/votes.json", "utf8"));
         this.accounts = {
             deployer,
             owner,
             voters: voters.map((m: string) => new Wallet(m, ethers.provider)),
+            validators: voters.map((m: any) => {
+                return { voter: m.address, validatorKey: m.validatorKey };
+            }),
         };
     }
 
@@ -397,9 +404,14 @@ async function addParticipant(accounts: IAccount, deployment: Deployments) {
     console.log(`Add Participant...`);
     const participantManager = deployment.getContract("ParticipantManager") as ParticipantManager;
     if (participantManager !== undefined) {
-        await (
-            await participantManager.connect(accounts.owner).addParticipants(accounts.voters.map((m) => m.address))
-        ).wait();
+        const size = 24;
+        for (let idx = 0; idx < accounts.validators.length; idx += size) {
+            await (
+                await participantManager
+                    .connect(accounts.owner)
+                    .addParticipants(accounts.validators.slice(idx, idx + size))
+            ).wait();
+        }
     }
 }
 
