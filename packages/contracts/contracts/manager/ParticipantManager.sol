@@ -56,6 +56,23 @@ contract ParticipantManager is Initializable, OwnableUpgradeable, UUPSUpgradeabl
         getParticipantStorage().removeParticipant(item);
     }
 
+    /// @notice 전체 유권자의 갯수를 제공한다
+    function getLength() external view override returns (uint256) {
+        return getParticipantStorage().getLength();
+    }
+
+    /// @notice 유권자들 중 지정된 범위에 존재하는 유권자들을 제공한다
+    /// @param startIndex 시작 인덱스
+    /// @param endIndex 마지막 인덱스
+    /// @param sortType 정렬방식
+    function getParticipantList(
+        uint256 startIndex,
+        uint256 endIndex,
+        IComponent.SortType sortType
+    ) external view override returns (IParticipantStorage.ParticipantData[] memory) {
+        return getParticipantStorage().getParticipantList(startIndex, endIndex, sortType);
+    }
+
     /// @notice 검증자 키에 대응하는 지갑주소를 리턴한다
     /// @param validatorKey 검증자의 키
     function voterOf(bytes calldata validatorKey) external view override returns (address) {

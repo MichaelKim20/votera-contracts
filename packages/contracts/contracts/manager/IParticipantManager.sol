@@ -32,4 +32,17 @@ interface IParticipantManager {
     /// @notice 지갑주소에 대응하는 검증자키를 리턴한다
     /// @param voter 지갑주소
     function validatorKeyOf(address voter) external view returns (bytes memory);
+
+    /// @notice 전체 유권자의 갯수를 제공한다
+    function getLength() external view returns (uint256);
+
+    /// @notice 유권자들 중 지정된 범위에 존재하는 유권자들을 제공한다
+    /// @param startIndex 시작 인덱스
+    /// @param endIndex 마지막 인덱스
+    /// @param sortType 정렬방식
+    function getParticipantList(
+        uint256 startIndex,
+        uint256 endIndex,
+        IComponent.SortType sortType
+    ) external view returns (IParticipantStorage.ParticipantData[] memory);
 }
