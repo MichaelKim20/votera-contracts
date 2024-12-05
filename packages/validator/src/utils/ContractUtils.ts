@@ -2,7 +2,6 @@ import { Signer } from "@ethersproject/abstract-signer";
 import { verifyMessage } from "@ethersproject/wallet";
 
 export class ContractUtils {
-
     public static StringToBuffer(hex: string): Buffer {
         const start = hex.substring(0, 2) === "0x" ? 2 : 0;
         return Buffer.from(hex.substring(start), "hex");
@@ -28,5 +27,11 @@ export class ContractUtils {
             return false;
         }
         return res.toLowerCase() === address.toLowerCase();
+    }
+
+    public static delay(interval: number): Promise<void> {
+        return new Promise<void>((resolve, _) => {
+            setTimeout(resolve, interval);
+        });
     }
 }

@@ -17,7 +17,8 @@
         "start:testnet": "NODE_ENV=production hardhat run src/main.ts --network testnet",
         "start:devnet": "NODE_ENV=production hardhat run src/main.ts --network devnet",
         "formatting:check": "prettier '**/*.{json,sol,ts,js,md}' -c",
-        "formatting:write": "prettier '**/*.{json,sol,ts,js,md}' --write"
+        "formatting:write": "prettier '**/*.{json,sol,ts,js,md}' --write",
+        "test:FakerAPIServer": "TESTING=true hardhat test test/FakerAPIServer.test.ts"
     },
     "repository": {
         "type": "git",
