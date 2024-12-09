@@ -73,7 +73,7 @@ describe("Test for Vote - System Param - VoteCost", () => {
         const size = 24;
         for (let idx = 0; idx < deployments.accounts.validators.length; idx += size) {
             await participantManager
-                .connect(deployments.accounts.owner)
+                .connect(deployments.accounts.deployer)
                 .addParticipants(deployments.accounts.validators.slice(idx, idx + size));
         }
     });
@@ -192,7 +192,7 @@ describe("Test for Vote - System Param - AssessmentAverage / AssessmentIndividua
         const size = 24;
         for (let idx = 0; idx < deployments.accounts.validators.length; idx += size) {
             await participantManager
-                .connect(deployments.accounts.owner)
+                .connect(deployments.accounts.deployer)
                 .addParticipants(deployments.accounts.validators.slice(idx, idx + size));
         }
     });
@@ -314,7 +314,7 @@ describe("Test for Vote - System Param - VoteQuorumFactor / ApprovalDiffPercent"
         const size = 24;
         for (let idx = 0; idx < deployments.accounts.validators.length; idx += size) {
             await participantManager
-                .connect(deployments.accounts.owner)
+                .connect(deployments.accounts.deployer)
                 .addParticipants(deployments.accounts.validators.slice(idx, idx + size));
         }
     });
@@ -436,7 +436,7 @@ describe("Test for Vote - System Param - FundProposalFee / SystemProposalFee", (
         const size = 24;
         for (let idx = 0; idx < deployments.accounts.validators.length; idx += size) {
             await participantManager
-                .connect(deployments.accounts.owner)
+                .connect(deployments.accounts.deployer)
                 .addParticipants(deployments.accounts.validators.slice(idx, idx + size));
         }
     });

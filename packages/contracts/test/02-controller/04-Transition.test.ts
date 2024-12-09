@@ -77,7 +77,7 @@ describe("Test for Transition", () => {
         const size = 24;
         for (let idx = 0; idx < deployments.accounts.validators.length; idx += size) {
             await participantManager
-                .connect(deployments.accounts.owner)
+                .connect(deployments.accounts.deployer)
                 .addParticipants(deployments.accounts.validators.slice(idx, idx + size));
         }
     });

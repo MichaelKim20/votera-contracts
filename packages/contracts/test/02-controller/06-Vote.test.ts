@@ -78,7 +78,7 @@ describe("Test for Vote - No Ballot", () => {
         const size = 24;
         for (let idx = 0; idx < deployments.accounts.validators.length; idx += size) {
             await participantManager
-                .connect(deployments.accounts.owner)
+                .connect(deployments.accounts.deployer)
                 .addParticipants(deployments.accounts.validators.slice(idx, idx + size));
         }
     });
@@ -200,7 +200,7 @@ describe("Test for Vote - INVALID_QUORUM", () => {
         const size = 24;
         for (let idx = 0; idx < deployments.accounts.validators.length; idx += size) {
             await participantManager
-                .connect(deployments.accounts.owner)
+                .connect(deployments.accounts.deployer)
                 .addParticipants(deployments.accounts.validators.slice(idx, idx + size));
         }
     });
@@ -331,7 +331,7 @@ describe("Test for Vote - REJECTED", () => {
         const size = 24;
         for (let idx = 0; idx < deployments.accounts.validators.length; idx += size) {
             await participantManager
-                .connect(deployments.accounts.owner)
+                .connect(deployments.accounts.deployer)
                 .addParticipants(deployments.accounts.validators.slice(idx, idx + size));
         }
     });
@@ -476,7 +476,7 @@ describe("Test for Vote - APPROVED", () => {
         const size = 24;
         for (let idx = 0; idx < deployments.accounts.validators.length; idx += size) {
             await participantManager
-                .connect(deployments.accounts.owner)
+                .connect(deployments.accounts.deployer)
                 .addParticipants(deployments.accounts.validators.slice(idx, idx + size));
         }
     });

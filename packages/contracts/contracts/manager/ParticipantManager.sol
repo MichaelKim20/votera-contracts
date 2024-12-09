@@ -34,25 +34,25 @@ contract ParticipantManager is Initializable, OwnableUpgradeable, UUPSUpgradeabl
 
     /// @notice 새로운 유권자들을 추가한다
     /// @param items 유권자들의 지갑주소로 구성된 배열
-    function addParticipants(IParticipantStorage.ParticipantData[] calldata items) external override {
+    function addParticipants(IParticipantStorage.ParticipantData[] calldata items) external override onlyOwner {
         getParticipantStorage().addParticipants(items);
     }
 
     /// @notice 새로운 유권자를 추가한다
     /// @param item 유권자의 지갑주소
-    function addParticipant(IParticipantStorage.ParticipantData calldata item) external override {
+    function addParticipant(IParticipantStorage.ParticipantData calldata item) external override onlyOwner {
         getParticipantStorage().addParticipant(item);
     }
 
     /// @notice 기존 유권자들을 제거한다
     /// @param items 유권자들의 지갑주소로 구성된 배열
-    function removeParticipants(address[] calldata items) external override {
+    function removeParticipants(address[] calldata items) external override onlyOwner {
         getParticipantStorage().removeParticipants(items);
     }
 
     /// @notice 기존 유권자를 제거한다
     /// @param item 유권자의 지갑주소
-    function removeParticipant(address item) external override {
+    function removeParticipant(address item) external override onlyOwner {
         getParticipantStorage().removeParticipant(item);
     }
 

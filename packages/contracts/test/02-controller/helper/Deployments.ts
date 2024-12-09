@@ -14,8 +14,8 @@ import {
     ParticipantStorage,
     ProposalStorage,
     ReceptionController,
-    VoteStorage,
     VoteController,
+    VoteStorage,
 } from "../../../typechain-types";
 
 import { BaseContract, Wallet } from "ethers";
