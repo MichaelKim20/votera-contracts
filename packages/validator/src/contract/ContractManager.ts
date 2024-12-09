@@ -39,6 +39,6 @@ export class ContractManager {
 
         const factory2 = await hre.ethers.getContractFactory("ParticipantManager");
         this._participantManager = factory2.attach(this.config.contracts.participantAddress);
-        logger.info(`Deposit Contract: ${this._participantManager.address}`);
+        logger.info(`ParticipantManager Contract: ${this._participantManager.address}`);
     }
 }

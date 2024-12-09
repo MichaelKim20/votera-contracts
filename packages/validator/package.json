@@ -18,7 +18,8 @@
         "start:devnet": "NODE_ENV=production hardhat run src/main.ts --network devnet",
         "formatting:check": "prettier '**/*.{json,sol,ts,js,md}' -c",
         "formatting:write": "prettier '**/*.{json,sol,ts,js,md}' --write",
-        "test:FakerAPIServer": "TESTING=true hardhat test test/FakerAPIServer.test.ts"
+        "test:01-FakerAPIServer": "hardhat test test/01-FakerAPIServer.test.ts",
+        "test:02-Worker": "hardhat test test/02-Worker.test.ts"
     },
     "repository": {
         "type": "git",
@@ -88,7 +89,7 @@
         "typechain": "^8.1.0",
         "typescript": "^4.5.5",
         "urijs": "^1.19.7",
-        "votera-contracts": "1.0.8",
+        "votera-contracts": "1.0.9",
         "winston": "^3.3.3",
         "yaml-env-defaults": "^1.1.3"
     }

@@ -8,7 +8,6 @@ import { Scheduler } from "./Scheduler";
 import { IValidatorData, ValidatorStorage } from "../storage/ValidatorStorage";
 
 import URI from "urijs";
-import { URL } from "url";
 
 /**
  * Creates blocks at regular intervals and stores them in IPFS and databases.
@@ -55,7 +54,7 @@ export class WatchScheduler extends Scheduler {
 
     protected async work() {
         try {
-            logger.info("WatchScheduler.work()");
+            // logger.info("WatchScheduler.work()");
             await this.getValidators();
         } catch (error) {
             logger.error(`Failed to execute the WatchScheduler: ${error}`);
@@ -64,7 +63,7 @@ export class WatchScheduler extends Scheduler {
 
     protected async getValidators(): Promise<void> {
         try {
-            logger.info("WatchScheduler.getValidators()");
+            // logger.info("WatchScheduler.getValidators()");
             const client = axios.create();
             const response = await client.get(
                 URI(this.config.setting.CLNodeURL)
@@ -75,7 +74,7 @@ export class WatchScheduler extends Scheduler {
 
             const votes: IValidatorData[] = [];
             const validators = response.data.data;
-            logger.info(`validators: ${validators.length}`);
+            // logger.info(`validators: ${validators.length}`);
             for (const elem of validators) {
                 if (elem.status === "active_ongoing") {
                     const validatorKey = elem.validator.pubkey;
@@ -86,13 +85,26 @@ export class WatchScheduler extends Scheduler {
                     });
                 }
             }
-            const changed = this._storage.createChangedValidators(votes);
-            logger.info(`added: ${changed.added.length}; removed: ${changed.removed.length}`);
 
-            // TODO 변경사항을 스마트컨트랙트에 기록하는 기능을 추가
+            const changed = this._storage.createChangedValidators(votes);
+            // logger.info(`added: ${changed.added.length}; removed: ${changed.removed.length}`);
+            if (changed.added.length > 0) {
+                const size = 24;
+                for (let idx = 0; idx < changed.added.length; idx += size) {
+                    await this.contractManager.participantManager.addParticipants(changed.added.slice(idx, idx + size));
+                }
+            }
+            if (changed.removed.length > 0) {
+                const size = 24;
+                for (let idx = 0; idx < changed.removed.length; idx += size) {
+                    await this.contractManager.participantManager.removeParticipants(
+                        changed.removed.slice(idx, idx + size).map((m) => m.voter)
+                    );
+                }
+            }
 
             this._storage.applyChangedValidators(changed);
-            logger.info(votes.length);
+            // logger.info(votes.length);
         } catch (error) {
             logger.error(`Failed to execute the WatchScheduler: ${error}`);
         }

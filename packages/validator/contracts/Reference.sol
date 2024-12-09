@@ -3,5 +3,23 @@
 pragma solidity 0.8.16;
 
 import "bosagora-deposit-contract/contracts/DepositContract.sol";
-import "votera-contracts/contracts/manager/IParticipantManager.sol";
+
+import "commons-budget-contract/contracts/IIssuedContract.sol";
+import "commons-budget-contract/contracts/IssuedContract.sol";
+
+import "votera-contracts/contracts/component/AddressStorage.sol";
+import "votera-contracts/contracts/component/Component.sol";
+
+import "votera-contracts/contracts/controller/AssessmentController.sol";
+import "votera-contracts/contracts/controller/ReceptionController.sol";
+import "votera-contracts/contracts/controller/VoteController.sol";
+
+import "votera-contracts/contracts/manager/BudgetManager.sol";
+import "votera-contracts/contracts/manager/ExecutionManager.sol";
 import "votera-contracts/contracts/manager/ParticipantManager.sol";
+
+import "votera-contracts/contracts/storage/AssessmentStorage.sol";
+import "votera-contracts/contracts/storage/ParamStorage.sol";
+import "votera-contracts/contracts/storage/ParticipantStorage.sol";
+import "votera-contracts/contracts/storage/ProposalStorage.sol";
+import "votera-contracts/contracts/storage/VoteStorage.sol";
