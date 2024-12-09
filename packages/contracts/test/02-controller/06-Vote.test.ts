@@ -48,7 +48,7 @@ describe("Test for Vote - No Ballot", () => {
 
     const proposalData = {
         proposalType: ProposalType.FUND,
-        proposer: deployments.accounts.users[0].address,
+        proposer: deployments.accounts.voters[0].address,
         title: "proposal1",
         description: "This is a sample proposal.\nFor more information, please refer to the document",
         proposalId: ContractUtils.getRandomId(),
@@ -86,7 +86,7 @@ describe("Test for Vote - No Ballot", () => {
     it("createProposal", async () => {
         const fee = proposalData.fundAmount.div(1000);
         await expect(
-            receptionController.connect(deployments.accounts.users[0]).createProposal(proposalData, { value: fee })
+            receptionController.connect(deployments.accounts.voters[0]).createProposal(proposalData, { value: fee })
         )
             .to.be.emit(proposalStorage, "UpdatedProposalStates")
             .withNamedArgs({ proposalId: proposalData.proposalId, states: ProposalStates.OPENED })
@@ -170,7 +170,7 @@ describe("Test for Vote - INVALID_QUORUM", () => {
 
     const proposalData = {
         proposalType: ProposalType.FUND,
-        proposer: deployments.accounts.users[0].address,
+        proposer: deployments.accounts.voters[0].address,
         title: "proposal1",
         description: "This is a sample proposal.\nFor more information, please refer to the document",
         proposalId: ContractUtils.getRandomId(),
@@ -208,7 +208,7 @@ describe("Test for Vote - INVALID_QUORUM", () => {
     it("createProposal", async () => {
         const fee = proposalData.fundAmount.div(1000);
         await expect(
-            receptionController.connect(deployments.accounts.users[0]).createProposal(proposalData, { value: fee })
+            receptionController.connect(deployments.accounts.voters[0]).createProposal(proposalData, { value: fee })
         )
             .to.be.emit(proposalStorage, "UpdatedProposalStates")
             .withNamedArgs({ proposalId: proposalData.proposalId, states: ProposalStates.OPENED })
@@ -301,7 +301,7 @@ describe("Test for Vote - REJECTED", () => {
 
     const proposalData = {
         proposalType: ProposalType.FUND,
-        proposer: deployments.accounts.users[0].address,
+        proposer: deployments.accounts.voters[0].address,
         title: "proposal1",
         description: "This is a sample proposal.\nFor more information, please refer to the document",
         proposalId: ContractUtils.getRandomId(),
@@ -339,7 +339,7 @@ describe("Test for Vote - REJECTED", () => {
     it("createProposal", async () => {
         const fee = proposalData.fundAmount.div(1000);
         await expect(
-            receptionController.connect(deployments.accounts.users[0]).createProposal(proposalData, { value: fee })
+            receptionController.connect(deployments.accounts.voters[0]).createProposal(proposalData, { value: fee })
         )
             .to.be.emit(proposalStorage, "UpdatedProposalStates")
             .withNamedArgs({ proposalId: proposalData.proposalId, states: ProposalStates.OPENED })
@@ -440,13 +440,13 @@ describe("Test for Vote - APPROVED", () => {
     let paramStorage: ParamStorage;
     let assessmentStorage: AssessmentStorage;
     let proposalStorage: ProposalStorage;
-    let BudgetManager: BudgetManager;
+    let budgetManager: BudgetManager;
     let endAssessTimeStamp: number;
     let endVoteTimeStamp: number;
 
     const proposalData = {
         proposalType: ProposalType.FUND,
-        proposer: deployments.accounts.users[0].address,
+        proposer: deployments.accounts.voters[0].address,
         title: "proposal1",
         description: "This is a sample proposal.\nFor more information, please refer to the document",
         proposalId: ContractUtils.getRandomId(),
@@ -467,7 +467,7 @@ describe("Test for Vote - APPROVED", () => {
         paramStorage = deployments.getContract("ParamStorage") as ParamStorage;
         assessmentStorage = deployments.getContract("AssessmentStorage") as AssessmentStorage;
         proposalStorage = deployments.getContract("ProposalStorage") as ProposalStorage;
-        BudgetManager = deployments.getContract("BudgetManager") as BudgetManager;
+        budgetManager = deployments.getContract("BudgetManager") as BudgetManager;
 
         expect(await receptionController.getLength()).to.be.equal(0);
     });
@@ -484,7 +484,7 @@ describe("Test for Vote - APPROVED", () => {
     it("createProposal", async () => {
         const fee = proposalData.fundAmount.div(1000);
         await expect(
-            receptionController.connect(deployments.accounts.users[0]).createProposal(proposalData, { value: fee })
+            receptionController.connect(deployments.accounts.voters[0]).createProposal(proposalData, { value: fee })
         )
             .to.be.emit(proposalStorage, "UpdatedProposalStates")
             .withNamedArgs({ proposalId: proposalData.proposalId, states: ProposalStates.OPENED })
@@ -527,7 +527,7 @@ describe("Test for Vote - APPROVED", () => {
         await expect(receptionController.transition(proposalData.proposalId))
             .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
             .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.VOTE })
-            .emit(BudgetManager, "SentVoteCost")
+            .emit(budgetManager, "SentVoteCost")
             .withNamedArgs({
                 proposalId: proposalData.proposalId,
                 amount: voteCost,

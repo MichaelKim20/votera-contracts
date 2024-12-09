@@ -49,6 +49,7 @@ contract ReceptionController is Initializable, OwnableUpgradeable, UUPSUpgradeab
             appropriateFee = (data.fundAmount * value.value) / value.multiple;
         }
         require(msg.value >= appropriateFee, "1201");
+        require(getParticipantStorage().isParticipant(msg.sender), "1202");
         payable(address(getIssuedContract())).transfer(msg.value);
         IProposalStorage.ProposalCreateData memory createData;
         createData.proposalType = data.proposalType;

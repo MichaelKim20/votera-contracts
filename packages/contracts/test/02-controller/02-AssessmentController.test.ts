@@ -60,7 +60,7 @@ describe("Test for AssessmentController", () => {
     it("createProposal", async () => {
         const fee = proposalCreateData.fundAmount.div(1000);
         await receptionController
-            .connect(deployments.accounts.owner)
+            .connect(deployments.accounts.voters[0])
             .createProposal(proposalCreateData, { value: fee });
         expect(await receptionController.isAvailableProposalId(proposalCreateData.proposalId)).to.be.equal(false);
     });

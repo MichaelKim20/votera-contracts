@@ -46,7 +46,7 @@ describe("Test for Transition", () => {
 
     const proposalData = {
         proposalType: ProposalType.FUND,
-        proposer: deployments.accounts.users[0].address,
+        proposer: deployments.accounts.voters[0].address,
         title: "proposal1",
         description: "This is a sample proposal.\nFor more information, please refer to the document",
         proposalId: ContractUtils.getRandomId(),
@@ -85,7 +85,7 @@ describe("Test for Transition", () => {
     it("createProposal", async () => {
         const fee = proposalData.fundAmount.div(1000);
         await expect(
-            receptionController.connect(deployments.accounts.users[0]).createProposal(proposalData, { value: fee })
+            receptionController.connect(deployments.accounts.voters[0]).createProposal(proposalData, { value: fee })
         )
             .to.be.emit(proposalStorage, "UpdatedProposalStates")
             .withNamedArgs({ proposalId: proposalData.proposalId, states: ProposalStates.OPENED })
@@ -243,8 +243,8 @@ describe("Test for Transition", () => {
 
     it("execution", async () => {
         expect(await executionManager.canBeWithdrawn(proposalData.proposalId)).to.be.equal(true);
-        const balance1 = await ethers.provider.getBalance(deployments.accounts.users[0].address);
-        await expect(executionManager.connect(deployments.accounts.users[0]).execute(proposalData.proposalId))
+        const balance1 = await ethers.provider.getBalance(deployments.accounts.voters[0].address);
+        await expect(executionManager.connect(deployments.accounts.voters[0]).execute(proposalData.proposalId))
             .to.be.emit(budgetManager, "Withdrawn")
             .withNamedArgs({
                 proposalId: proposalData.proposalId,
@@ -253,7 +253,7 @@ describe("Test for Transition", () => {
             })
             .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
             .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.FINISHED });
-        const balance2 = await ethers.provider.getBalance(deployments.accounts.users[0].address);
+        const balance2 = await ethers.provider.getBalance(deployments.accounts.voters[0].address);
         expect(balance1.add(proposalData.fundAmount).sub(balance2).toNumber()).to.be.below(1e18);
     });
 

@@ -46,6 +46,15 @@ contract ParticipantStorage is Initializable, OwnableUpgradeable, UUPSUpgradeabl
         return _toValidatorKeys[voter];
     }
 
+    function isParticipant(address voter) external view override returns (bool) {
+        uint256 idx = _indexes[voter];
+        if (idx >= _participants.length || _participants[idx].voter != voter) {
+            return false;
+        } else {
+            return true;
+        }
+    }
+
     /// @notice 유권자의 지갑주소를 제공한다.
     /// @param idx 배열의 순번
     function getParticipant(uint256 idx) external view override returns (ParticipantData memory) {

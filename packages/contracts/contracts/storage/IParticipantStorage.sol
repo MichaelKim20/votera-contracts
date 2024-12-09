@@ -14,6 +14,8 @@ interface IParticipantStorage {
 
     function validatorKeyOf(address voter) external view returns (bytes memory);
 
+    function isParticipant(address voter) external view returns (bool);
+
     /// @notice 유권자의 지갑주소를 제공한다.
     /// @param idx 배열의 순번
     function getParticipant(uint256 idx) external view returns (ParticipantData memory);

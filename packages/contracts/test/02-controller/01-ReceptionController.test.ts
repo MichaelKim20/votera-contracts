@@ -5,7 +5,7 @@ import "@openzeppelin/hardhat-upgrades";
 import { ProposalType, SortType, SystemProposalType } from "../../src/types";
 import { Amount, BOACoin } from "../../src/utils/Amount";
 import { ContractUtils } from "../../src/utils/ContractUtils";
-import { BudgetManager, IssuedContract, ReceptionController } from "../../typechain-types";
+import { BudgetManager, IssuedContract, ParticipantManager, ReceptionController } from "../../typechain-types";
 import { Deployments } from "./helper/Deployments";
 
 import { BigNumber } from "@ethersproject/bignumber";
@@ -20,6 +20,7 @@ describe("Test for ReceptionController - Business proposal ", () => {
     let receptionController: ReceptionController;
     let budgetManager: BudgetManager;
     let issuedContract: IssuedContract;
+    let participantManager: ParticipantManager;
     const proposalCreateData = [
         {
             proposalType: ProposalType.FUND,
@@ -67,6 +68,7 @@ describe("Test for ReceptionController - Business proposal ", () => {
         receptionController = deployments.getContract("ReceptionController") as ReceptionController;
         budgetManager = deployments.getContract("BudgetManager") as BudgetManager;
         issuedContract = deployments.getContract("IssuedContract") as IssuedContract;
+        participantManager = deployments.getContract("ParticipantManager") as ParticipantManager;
         expect(await receptionController.getLength()).to.be.equal(0);
     });
 
@@ -74,11 +76,20 @@ describe("Test for ReceptionController - Business proposal ", () => {
         expect(await receptionController.isAvailableProposalId(proposalCreateData[0].proposalId)).to.be.equal(true);
     });
 
+    it("addParticipant", async () => {
+        const size = 24;
+        for (let idx = 0; idx < deployments.accounts.validators.length; idx += size) {
+            await participantManager
+                .connect(deployments.accounts.owner)
+                .addParticipants(deployments.accounts.validators.slice(idx, idx + size));
+        }
+    });
+
     it("createProposal - insufficient", async () => {
         const fee = proposalCreateData[0].fundAmount.div(1000).sub(BOACoin.make(1).value);
         await expect(
             receptionController
-                .connect(deployments.accounts.owner)
+                .connect(deployments.accounts.voters[0])
                 .createProposal(proposalCreateData[0], { value: fee })
         ).to.be.revertedWith("1201");
     });
@@ -88,7 +99,7 @@ describe("Test for ReceptionController - Business proposal ", () => {
 
         const fee = proposalCreateData[0].fundAmount.div(1000);
         await receptionController
-            .connect(deployments.accounts.owner)
+            .connect(deployments.accounts.voters[0])
             .createProposal(proposalCreateData[0], { value: fee });
         expect(await receptionController.isAvailableProposalId(proposalCreateData[0].proposalId)).to.be.equal(false);
 
@@ -124,12 +135,12 @@ describe("Test for ReceptionController - Business proposal ", () => {
     it("createProposal others", async () => {
         const fee1 = proposalCreateData[1].fundAmount.div(1000);
         await receptionController
-            .connect(deployments.accounts.owner)
+            .connect(deployments.accounts.voters[0])
             .createProposal(proposalCreateData[1], { value: fee1 });
         expect(await receptionController.isAvailableProposalId(proposalCreateData[1].proposalId)).to.be.equal(false);
         const fee2 = proposalCreateData[2].fundAmount.div(1000);
         await receptionController
-            .connect(deployments.accounts.owner)
+            .connect(deployments.accounts.voters[0])
             .createProposal(proposalCreateData[2], { value: fee2 });
         expect(await receptionController.isAvailableProposalId(proposalCreateData[2].proposalId)).to.be.equal(false);
     });
@@ -167,6 +178,7 @@ describe("Test for ReceptionController - System proposal ", () => {
     let receptionController: ReceptionController;
     let budgetManager: BudgetManager;
     let issuedContract: IssuedContract;
+    let participantManager: ParticipantManager;
     const proposalCreateData = [
         {
             proposalType: ProposalType.SYSTEM,
@@ -214,6 +226,7 @@ describe("Test for ReceptionController - System proposal ", () => {
         receptionController = deployments.getContract("ReceptionController") as ReceptionController;
         budgetManager = deployments.getContract("BudgetManager") as BudgetManager;
         issuedContract = deployments.getContract("IssuedContract") as IssuedContract;
+        participantManager = deployments.getContract("ParticipantManager") as ParticipantManager;
 
         expect(await receptionController.getLength()).to.be.equal(0);
     });
@@ -222,11 +235,20 @@ describe("Test for ReceptionController - System proposal ", () => {
         expect(await receptionController.isAvailableProposalId(proposalCreateData[0].proposalId)).to.be.equal(true);
     });
 
+    it("addParticipant", async () => {
+        const size = 24;
+        for (let idx = 0; idx < deployments.accounts.validators.length; idx += size) {
+            await participantManager
+                .connect(deployments.accounts.owner)
+                .addParticipants(deployments.accounts.validators.slice(idx, idx + size));
+        }
+    });
+
     it("createProposal - insufficient", async () => {
         const fee = BOACoin.make(99).value;
         await expect(
             receptionController
-                .connect(deployments.accounts.owner)
+                .connect(deployments.accounts.voters[0])
                 .createProposal(proposalCreateData[0], { value: fee })
         ).to.be.revertedWith("1201");
     });
@@ -236,12 +258,13 @@ describe("Test for ReceptionController - System proposal ", () => {
 
         const fee = BOACoin.make(100).value;
         await receptionController
-            .connect(deployments.accounts.owner)
+            .connect(deployments.accounts.voters[0])
             .createProposal(proposalCreateData[0], { value: fee });
         expect(await receptionController.isAvailableProposalId(proposalCreateData[0].proposalId)).to.be.equal(false);
 
+        const voteCost = BOACoin.make(0.005).value.mul(deployments.accounts.voters.length);
         const balance2 = await ethers.provider.getBalance(issuedContract.address);
-        expect(balance2).to.be.equal(balance1.add(fee));
+        expect(balance2).to.be.equal(balance1.add(fee).sub(voteCost));
         const balance3 = await ethers.provider.getBalance(budgetManager.address);
         expect(balance3).to.be.equal(BigNumber.from(0));
     });
@@ -272,12 +295,12 @@ describe("Test for ReceptionController - System proposal ", () => {
     it("createProposal others", async () => {
         const fee1 = BOACoin.make(100).value;
         await receptionController
-            .connect(deployments.accounts.owner)
+            .connect(deployments.accounts.voters[0])
             .createProposal(proposalCreateData[1], { value: fee1 });
         expect(await receptionController.isAvailableProposalId(proposalCreateData[1].proposalId)).to.be.equal(false);
         const fee2 = BOACoin.make(100).value;
         await receptionController
-            .connect(deployments.accounts.owner)
+            .connect(deployments.accounts.voters[0])
             .createProposal(proposalCreateData[2], { value: fee2 });
         expect(await receptionController.isAvailableProposalId(proposalCreateData[2].proposalId)).to.be.equal(false);
     });

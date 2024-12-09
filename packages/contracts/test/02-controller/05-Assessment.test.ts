@@ -33,7 +33,7 @@ describe("Test for Assessment - No Ballot", () => {
 
     const proposalData = {
         proposalType: ProposalType.FUND,
-        proposer: deployments.accounts.users[0].address,
+        proposer: deployments.accounts.voters[0].address,
         title: "proposal1",
         description: "This is a sample proposal.\nFor more information, please refer to the document",
         proposalId: ContractUtils.getRandomId(),
@@ -68,7 +68,7 @@ describe("Test for Assessment - No Ballot", () => {
     it("createProposal", async () => {
         const fee = proposalData.fundAmount.div(1000);
         await expect(
-            receptionController.connect(deployments.accounts.users[0]).createProposal(proposalData, { value: fee })
+            receptionController.connect(deployments.accounts.voters[0]).createProposal(proposalData, { value: fee })
         )
             .to.be.emit(proposalStorage, "UpdatedProposalStates")
             .withNamedArgs({ proposalId: proposalData.proposalId, states: ProposalStates.OPENED })
@@ -107,7 +107,7 @@ describe("Test for Assessment - Rejected", () => {
 
     const proposalData = {
         proposalType: ProposalType.FUND,
-        proposer: deployments.accounts.users[0].address,
+        proposer: deployments.accounts.voters[0].address,
         title: "proposal1",
         description: "This is a sample proposal.\nFor more information, please refer to the document",
         proposalId: ContractUtils.getRandomId(),
@@ -142,7 +142,7 @@ describe("Test for Assessment - Rejected", () => {
     it("createProposal", async () => {
         const fee = proposalData.fundAmount.div(1000);
         await expect(
-            receptionController.connect(deployments.accounts.users[0]).createProposal(proposalData, { value: fee })
+            receptionController.connect(deployments.accounts.voters[0]).createProposal(proposalData, { value: fee })
         )
             .to.be.emit(proposalStorage, "UpdatedProposalStates")
             .withNamedArgs({ proposalId: proposalData.proposalId, states: ProposalStates.OPENED })
@@ -203,7 +203,7 @@ describe("Test for Assessment - Approved", () => {
 
     const proposalData = {
         proposalType: ProposalType.FUND,
-        proposer: deployments.accounts.users[0].address,
+        proposer: deployments.accounts.voters[0].address,
         title: "proposal1",
         description: "This is a sample proposal.\nFor more information, please refer to the document",
         proposalId: ContractUtils.getRandomId(),
@@ -238,7 +238,7 @@ describe("Test for Assessment - Approved", () => {
     it("createProposal", async () => {
         const fee = proposalData.fundAmount.div(1000);
         await expect(
-            receptionController.connect(deployments.accounts.users[0]).createProposal(proposalData, { value: fee })
+            receptionController.connect(deployments.accounts.voters[0]).createProposal(proposalData, { value: fee })
         )
             .to.be.emit(proposalStorage, "UpdatedProposalStates")
             .withNamedArgs({ proposalId: proposalData.proposalId, states: ProposalStates.OPENED })

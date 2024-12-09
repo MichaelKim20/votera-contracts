@@ -23,7 +23,7 @@ describe("Test for VoteController", () => {
     const proposalCreateData = [
         {
             proposalType: ProposalType.SYSTEM,
-            proposer: deployments.accounts.users[0].address,
+            proposer: deployments.accounts.voters[0].address,
             title: "proposal1",
             description: "This is a sample proposal.\nFor more information, please refer to the document",
             proposalId: ContractUtils.getRandomId(),
@@ -62,7 +62,7 @@ describe("Test for VoteController", () => {
         const fee = proposalCreateData[0].fundAmount.div(1000);
         expect(await receptionController.isAvailableProposalId(proposalCreateData[0].proposalId)).to.be.equal(true);
         await receptionController
-            .connect(deployments.accounts.owner)
+            .connect(deployments.accounts.voters[0])
             .createProposal(proposalCreateData[0], { value: fee });
         expect(await receptionController.isAvailableProposalId(proposalCreateData[0].proposalId)).to.be.equal(false);
     });
