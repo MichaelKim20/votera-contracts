@@ -63,6 +63,23 @@ export class WatchScheduler extends Scheduler {
 
     protected async getValidators(): Promise<void> {
         try {
+            const count = (await this.contractManager.participantManager.getLength()).toNumber();
+            const size = 10;
+            const validatorsOnContract: IValidatorData[] = [];
+            for (let idx = 0; idx < count; idx += size) {
+                const list = await this.contractManager.participantManager.getParticipantList(idx, idx + size, 0);
+                validatorsOnContract.push(
+                    ...list.map((m) => {
+                        return { voter: m.voter, validatorKey: m.validatorKey };
+                    })
+                );
+            }
+            // logger.info("validatorsOnContract");
+            // for (const m of validatorsOnContract) {
+            //     logger.info(`voter: ${m.voter}, validatorKey: ${m.validatorKey}`);
+            // }
+            this._storage.update(validatorsOnContract);
+
             // logger.info("WatchScheduler.getValidators()");
             const client = axios.create();
             const response = await client.get(

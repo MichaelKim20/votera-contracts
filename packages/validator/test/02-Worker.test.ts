@@ -98,8 +98,10 @@ describe("Test of Server", function () {
     });
 
     it("Add 1", async () => {
-        await depositContract.addValidatorInfo(voters[0].address, voters[0].validatorKey);
-        fakerAPI.addValidator(voters[0].validatorKey);
+        for (let idx = 0; idx < 10; idx++) {
+            await depositContract.addValidatorInfo(voters[idx].address, voters[idx].validatorKey);
+            fakerAPI.addValidator(voters[idx].validatorKey);
+        }
     });
 
     it("Waiting...", async () => {
@@ -107,19 +109,34 @@ describe("Test of Server", function () {
     });
 
     it("Check 1", async () => {
-        const length = await participantManagerContract.getLength();
-        const list = (await participantManagerContract.getParticipantList(0, length, 0)).map((m) => {
-            return { voter: m.voter, validatorKey: m.validatorKey };
-        });
-        const expected = voters.slice(0, 1).map((m) => {
-            return { voter: m.address, validatorKey: m.validatorKey };
-        });
+        const length = (await participantManagerContract.getLength()).toNumber();
+        const rawList = [];
+        for (let idx = 0; idx < length; idx += 10) {
+            rawList.push(...(await participantManagerContract.getParticipantList(idx, idx + 10, 0)));
+        }
+        const list = rawList
+            .map((m) => {
+                return { voter: m.voter, validatorKey: m.validatorKey };
+            })
+            .sort((a, b) => {
+                return a.voter.localeCompare(b.voter);
+            });
+        const expected = voters
+            .slice(0, 10)
+            .map((m) => {
+                return { voter: m.address, validatorKey: m.validatorKey };
+            })
+            .sort((a, b) => {
+                return a.voter.localeCompare(b.voter);
+            });
         assert.deepStrictEqual(list, expected);
     });
 
     it("Add 2", async () => {
-        await depositContract.addValidatorInfo(voters[1].address, voters[1].validatorKey);
-        fakerAPI.addValidator(voters[1].validatorKey);
+        for (let idx = 10; idx < 20; idx++) {
+            await depositContract.addValidatorInfo(voters[idx].address, voters[idx].validatorKey);
+            fakerAPI.addValidator(voters[idx].validatorKey);
+        }
     });
 
     it("Waiting...", async () => {
@@ -127,19 +144,34 @@ describe("Test of Server", function () {
     });
 
     it("Check 2", async () => {
-        const length = await participantManagerContract.getLength();
-        const list = (await participantManagerContract.getParticipantList(0, length, 0)).map((m) => {
-            return { voter: m.voter, validatorKey: m.validatorKey };
-        });
-        const expected = voters.slice(0, 2).map((m) => {
-            return { voter: m.address, validatorKey: m.validatorKey };
-        });
+        const length = (await participantManagerContract.getLength()).toNumber();
+        const rawList = [];
+        for (let idx = 0; idx < length; idx += 10) {
+            rawList.push(...(await participantManagerContract.getParticipantList(idx, idx + 10, 0)));
+        }
+        const list = rawList
+            .map((m) => {
+                return { voter: m.voter, validatorKey: m.validatorKey };
+            })
+            .sort((a, b) => {
+                return a.voter.localeCompare(b.voter);
+            });
+        const expected = voters
+            .slice(0, 20)
+            .map((m) => {
+                return { voter: m.address, validatorKey: m.validatorKey };
+            })
+            .sort((a, b) => {
+                return a.voter.localeCompare(b.voter);
+            });
         assert.deepStrictEqual(list, expected);
     });
 
     it("Add 3", async () => {
-        await depositContract.addValidatorInfo(voters[2].address, voters[2].validatorKey);
-        fakerAPI.addValidator(voters[2].validatorKey);
+        for (let idx = 20; idx < 30; idx++) {
+            await depositContract.addValidatorInfo(voters[idx].address, voters[idx].validatorKey);
+            fakerAPI.addValidator(voters[idx].validatorKey);
+        }
     });
 
     it("Waiting...", async () => {
@@ -147,18 +179,33 @@ describe("Test of Server", function () {
     });
 
     it("Check 3", async () => {
-        const length = await participantManagerContract.getLength();
-        const list = (await participantManagerContract.getParticipantList(0, length, 0)).map((m) => {
-            return { voter: m.voter, validatorKey: m.validatorKey };
-        });
-        const expected = voters.slice(0, 3).map((m) => {
-            return { voter: m.address, validatorKey: m.validatorKey };
-        });
+        const length = (await participantManagerContract.getLength()).toNumber();
+        const rawList = [];
+        for (let idx = 0; idx < length; idx += 10) {
+            rawList.push(...(await participantManagerContract.getParticipantList(idx, idx + 10, 0)));
+        }
+        const list = rawList
+            .map((m) => {
+                return { voter: m.voter, validatorKey: m.validatorKey };
+            })
+            .sort((a, b) => {
+                return a.voter.localeCompare(b.voter);
+            });
+        const expected = voters
+            .slice(0, 30)
+            .map((m) => {
+                return { voter: m.address, validatorKey: m.validatorKey };
+            })
+            .sort((a, b) => {
+                return a.voter.localeCompare(b.voter);
+            });
         assert.deepStrictEqual(list, expected);
     });
 
     it("Remove", async () => {
-        fakerAPI.removeValidator(voters[1].validatorKey);
+        for (let idx = 10; idx < 20; idx++) {
+            fakerAPI.removeValidator(voters[idx].validatorKey);
+        }
     });
 
     it("Waiting...", async () => {
@@ -166,13 +213,25 @@ describe("Test of Server", function () {
     });
 
     it("Check 4", async () => {
-        const length = await participantManagerContract.getLength();
-        const list = (await participantManagerContract.getParticipantList(0, length, 0)).map((m) => {
-            return { voter: m.voter, validatorKey: m.validatorKey };
-        });
-        const expected = [voters[0], voters[2]].map((m) => {
-            return { voter: m.address, validatorKey: m.validatorKey };
-        });
+        const length = (await participantManagerContract.getLength()).toNumber();
+        const rawList = [];
+        for (let idx = 0; idx < length; idx += 10) {
+            rawList.push(...(await participantManagerContract.getParticipantList(idx, idx + 10, 0)));
+        }
+        const list = rawList
+            .map((m) => {
+                return { voter: m.voter, validatorKey: m.validatorKey };
+            })
+            .sort((a, b) => {
+                return a.voter.localeCompare(b.voter);
+            });
+        const expected = [...voters.slice(0, 10), ...voters.slice(20, 30)]
+            .map((m) => {
+                return { voter: m.address, validatorKey: m.validatorKey };
+            })
+            .sort((a, b) => {
+                return a.voter.localeCompare(b.voter);
+            });
         assert.deepStrictEqual(list, expected);
     });
 });

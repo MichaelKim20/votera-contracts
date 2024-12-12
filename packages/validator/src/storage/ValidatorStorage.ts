@@ -15,6 +15,11 @@ export class ValidatorStorage {
         this.validators = [];
     }
 
+    public update(newValidators: IValidatorData[]) {
+        this.validators = [];
+        this.validators.push(...newValidators);
+    }
+
     public createChangedValidators(currents: IValidatorData[]): IChangedValidatorData {
         const added: IValidatorData[] = [];
         const removed: IValidatorData[] = [];
