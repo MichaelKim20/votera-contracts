@@ -166,7 +166,7 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
         require(getParticipantStorage().isVoter(proposalId, writer), "1113");
 
         IProposalStorage.ProposalData memory proposalData = getProposalStorage().getProposal(proposalId);
-        if (proposalData.period == IProposalStorage.ProposalPeriod.ASSESSMENT) {
+        if (proposalData.states == IProposalStorage.ProposalStates.OPENED) {
             _assessments[proposalId].comments.push(CommentData(message, writer, block.timestamp));
             emit PostComment(proposalId, writer, message);
         }
