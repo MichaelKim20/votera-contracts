@@ -1,6 +1,6 @@
 {
     "name": "votera-contracts",
-    "version": "1.0.11",
+    "version": "1.0.12",
     "description": "",
     "files": [
         "**/*.sol"
@@ -15,6 +15,7 @@
         "formatting:check": "prettier '**/*.{json,sol,ts,js,md}' -c",
         "formatting:write": "prettier '**/*.{json,sol,ts,js,md}' --write",
         "deploy:devnet": "hardhat run deploy/devnet/deploy.ts --network bosagora_devnet && ts-node scripts/backupDeployInfo.ts -- 3",
+        "deploy:testnet": "hardhat run deploy/testnet/deploy.ts --network bosagora_testnet && ts-node scripts/backupDeployInfo.ts -- 2",
         "test:01-ParticipantStorage": "hardhat test test/01-storages/01-ParticipantStorage.test.ts",
         "test:02-ProposalStorage": "hardhat test test/01-storages/02-ProposalStorage.test.ts",
         "test:03-AssessmentStorage": "hardhat test test/01-storages/03-AssessmentStorage.test.ts",
