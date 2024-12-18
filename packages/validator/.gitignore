@@ -141,3 +141,6 @@ artifacts
 /typechain-types/
 
 *.iml
+
+wallet/.testnet.wallet.env
+wallet/.testnet.wallet.env.enc

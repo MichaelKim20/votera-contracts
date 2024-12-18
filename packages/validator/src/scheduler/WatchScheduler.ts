@@ -54,7 +54,6 @@ export class WatchScheduler extends Scheduler {
 
     protected async work() {
         try {
-            // logger.info("WatchScheduler.work()");
             await this.getValidators();
         } catch (error) {
             logger.error(`Failed to execute the WatchScheduler: ${error}`);
@@ -91,7 +90,6 @@ export class WatchScheduler extends Scheduler {
 
             const votes: IValidatorData[] = [];
             const validators = response.data.data;
-            // logger.info(`validators: ${validators.length}`);
             for (const elem of validators) {
                 if (elem.status === "active_ongoing") {
                     const validatorKey = elem.validator.pubkey;
@@ -102,9 +100,12 @@ export class WatchScheduler extends Scheduler {
                     });
                 }
             }
+            logger.info(
+                `validators - saved : ${count} - load : ${validatorsOnContract.length} - active : ${votes.length} - total : ${validators.length}`
+            );
 
             const changed = this._storage.createChangedValidators(votes);
-            // logger.info(`added: ${changed.added.length}; removed: ${changed.removed.length}`);
+            logger.info(`added: ${changed.added.length}; removed: ${changed.removed.length}`);
             if (changed.added.length > 0) {
                 const size = 24;
                 for (let idx = 0; idx < changed.added.length; idx += size) {
@@ -121,7 +122,6 @@ export class WatchScheduler extends Scheduler {
             }
 
             this._storage.applyChangedValidators(changed);
-            // logger.info(votes.length);
         } catch (error) {
             logger.error(`Failed to execute the WatchScheduler: ${error}`);
         }

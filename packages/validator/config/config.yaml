@@ -22,7 +22,7 @@ scheduler:
   items:
     - name: watch
       enable: true
-      expression: "0 */1 * * * *"
+      expression: "* */1 * * * *"
 
 
 ################################################################################
@@ -37,4 +37,4 @@ contracts:
 ##                             Setting options                              ##
 ################################################################################
 setting:
-  CLNodeURL: "https://sync.mainnet.bosagora.org"
+  CLNodeURL: "https://sync.testnet.bosagora.org"
