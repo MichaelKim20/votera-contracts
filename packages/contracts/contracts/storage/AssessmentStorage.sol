@@ -18,9 +18,11 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
     bytes32[] private _keys;
     mapping(bytes32 => AssessmentData) private _assessments;
     uint32 public constant MAX_ASSESS_COUNT = 5;
+    uint256 public constant MAX_PAGE_SIZE = 50;
+    uint256 public constant MAX_COMMENT_LENGTH = 1000;
 
-    event PostScore(bytes32 proposalId, address voter, uint256[5] items);
-    event PostComment(bytes32 proposalId, address writer, string message);
+    event PostScore(bytes32 indexed proposalId, address indexed voter, uint256[5] items);
+    event PostComment(bytes32 indexed proposalId, address indexed writer, string message);
 
     /// @notice 초기화 한다
     /// @param addr AddressStorage 의 주소
@@ -76,32 +78,42 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
         address voter,
         uint256[5] calldata items
     ) external override onlyAssessmentController {
+        // 1. 기본 입력값 검증
         require(voter != address(0x0), "1105");
         require(_assessments[proposalId].proposalId == proposalId, "1101");
+        
+        // 2. 제안 상태 및 기간 검증
+        IProposalStorage.ProposalData memory proposalData = getProposalStorage().getProposal(proposalId);
+        require(proposalData.period == IProposalStorage.ProposalPeriod.ASSESSMENT, "1120");
+        
+        // 3. 투표자 자격 검증
         require(getParticipantStorage().isVoter(proposalId, voter), "1112");
+        
+        // 4. 점수 범위 검증
         for (uint256 idx = 0; idx < items.length; idx++) {
             require(items[idx] <= 10, "1115");
         }
-
-        IProposalStorage.ProposalData memory proposalData = getProposalStorage().getProposal(proposalId);
-        if (proposalData.period == IProposalStorage.ProposalPeriod.ASSESSMENT) {
-            ScoreData storage ballot = _assessments[proposalId].ballots[voter];
-            if (ballot.voter == voter) {
-                for (uint256 idx = 0; idx < _assessments[proposalId].ballots[voter].items.length; idx++) {
-                    _assessments[proposalId].summary[idx] -= _assessments[proposalId].ballots[voter].items[idx];
-                }
-            } else {
-                ballot.voter = voter;
-                _assessments[proposalId].keys.push(voter);
+        
+        // 상태 변경 로직
+        ScoreData storage ballot = _assessments[proposalId].ballots[voter];
+        bool isNewVoter = ballot.voter != voter;
+        
+        if (!isNewVoter) {
+            for (uint256 idx = 0; idx < ballot.items.length; idx++) {
+                _assessments[proposalId].summary[idx] -= ballot.items[idx];
             }
-            ballot.timestamp = block.timestamp;
-            for (uint256 idx = 0; idx < items.length; idx++) {
-                ballot.items[idx] = items[idx];
-                _assessments[proposalId].summary[idx] += items[idx];
-            }
-
-            emit PostScore(proposalId, voter, items);
+        } else {
+            ballot.voter = voter;
+            _assessments[proposalId].keys.push(voter);
         }
+        
+        ballot.timestamp = block.timestamp;
+        for (uint256 idx = 0; idx < items.length; idx++) {
+            ballot.items[idx] = items[idx];
+            _assessments[proposalId].summary[idx] += items[idx];
+        }
+        
+        emit PostScore(proposalId, voter, items);
     }
 
     /// @notice 사전평가의 값을 제공한다
@@ -124,22 +136,18 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
         uint256 endIndex,
         SortType sortType
     ) external view override returns (ScoreData[] memory) {
+        require(endIndex >= startIndex && endIndex - startIndex <= MAX_PAGE_SIZE, "1122");
         require(_assessments[proposalId].proposalId == proposalId, "1101");
-        uint256 length = _assessments[proposalId].keys.length;
-        uint256 first;
-        uint256 last;
-        if (startIndex <= endIndex) {
-            first = (startIndex <= length - 1) ? startIndex : length;
-            last = (endIndex <= length) ? endIndex : length;
-        } else {
-            first = (endIndex <= length - 1) ? endIndex : length;
-            last = (startIndex <= length) ? startIndex : length;
-        }
+
+        // storage 값을 한 번만 읽도록 수정
+        uint256 keysLength = _assessments[proposalId].keys.length;
+        uint256 first = (startIndex <= keysLength - 1) ? startIndex : keysLength;
+        uint256 last = (endIndex <= keysLength) ? endIndex : keysLength;
+
         ScoreData[] memory res = new ScoreData[](last - first);
         for (uint256 idx = first; idx < last; idx++) {
-            address voter = _assessments[proposalId].keys[
-                sortType == SortType.ASC ? idx : _assessments[proposalId].keys.length - idx - 1
-            ];
+            uint256 actualIndex = sortType == SortType.ASC ? idx : keysLength - idx - 1;
+            address voter = _assessments[proposalId].keys[actualIndex];
             res[idx - first] = _assessments[proposalId].ballots[voter];
         }
         return res;
@@ -164,15 +172,17 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
         require(writer != address(0x0), "1105");
         require(_assessments[proposalId].proposalId == proposalId, "1101");
         require(getParticipantStorage().isVoter(proposalId, writer), "1113");
+        require(bytes(message).length > 0 && bytes(message).length <= MAX_COMMENT_LENGTH, "1119");
 
-        IProposalStorage.ProposalData memory proposalData = getProposalStorage().getProposal(proposalId);
-        if (proposalData.states == IProposalStorage.ProposalStates.OPENED) {
-            _assessments[proposalId].comments.push(CommentData(message, writer, block.timestamp));
-            emit PostComment(proposalId, writer, message);
-        }
+        CommentData storage comment = _assessments[proposalId].comments.push();
+        comment.writer = writer;
+        comment.message = message;
+        comment.timestamp = block.timestamp;
+
+        emit PostComment(proposalId, writer, message);
     }
 
-    /// @notice 전체 게시글들 중 지정된 범위에 존재하는 게시글들을 제공한다
+    /// @notice 전체 게시글 중 지정된 범위에 존재하는 게시글들을 제공한다
     /// @param proposalId 제안아이디
     /// @param startIndex 시작 인덱스
     /// @param endIndex 마지막 인덱스
@@ -183,27 +193,23 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
         uint256 endIndex,
         SortType sortType
     ) external view override returns (CommentData[] memory) {
+        require(endIndex >= startIndex && endIndex - startIndex <= MAX_PAGE_SIZE, "1122");
         require(_assessments[proposalId].proposalId == proposalId, "1101");
-        uint256 length = _assessments[proposalId].comments.length;
-        uint256 first;
-        uint256 last;
-        if (startIndex <= endIndex) {
-            first = (startIndex <= length - 1) ? startIndex : length;
-            last = (endIndex <= length) ? endIndex : length;
-        } else {
-            first = (endIndex <= length - 1) ? endIndex : length;
-            last = (startIndex <= length) ? startIndex : length;
-        }
+
+        // storage 값을 한 번만 읽도록 수정
+        uint256 commentsLength = _assessments[proposalId].comments.length;
+        uint256 first = (startIndex <= commentsLength - 1) ? startIndex : commentsLength;
+        uint256 last = (endIndex <= commentsLength) ? endIndex : commentsLength;
+
         CommentData[] memory res = new CommentData[](last - first);
         for (uint256 idx = first; idx < last; idx++) {
-            res[idx - first] = _assessments[proposalId].comments[
-                sortType == SortType.ASC ? idx : _assessments[proposalId].comments.length - idx - 1
-            ];
+            uint256 actualIndex = sortType == SortType.ASC ? idx : commentsLength - idx - 1;
+            res[idx - first] = _assessments[proposalId].comments[actualIndex];
         }
         return res;
     }
 
-    /// @notice 전체 게시글의 갯수를 제공한다
+    /// @notice 전체 게시글 갯수를 제공한다
     /// @param proposalId 제안아이디
     function getCommentLength(bytes32 proposalId) external view override returns (uint256) {
         require(_assessments[proposalId].proposalId == proposalId, "1101");
@@ -215,13 +221,15 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
     function getAssessmentResult(
         bytes32 proposalId
     ) external view override returns (IProposalStorage.AssessmentResult) {
+        // ParamStorage 호출을 함수 시작 시 한 번만 수행하도록 수정
+        IParamStorage.ParamValue memory individualParamValue = getParamStorage().getAssessmentIndividual();
+        IParamStorage.ParamValue memory averageParamValue = getParamStorage().getAssessmentAverage();
+
         require(_assessments[proposalId].proposalId == proposalId, "1101");
         uint256[MAX_ASSESS_COUNT] memory summary = _assessments[proposalId].summary;
         uint256 length = _assessments[proposalId].keys.length;
 
         if (length == 0) return IProposalStorage.AssessmentResult.REJECTED;
-
-        IParamStorage.ParamValue memory individualParamValue = getParamStorage().getAssessmentIndividual();
 
         uint256 total = 0;
         bool passed = true;
@@ -233,7 +241,6 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
             }
         }
 
-        IParamStorage.ParamValue memory averageParamValue = getParamStorage().getAssessmentAverage();
         if ((passed) && (total < (averageParamValue.value * length * MAX_ASSESS_COUNT) / averageParamValue.multiple)) {
             passed = false;
         }
