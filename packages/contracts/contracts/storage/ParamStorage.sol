@@ -21,8 +21,14 @@ contract ParamStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Com
     /// @param addr AddressStorage 의 주소
     function initialize(address addr) external initializer {
         require(addr != address(0x0), "1001");
+        
+        // 재진입 방지를 위해 상태변수 초기화를 먼저 수행
+        __UUPSUpgradeable_init();
+        __Ownable_init_unchained();
+        
         addressStorage = AddressStorage(addr);
         addressStorage.setAddress(VoteraConst.PARAM_STORAGE_ID(), address(this));
+        
         _setParam("FundProposalFee", 1, 1000);
         _setParam("SystemProposalFee", 100e18, 1);
         _setParam("VoteQuorumFactor", 333333333, 1000000000);
@@ -30,8 +36,6 @@ contract ParamStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Com
         _setParam("VoteCost", 5e15, 1);
         _setParam("AssessmentAverage", 7, 1);
         _setParam("AssessmentIndividual", 5, 1);
-        __UUPSUpgradeable_init();
-        __Ownable_init_unchained();
     }
 
     function _authorizeUpgrade(address newImplementation) internal virtual override {
@@ -83,12 +87,27 @@ contract ParamStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Com
     /// @param proposalId 제안아이디
     function changeParams(bytes32 proposalId) external override onlyExecutionManager {
         IProposalStorage.ProposalData memory proposal = getProposalStorage().getProposal(proposalId);
-        require(proposal.states == IProposalStorage.ProposalStates.OPENED, "1114");
-        require(proposal.proposalType == IProposalStorage.ProposalType.SYSTEM, "1106");
-        require(proposal.systemType == IProposalStorage.SystemProposalType.PARAMETER, "1109");
-        require(proposal.period == IProposalStorage.ProposalPeriod.EXECUTION, "1107");
-        require(proposal.executionStates == IProposalStorage.ExecutionStates.NONE, "1108");
+        
+        // 상태 검증을 하나의 require문으로 통합하여 가스 최적화
+        require(
+            proposal.states == IProposalStorage.ProposalStates.OPENED &&
+            proposal.proposalType == IProposalStorage.ProposalType.SYSTEM &&
+            proposal.systemType == IProposalStorage.SystemProposalType.PARAMETER &&
+            proposal.period == IProposalStorage.ProposalPeriod.EXECUTION &&
+            proposal.executionStates == IProposalStorage.ExecutionStates.NONE,
+            "1124"
+        );
 
+        // params 배열의 길이 체크 추가
+        require(proposal.params.length > 0, "1123");
+        
+        // 반복문에서 상태변경 전에 유효성 검사 수행
+        for (uint256 idx = 0; idx < proposal.params.length; idx++) {
+            require(bytes(proposal.params[idx].name).length > 0, "1122");
+            require(proposal.params[idx].multiple > 0, "1125");
+        }
+        
+        // 검증이 완료된 후에 상태 변경 수행
         for (uint256 idx = 0; idx < proposal.params.length; idx++) {
             _setParam(proposal.params[idx].name, proposal.params[idx].value, proposal.params[idx].multiple);
         }
@@ -98,6 +117,9 @@ contract ParamStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Com
     }
 
     function _setParam(string memory name, uint256 value, uint256 multiple) internal {
+        require(bytes(name).length > 0, "1122");
+        require(multiple > 0, "1125");
+        
         params[name].value = value;
         params[name].multiple = multiple;
 

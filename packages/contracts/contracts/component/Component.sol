@@ -40,7 +40,7 @@ abstract contract Component is IComponent {
     }
 
     modifier onlyVoteController() {
-        require(msg.sender == addressStorage.getAddress(VoteraConst.VOTE_CONTROLLER_ID()), "1061");
+        require(msg.sender == addressStorage.getAddress(VoteraConst.VOTE_CONTROLLER_ID()), "1053");
         _;
     }
 
