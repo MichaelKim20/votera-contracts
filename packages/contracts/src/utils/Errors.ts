@@ -37,6 +37,18 @@ export class ResponseMessage {
         ["1303", "Voting is not complete."],
         ["1304", "Already withdrawn."],
         ["1305", "Only wallets with proposals can withdraw."],
+        ["2001", "Invalid IssuedContract address"],
+        ["2002", "Invalid assessment storage address"],
+        ["2003", "Invalid param storage address"],
+        ["2004", "Invalid participant storage address"],
+        ["2005", "Invalid proposal storage address"],
+        ["2006", "Invalid vote storage address"],
+        ["2007", "Invalid assessment controller address"],
+        ["2008", "Invalid reception controller address"],
+        ["2009", "Invalid vote controller address"],
+        ["2010", "Invalid budget manager address"],
+        ["2011", "Invalid participant manager address"],
+        ["2012", "Invalid execution manager address"],
     ]);
 
     public static getEVMErrorMessage(error: any): { code: number; error: any } {

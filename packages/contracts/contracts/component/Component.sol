@@ -76,61 +76,85 @@ abstract contract Component is IComponent {
 
     /// @notice 발행된 커먼스버짓을 소유한 컨트랙트를 리턴한다.
     function getIssuedContract() internal view returns (IIssuedContract) {
-        return IIssuedContract(addressStorage.getAddress("IssuedContract"));
+        address contractAddress = addressStorage.getAddress("IssuedContract");
+        require(contractAddress != address(0), "2001");  // Invalid IssuedContract address
+        return IIssuedContract(contractAddress);
     }
 
     /// @notice 사전평가의 데이터가 저장된 컨트랙트를 리턴한다.
     function getAssessmentStorage() internal view returns (IAssessmentStorage) {
-        return IAssessmentStorage(addressStorage.getAddress(VoteraConst.ASSESSMENT_STORAGE_ID()));
+        address storageAddress = addressStorage.getAddress(VoteraConst.ASSESSMENT_STORAGE_ID());
+        require(storageAddress != address(0), "2002");  // Invalid assessment storage address
+        return IAssessmentStorage(storageAddress);
     }
 
     /// @notice 파라메타 데이터가 저장된 컨트랙트를 리턴한다.
     function getParamStorage() internal view returns (IParamStorage) {
-        return IParamStorage(addressStorage.getAddress(VoteraConst.PARAM_STORAGE_ID()));
+        address storageAddress = addressStorage.getAddress(VoteraConst.PARAM_STORAGE_ID());
+        require(storageAddress != address(0), "2003");  // Invalid param storage address
+        return IParamStorage(storageAddress);
     }
 
     /// @notice 메인넷 노드의 검증자의 주소가 저장된 컨트랙트를 리턴한다.
     function getParticipantStorage() internal view returns (IParticipantStorage) {
-        return IParticipantStorage(addressStorage.getAddress(VoteraConst.PARTICIPANT_STORAGE_ID()));
+        address storageAddress = addressStorage.getAddress(VoteraConst.PARTICIPANT_STORAGE_ID());
+        require(storageAddress != address(0), "2004");  // Invalid participant storage address
+        return IParticipantStorage(storageAddress);
     }
 
     /// @notice 제안데이터가 저장된 컨트랙트를 리턴한다.
     function getProposalStorage() internal view returns (IProposalStorage) {
-        return IProposalStorage(addressStorage.getAddress(VoteraConst.PROPOSAL_STORAGE_ID()));
+        address storageAddress = addressStorage.getAddress(VoteraConst.PROPOSAL_STORAGE_ID());
+        require(storageAddress != address(0), "2005");  // Invalid proposal storage address
+        return IProposalStorage(storageAddress);
     }
 
     /// @notice 투표용지가 저장된 컨트랙트를 리턴한다.
     function getVoteStorage() internal view returns (IVoteStorage) {
-        return IVoteStorage(addressStorage.getAddress(VoteraConst.VOTE_STORAGE_ID()));
+        address storageAddress = addressStorage.getAddress(VoteraConst.VOTE_STORAGE_ID());
+        require(storageAddress != address(0), "2006");  // Invalid vote storage address
+        return IVoteStorage(storageAddress);
     }
 
     /// @notice 프론트엔드에게 사전평가 관련 기능을 제공하는 컨트랙트를 리턴한다.
     function getAssessmentController() internal view returns (IAssessmentController) {
-        return IAssessmentController(addressStorage.getAddress(VoteraConst.ASSESSMENT_CONTROLLER_ID()));
+        address controllerAddress = addressStorage.getAddress(VoteraConst.ASSESSMENT_CONTROLLER_ID());
+        require(controllerAddress != address(0), "2007");  // Invalid assessment controller address
+        return IAssessmentController(controllerAddress);
     }
 
     /// @notice 프론트엔드에게 제안서작성과 제안서 정보제공 관련 기능을 제공하는 컨트랙트를 리턴한다.
     function getReceptionController() internal view returns (IReceptionController) {
-        return IReceptionController(addressStorage.getAddress(VoteraConst.RECEPTION_CONTROLLER_ID()));
+        address controllerAddress = addressStorage.getAddress(VoteraConst.RECEPTION_CONTROLLER_ID());
+        require(controllerAddress != address(0), "2008");  // Invalid reception controller address
+        return IReceptionController(controllerAddress);
     }
 
     /// @notice 프론트엔드에게 투표용지 관련 기능을 제공하는 컨트랙트를 리턴한다.
     function getVoteController() internal view returns (IVoteController) {
-        return IVoteController(addressStorage.getAddress(VoteraConst.VOTE_CONTROLLER_ID()));
+        address controllerAddress = addressStorage.getAddress(VoteraConst.VOTE_CONTROLLER_ID());
+        require(controllerAddress != address(0), "2009");  // Invalid vote controller address
+        return IVoteController(controllerAddress);
     }
 
     /// @notice 커먼스버짓을 제안자에게 제공하는 컨트랙트를 리턴한다.
     function getBudgetManager() internal view returns (IBudgetManager) {
-        return IBudgetManager(addressStorage.getAddress(VoteraConst.BUDGET_MANAGER_ID()));
+        address managerAddress = addressStorage.getAddress(VoteraConst.BUDGET_MANAGER_ID());
+        require(managerAddress != address(0), "2010");  // Invalid budget manager address
+        return IBudgetManager(managerAddress);
     }
 
     /// @notice 유권자의 데이타를 관리하는 기능을 제공하는 컨트랙트를 리턴한다.
     function getParticipantManager() internal view returns (IParticipantManager) {
-        return IParticipantManager(addressStorage.getAddress(VoteraConst.PARTICIPANT_MANAGER_ID()));
+        address managerAddress = addressStorage.getAddress(VoteraConst.PARTICIPANT_MANAGER_ID());
+        require(managerAddress != address(0), "2011");  // Invalid participant manager address
+        return IParticipantManager(managerAddress);
     }
 
     /// @notice 승인된 제안에 대한 실행에 대한 기능을 제공하는 컨트랙트를 리턴한다.
     function getExecutionManager() internal view returns (IExecutionManager) {
-        return IExecutionManager(addressStorage.getAddress(VoteraConst.EXECUTION_MANAGER_ID()));
+        address managerAddress = addressStorage.getAddress(VoteraConst.EXECUTION_MANAGER_ID());
+        require(managerAddress != address(0), "2012");  // Invalid execution manager address
+        return IExecutionManager(managerAddress);
     }
 }
