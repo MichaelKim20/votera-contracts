@@ -17,8 +17,15 @@ import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 contract VoteStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Component, IVoteStorage {
     bytes32[] private _keys;
     mapping(bytes32 => VoteData) private _votes;
+ 
+    // 최대 반환 크기 제한
+    uint256 constant MAX_RETURN_SIZE = 50;
 
-    event PostBallot(bytes32 proposalId, address voter, Candidate choice);
+    event PostBallot(
+        bytes32 indexed proposalId, 
+        address indexed voter, 
+        Candidate indexed choice
+    );
 
     /// @notice 초기화 한다
     /// @param addr AddressStorage 의 주소
@@ -70,25 +77,33 @@ contract VoteStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Comp
     /// @param voter 투표자
     /// @param choice 선택한 값
     function postBallot(bytes32 proposalId, address voter, Candidate choice) external override onlyVoteController {
+        // 1. 유효성 검증 단계
         require(voter != address(0x0), "1105");
         require(_votes[proposalId].proposalId == proposalId, "1101");
-        require(getParticipantStorage().isVoter(proposalId, voter), "1112");
         require(uint256(choice) <= 2, "1116");
-
+        
+        // 외부 컨트랙트 상태 검증
+        require(getParticipantStorage().isVoter(proposalId, voter), "1112");
         IProposalStorage.ProposalData memory proposalData = getProposalStorage().getProposal(proposalId);
-        if (proposalData.period == IProposalStorage.ProposalPeriod.VOTE) {
-            BallotData storage ballot = _votes[proposalId].ballots[voter];
-            if (ballot.voter == voter) {
-                _votes[proposalId].summary[uint256(_votes[proposalId].ballots[voter].choice)] -= 1;
-            } else {
-                ballot.voter = voter;
-                _votes[proposalId].keys.push(voter);
-            }
-            ballot.timestamp = block.timestamp;
-            ballot.choice = choice;
-            _votes[proposalId].summary[uint256(choice)] += 1;
-            emit PostBallot(proposalId, voter, choice);
+        require(proposalData.period == IProposalStorage.ProposalPeriod.VOTE, "Not in voting period");
+        
+        // 2. 상태 변경 단계
+        BallotData storage ballot = _votes[proposalId].ballots[voter];
+        uint256 oldChoice = uint256(ballot.choice);
+        
+        if (ballot.voter == voter) {
+            _votes[proposalId].summary[oldChoice] -= 1;
+        } else {
+            ballot.voter = voter;
+            _votes[proposalId].keys.push(voter);
         }
+        
+        ballot.timestamp = block.timestamp;
+        ballot.choice = choice;
+        _votes[proposalId].summary[uint256(choice)] += 1;
+        
+        // 3. 이벤트 발생 단계
+        emit PostBallot(proposalId, voter, choice);
     }
 
     /// @notice 투표용지의 값을 제공한다
@@ -122,6 +137,8 @@ contract VoteStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Comp
             first = (endIndex <= length - 1) ? endIndex : length;
             last = (startIndex <= length) ? startIndex : length;
         }
+        require(last - first <= MAX_RETURN_SIZE, "1106");
+        
         BallotData[] memory res = new BallotData[](last - first);
         for (uint256 idx = first; idx < last; idx++) {
             address voter = _votes[proposalId].keys[
