@@ -19,6 +19,8 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
     mapping(bytes32 => ProposalData) private _proposals;
 
     uint256 private constant ONE_DAY = 86400;
+    // 최대 반환 크기 제한
+    uint256 constant MAX_RETURN_SIZE = 50;
 
     event UpdatedProposalStates(bytes32 indexed proposalId, ProposalStates states);
     event UpdatedProposalPeriod(bytes32 indexed proposalId, ProposalPeriod period);
@@ -149,6 +151,8 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
             first = (endIndex <= length - 1) ? endIndex : length;
             last = (startIndex <= length) ? startIndex : length;
         }
+        require(last - first <= MAX_RETURN_SIZE, "1106");
+
         ProposalData[] memory res = new ProposalData[](last - first);
         for (uint256 idx = first; idx < last; idx++) {
             bytes32 proposalId = _keys[sortType == SortType.ASC ? idx : _keys.length - idx - 1];
