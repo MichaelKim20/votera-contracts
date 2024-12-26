@@ -74,7 +74,12 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
         require(data.params.length <= 20, "1121");
 
         ProposalData storage proposal = _proposals[data.proposalId];
-        proposal.states = ProposalStates.OPENED;
+        // 초기 상태 설정
+        ProposalStates initialState = ProposalStates.OPENED;
+        ProposalPeriod initialPeriod = data.proposalType == ProposalType.FUND ? 
+            ProposalPeriod.ASSESSMENT : ProposalPeriod.VOTE;
+
+        // 기본 정보 설정
         proposal.proposalType = data.proposalType;
         proposal.title = data.title;
         proposal.description = data.description;
@@ -89,14 +94,12 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
         }
 
         if (data.proposalType == ProposalType.FUND) {
-            proposal.period = ProposalPeriod.ASSESSMENT;
             proposal.beginAssess = block.timestamp;
             proposal.endAssess = block.timestamp + ONE_DAY * data.assessmentPeriod;
             proposal.beginVote = proposal.endAssess;
             proposal.endVote = proposal.beginVote + ONE_DAY * data.votePeriod;
             proposal.fundAmount = data.fundAmount;
         } else {
-            proposal.period = ProposalPeriod.VOTE;
             proposal.assessmentResult = AssessmentResult.APPROVED;
             proposal.beginAssess = 0;
             proposal.endAssess = 0;
@@ -107,9 +110,15 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
 
         _keys.push(data.proposalId);
 
-        emit UpdatedProposalStates(proposal.proposalId, proposal.states);
-        emit UpdatedProposalPeriod(proposal.proposalId, proposal.period);
+        // 상태 업데이트와 이벤트 발생을 원자적으로 처리
+        _updateProposalState(
+            data.proposalId,
+            ExecutionStates.NONE,  // 초기 실행 상태
+            initialState,
+            initialPeriod
+        );
 
+        // 외부 호출은 상태 변경 후에 수행 (CEI 패턴)
         if (data.proposalType == ProposalType.SYSTEM) {
             getBudgetManager().sendVoteCost(proposal.proposalId);
         }
