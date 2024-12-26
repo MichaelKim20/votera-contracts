@@ -232,11 +232,19 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
                 proposal.voteResult = result;
 
                 if (proposal.voteResult == VoteResult.APPROVED) {
-                    proposal.period = ProposalPeriod.EXECUTION;
-                    emit UpdatedProposalPeriod(proposalId, proposal.period);
+                    _updateProposalState(
+                        proposalId,
+                        proposal.executionStates,
+                        proposal.states,
+                        ProposalPeriod.EXECUTION
+                    );
                 } else {
-                    proposal.states = ProposalStates.CLOSED;
-                    emit UpdatedProposalStates(proposal.proposalId, proposal.states);
+                    _updateProposalState(
+                        proposalId,
+                        proposal.executionStates,
+                        ProposalStates.CLOSED,
+                        proposal.period
+                    );
                 }
             }
         }
@@ -270,6 +278,36 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
         _updateSendVoteCost(proposalId);
     }
 
+    /// @notice 제안의 상태를 원자적으로 업데이트한다
+    /// @param proposalId 제안아이디
+    /// @param executionStates 실행 상태
+    /// @param states 제안 상태
+    /// @param period 제안 기간
+    function _updateProposalState(
+        bytes32 proposalId,
+        ExecutionStates executionStates,
+        ProposalStates states,
+        ProposalPeriod period
+    ) private {
+        ProposalData storage proposal = _proposals[proposalId];
+        
+        // 각 상태가 변경될 때만 이벤트 발생
+        if (proposal.executionStates != executionStates) {
+            proposal.executionStates = executionStates;
+            emit UpdatedExecutionStates(proposalId, executionStates);
+        }
+        
+        if (proposal.states != states) {
+            proposal.states = states;
+            emit UpdatedProposalStates(proposalId, states);
+        }
+        
+        if (proposal.period != period) {
+            proposal.period = period;
+            emit UpdatedProposalPeriod(proposalId, period);
+        }
+    }
+
     function _updateExecutionStates(bytes32 proposalId) internal {
         require(_proposals[proposalId].proposalId == proposalId, "1101");
         if (_proposals[proposalId].states != ProposalStates.OPENED) return;
@@ -277,13 +315,12 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
         ProposalData storage proposal = _proposals[proposalId];
         require(proposal.executionStates == ExecutionStates.NONE, "1108");
 
-        proposal.executionStates = ExecutionStates.FINISHED;
-        proposal.states = ProposalStates.CLOSED;
-        proposal.period = ProposalPeriod.FINISHED;
-
-        emit UpdatedExecutionStates(proposalId, proposal.executionStates);
-        emit UpdatedProposalStates(proposal.proposalId, proposal.states);
-        emit UpdatedProposalPeriod(proposalId, proposal.period);
+        _updateProposalState(
+            proposalId,
+            ExecutionStates.FINISHED,
+            ProposalStates.CLOSED,
+            ProposalPeriod.FINISHED
+        );
     }
 
     function _updateSendVoteCost(bytes32 proposalId) internal {
