@@ -40,9 +40,12 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
     }
 
     modifier onlyExecutable() {
+        address budgetManager = addressStorage.getAddress(VoteraConst.BUDGET_MANAGER_ID());
+        address paramStorage = addressStorage.getAddress(VoteraConst.PARAM_STORAGE_ID());
+        
+        require(budgetManager != address(0) && paramStorage != address(0), "1122");
         require(
-            msg.sender == addressStorage.getAddress(VoteraConst.BUDGET_MANAGER_ID()) ||
-                msg.sender == addressStorage.getAddress(VoteraConst.PARAM_STORAGE_ID()),
+            msg.sender == budgetManager || msg.sender == paramStorage,
             "1071"
         );
         _;
@@ -207,28 +210,28 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
         ProposalData storage proposal = _proposals[proposalId];
         if ((proposal.states == ProposalStates.OPENED) && (proposal.period == ProposalPeriod.ASSESSMENT)) {
             if (proposal.endAssess < block.timestamp) {
-                proposal.assessmentResult = getAssessmentStorage().getAssessmentResult(proposalId);
-                if (proposal.assessmentResult == AssessmentResult.APPROVED) {
-                    proposal.period = ProposalPeriod.VOTE;
-                    getBudgetManager().sendVoteCost(proposal.proposalId);
-                    emit UpdatedProposalPeriod(proposalId, proposal.period);
-                } else {
-                    proposal.states = ProposalStates.CLOSED;
-                    emit UpdatedProposalStates(proposal.proposalId, proposal.states);
+            proposal.assessmentResult = getAssessmentStorage().getAssessmentResult(proposalId);
+            if (proposal.assessmentResult == AssessmentResult.APPROVED) {
+                proposal.period = ProposalPeriod.VOTE;
+                getBudgetManager().sendVoteCost(proposal.proposalId);
+                emit UpdatedProposalPeriod(proposalId, proposal.period);
+            } else {
+                proposal.states = ProposalStates.CLOSED;
+                emit UpdatedProposalStates(proposal.proposalId, proposal.states);
                 }
             }
         }
 
         if ((proposal.states == ProposalStates.OPENED) && (proposal.period == ProposalPeriod.VOTE)) {
             if (proposal.endVote < block.timestamp) {
-                proposal.voteResult = getVoteStorage().getVoteResult(proposalId);
+            proposal.voteResult = getVoteStorage().getVoteResult(proposalId);
 
-                if (proposal.voteResult == VoteResult.APPROVED) {
-                    proposal.period = ProposalPeriod.EXECUTION;
-                    emit UpdatedProposalPeriod(proposalId, proposal.period);
-                } else {
-                    proposal.states = ProposalStates.CLOSED;
-                    emit UpdatedProposalStates(proposal.proposalId, proposal.states);
+            if (proposal.voteResult == VoteResult.APPROVED) {
+                proposal.period = ProposalPeriod.EXECUTION;
+                emit UpdatedProposalPeriod(proposalId, proposal.period);
+            } else {
+                proposal.states = ProposalStates.CLOSED;
+                emit UpdatedProposalStates(proposal.proposalId, proposal.states);
                 }
             }
         }
