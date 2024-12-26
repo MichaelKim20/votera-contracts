@@ -19,7 +19,6 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
     mapping(bytes32 => ProposalData) private _proposals;
 
     uint256 private constant ONE_DAY = 86400;
-    // 최대 반환 크기 제한
     uint256 constant MAX_RETURN_SIZE = 50;
 
     event UpdatedProposalStates(bytes32 indexed proposalId, ProposalStates states);
@@ -132,7 +131,7 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
         return _proposals[_keys[idx]];
     }
 
-    /// @notice 모든 제안정보들을 중 요청한 범위에 존재하는 제안정보들을 제공한다
+    /// @notice 모든 제안정보들 중 요청한 범위에 존재하는 제안정보들을 제공한다
     /// @param startIndex 시작 인덱스
     /// @param endIndex 마지막 인덱스
     /// @param sortType 정렬방식
@@ -214,28 +213,30 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
         ProposalData storage proposal = _proposals[proposalId];
         if ((proposal.states == ProposalStates.OPENED) && (proposal.period == ProposalPeriod.ASSESSMENT)) {
             if (proposal.endAssess < block.timestamp) {
-            proposal.assessmentResult = getAssessmentStorage().getAssessmentResult(proposalId);
-            if (proposal.assessmentResult == AssessmentResult.APPROVED) {
-                proposal.period = ProposalPeriod.VOTE;
-                getBudgetManager().sendVoteCost(proposal.proposalId);
-                emit UpdatedProposalPeriod(proposalId, proposal.period);
-            } else {
-                proposal.states = ProposalStates.CLOSED;
-                emit UpdatedProposalStates(proposal.proposalId, proposal.states);
+                AssessmentResult result = getAssessmentStorage().getAssessmentResult(proposalId);
+                proposal.assessmentResult = result;
+                if (proposal.assessmentResult == AssessmentResult.APPROVED) {
+                    proposal.period = ProposalPeriod.VOTE;
+                    getBudgetManager().sendVoteCost(proposal.proposalId);
+                    emit UpdatedProposalPeriod(proposalId, proposal.period);
+                } else {
+                    proposal.states = ProposalStates.CLOSED;
+                    emit UpdatedProposalStates(proposal.proposalId, proposal.states);
                 }
             }
         }
 
         if ((proposal.states == ProposalStates.OPENED) && (proposal.period == ProposalPeriod.VOTE)) {
             if (proposal.endVote < block.timestamp) {
-            proposal.voteResult = getVoteStorage().getVoteResult(proposalId);
+                VoteResult result = getVoteStorage().getVoteResult(proposalId);
+                proposal.voteResult = result;
 
-            if (proposal.voteResult == VoteResult.APPROVED) {
-                proposal.period = ProposalPeriod.EXECUTION;
-                emit UpdatedProposalPeriod(proposalId, proposal.period);
-            } else {
-                proposal.states = ProposalStates.CLOSED;
-                emit UpdatedProposalStates(proposal.proposalId, proposal.states);
+                if (proposal.voteResult == VoteResult.APPROVED) {
+                    proposal.period = ProposalPeriod.EXECUTION;
+                    emit UpdatedProposalPeriod(proposalId, proposal.period);
+                } else {
+                    proposal.states = ProposalStates.CLOSED;
+                    emit UpdatedProposalStates(proposal.proposalId, proposal.states);
                 }
             }
         }
@@ -246,6 +247,7 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
                     if (proposal.systemType == SystemProposalType.PARAMETER) {
                         getExecutionManager().execute(proposalId);
                     } else {
+                        // SystemProposalType.PARAMETER 이 아닐 경우 그냥 종료된다.
                         _updateExecutionStates(proposalId);
                     }
                 }
