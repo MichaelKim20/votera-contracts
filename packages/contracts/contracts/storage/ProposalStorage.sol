@@ -318,19 +318,41 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
         require(_isValidExecutionStateTransition(proposal.executionStates, executionStates), "1161");
         require(_isValidProposalStateTransition(proposal.states, states), "1162");
 
+        // 모든 상태 변경을 하나의 원자적 작업으로 처리
+        bool hasChanges = false;
+        
+        // 상태 변경 임시 저장
+        ExecutionStates oldExecutionStates = proposal.executionStates;
+        ProposalStates oldStates = proposal.states;
+        ProposalPeriod oldPeriod = proposal.period;
+        
+        // 모든 상태 변경을 한번에 수행
         if (proposal.executionStates != executionStates) {
             proposal.executionStates = executionStates;
-            emit UpdatedExecutionStates(proposalId, executionStates);
+            hasChanges = true;
         }
 
         if (proposal.states != states) {
             proposal.states = states;
-            emit UpdatedProposalStates(proposalId, states);
+            hasChanges = true;
         }
 
         if (proposal.period != period) {
             proposal.period = period;
-            emit UpdatedProposalPeriod(proposalId, period);
+            hasChanges = true;
+        }
+
+        // 상태가 변경된 경우에만 이벤트 발생
+        if (hasChanges) {
+            if (oldExecutionStates != proposal.executionStates) {
+                emit UpdatedExecutionStates(proposalId, executionStates);
+            }
+            if (oldStates != proposal.states) {
+                emit UpdatedProposalStates(proposalId, states);
+            }
+            if (oldPeriod != proposal.period) {
+                emit UpdatedProposalPeriod(proposalId, period);
+            }
         }
     }
 
