@@ -88,13 +88,13 @@ contract ParamStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Com
     function changeParams(bytes32 proposalId) external override onlyExecutionManager {
         IProposalStorage.ProposalData memory proposal = getProposalStorage().getProposal(proposalId);
 
-        // 상태 검증을 하나의 require문으로 통합하여 가스 최적화
+        // 상태 검증을 하나의 require 문으로 통합하여 가스 최적화
         require(
             proposal.states == IProposalStorage.ProposalStates.OPENED &&
                 proposal.proposalType == IProposalStorage.ProposalType.SYSTEM &&
                 proposal.systemType == IProposalStorage.SystemProposalType.PARAMETER &&
                 proposal.period == IProposalStorage.ProposalPeriod.EXECUTION &&
-                proposal.executionStates == IProposalStorage.ExecutionStates.NONE,
+                proposal.executionStates == IProposalStorage.ExecutionStates.IN_PROCESS,
             "1124"
         );
 

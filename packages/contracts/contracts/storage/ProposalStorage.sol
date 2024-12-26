@@ -43,12 +43,9 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
     modifier onlyExecutable() {
         address budgetManager = addressStorage.getAddress(VoteraConst.BUDGET_MANAGER_ID());
         address paramStorage = addressStorage.getAddress(VoteraConst.PARAM_STORAGE_ID());
-        
+
         require(budgetManager != address(0) && paramStorage != address(0), "1122");
-        require(
-            msg.sender == budgetManager || msg.sender == paramStorage,
-            "1071"
-        );
+        require(msg.sender == budgetManager || msg.sender == paramStorage, "1071");
         _;
     }
 
@@ -76,8 +73,9 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
         ProposalData storage proposal = _proposals[data.proposalId];
         // 초기 상태 설정
         ProposalStates initialState = ProposalStates.OPENED;
-        ProposalPeriod initialPeriod = data.proposalType == ProposalType.FUND ? 
-            ProposalPeriod.ASSESSMENT : ProposalPeriod.VOTE;
+        ProposalPeriod initialPeriod = data.proposalType == ProposalType.FUND
+            ? ProposalPeriod.ASSESSMENT
+            : ProposalPeriod.VOTE;
 
         // 기본 정보 설정
         proposal.proposalType = data.proposalType;
@@ -113,7 +111,7 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
         // 상태 업데이트와 이벤트 발생을 원자적으로 처리
         _updateProposalState(
             data.proposalId,
-            ExecutionStates.NONE,  // 초기 실행 상태
+            ExecutionStates.NONE, // 초기 실행 상태
             initialState,
             initialPeriod
         );
@@ -220,57 +218,67 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
         if (_proposals[proposalId].states != ProposalStates.OPENED) return;
 
         ProposalData storage proposal = _proposals[proposalId];
+        // 1. 현재 상태 저장
+        ProposalStates currentState = proposal.states;
+        ProposalPeriod currentPeriod = proposal.period;
+        ExecutionStates currentExecutionState = proposal.executionStates;
+
         if ((proposal.states == ProposalStates.OPENED) && (proposal.period == ProposalPeriod.ASSESSMENT)) {
+            // 2. 상태 전이 조건 확인
             if (proposal.endAssess < block.timestamp) {
+                // 3. 외부 상태 조회
                 AssessmentResult result = getAssessmentStorage().getAssessmentResult(proposalId);
                 proposal.assessmentResult = result;
+
                 if (proposal.assessmentResult == AssessmentResult.APPROVED) {
-                    proposal.period = ProposalPeriod.VOTE;
+                    // 4. 상태 변경
+                    _updateProposalState(proposalId, currentExecutionState, currentState, ProposalPeriod.VOTE);
+                    // 5. 외부 호출
                     getBudgetManager().sendVoteCost(proposal.proposalId);
-                    emit UpdatedProposalPeriod(proposalId, proposal.period);
                 } else {
-                    proposal.states = ProposalStates.CLOSED;
-                    emit UpdatedProposalStates(proposal.proposalId, proposal.states);
+                    _updateProposalState(proposalId, currentExecutionState, ProposalStates.CLOSED, currentPeriod);
                 }
             }
         }
 
+        currentState = proposal.states;
+        currentPeriod = proposal.period;
+        currentExecutionState = proposal.executionStates;
         if ((proposal.states == ProposalStates.OPENED) && (proposal.period == ProposalPeriod.VOTE)) {
+            // 2. 상태 전이 조건 확인
             if (proposal.endVote < block.timestamp) {
+                // 3. 외부 상태 조회
                 VoteResult result = getVoteStorage().getVoteResult(proposalId);
                 proposal.voteResult = result;
 
                 if (proposal.voteResult == VoteResult.APPROVED) {
-                    _updateProposalState(
-                        proposalId,
-                        proposal.executionStates,
-                        proposal.states,
-                        ProposalPeriod.EXECUTION
-                    );
+                    // 4. 상태 변경
+                    _updateProposalState(proposalId, currentExecutionState, currentState, ProposalPeriod.EXECUTION);
                 } else {
-                    _updateProposalState(
-                        proposalId,
-                        proposal.executionStates,
-                        ProposalStates.CLOSED,
-                        proposal.period
-                    );
+                    _updateProposalState(proposalId, currentExecutionState, ProposalStates.CLOSED, currentPeriod);
                 }
             }
         }
 
+        currentState = proposal.states;
+        currentPeriod = proposal.period;
+        currentExecutionState = proposal.executionStates;
         if ((proposal.states == ProposalStates.OPENED) && (proposal.period == ProposalPeriod.EXECUTION)) {
             if (proposal.executionStates == ExecutionStates.NONE) {
                 if (proposal.proposalType == ProposalType.SYSTEM) {
                     if (proposal.systemType == SystemProposalType.PARAMETER) {
+                        // 4. 상태 변경
+                        _updateProposalState(proposalId, ExecutionStates.IN_PROCESS, currentState, currentPeriod);
+                        // 5. 외부 호출
                         getExecutionManager().execute(proposalId);
                     } else {
-                        // SystemProposalType.PARAMETER 이 아닐 경우 그냥 실행할 작업이 없기 때문에 종료됨
                         _updateExecutionStates(proposalId);
                     }
                 }
+            } else if (proposal.executionStates == ExecutionStates.IN_PROCESS) {
+                // 실행 중인 상태에서는 아무 작업도 하지 않음
             } else if (proposal.executionStates == ExecutionStates.FINISHED) {
-                proposal.period = ProposalPeriod.FINISHED;
-                emit UpdatedProposalPeriod(proposalId, proposal.period);
+                _updateProposalState(proposalId, currentExecutionState, currentState, ProposalPeriod.FINISHED);
             }
         }
     }
@@ -299,18 +307,18 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
         ProposalPeriod period
     ) private {
         ProposalData storage proposal = _proposals[proposalId];
-        
+
         // 각 상태가 변경될 때만 이벤트 발생
         if (proposal.executionStates != executionStates) {
             proposal.executionStates = executionStates;
             emit UpdatedExecutionStates(proposalId, executionStates);
         }
-        
+
         if (proposal.states != states) {
             proposal.states = states;
             emit UpdatedProposalStates(proposalId, states);
         }
-        
+
         if (proposal.period != period) {
             proposal.period = period;
             emit UpdatedProposalPeriod(proposalId, period);
@@ -322,14 +330,12 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
         if (_proposals[proposalId].states != ProposalStates.OPENED) return;
 
         ProposalData storage proposal = _proposals[proposalId];
-        require(proposal.executionStates == ExecutionStates.NONE, "1108");
-
-        _updateProposalState(
-            proposalId,
-            ExecutionStates.FINISHED,
-            ProposalStates.CLOSED,
-            ProposalPeriod.FINISHED
+        require(
+            proposal.executionStates == ExecutionStates.NONE || proposal.executionStates == ExecutionStates.IN_PROCESS,
+            "1108"
         );
+
+        _updateProposalState(proposalId, ExecutionStates.FINISHED, ProposalStates.CLOSED, ProposalPeriod.FINISHED);
     }
 
     function _updateSendVoteCost(bytes32 proposalId) internal {

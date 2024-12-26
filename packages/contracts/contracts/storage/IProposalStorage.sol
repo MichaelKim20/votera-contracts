@@ -34,6 +34,7 @@ interface IProposalStorage {
 
     enum ExecutionStates {
         NONE,
+        IN_PROCESS,
         FINISHED
     }
 
