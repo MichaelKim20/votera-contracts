@@ -218,11 +218,8 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
         if (_proposals[proposalId].states != ProposalStates.OPENED) return;
 
         ProposalData storage proposal = _proposals[proposalId];
-        // 1. 현재 상태 저장
-        ProposalStates currentState = proposal.states;
-        ProposalPeriod currentPeriod = proposal.period;
-        ExecutionStates currentExecutionState = proposal.executionStates;
 
+        // ASSESSMENT 단계
         if ((proposal.states == ProposalStates.OPENED) && (proposal.period == ProposalPeriod.ASSESSMENT)) {
             if (proposal.endAssess < block.timestamp) {
                 AssessmentResult result = getAssessmentStorage().getAssessmentResult(proposalId);
@@ -230,13 +227,8 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
 
                 if (proposal.assessmentResult == AssessmentResult.APPROVED) {
                     // 1. 먼저 상태 변경 (Effects)
-                    _updateProposalState(
-                        proposalId,
-                        proposal.executionStates,
-                        proposal.states,
-                        ProposalPeriod.VOTE
-                    );
-                    
+                    _updateProposalState(proposalId, proposal.executionStates, proposal.states, ProposalPeriod.VOTE);
+
                     // 2. 그 다음 외부 호출 (Interactions)
                     try getBudgetManager().sendVoteCost(proposal.proposalId) {
                         // 성공
@@ -250,50 +242,38 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
                         revert("1150");
                     }
                 } else {
-                    _updateProposalState(
-                        proposalId,
-                        proposal.executionStates,
-                        ProposalStates.CLOSED,
-                        proposal.period
-                    );
+                    _updateProposalState(proposalId, proposal.executionStates, ProposalStates.CLOSED, proposal.period);
                 }
             }
         }
 
-        currentState = proposal.states;
-        currentPeriod = proposal.period;
-        currentExecutionState = proposal.executionStates;
+        // VOTE 단계
         if ((proposal.states == ProposalStates.OPENED) && (proposal.period == ProposalPeriod.VOTE)) {
-            // 2. 상태 전이 조건 확인
             if (proposal.endVote < block.timestamp) {
-                // 3. 외부 상태 조회
                 VoteResult result = getVoteStorage().getVoteResult(proposalId);
                 proposal.voteResult = result;
 
                 if (proposal.voteResult == VoteResult.APPROVED) {
-                    // 4. 상태 변경
-                    _updateProposalState(proposalId, currentExecutionState, currentState, ProposalPeriod.EXECUTION);
+                    _updateProposalState(
+                        proposalId,
+                        proposal.executionStates,
+                        proposal.states,
+                        ProposalPeriod.EXECUTION
+                    );
                 } else {
-                    _updateProposalState(proposalId, currentExecutionState, ProposalStates.CLOSED, currentPeriod);
+                    _updateProposalState(proposalId, proposal.executionStates, ProposalStates.CLOSED, proposal.period);
                 }
             }
         }
 
-        currentState = proposal.states;
-        currentPeriod = proposal.period;
-        currentExecutionState = proposal.executionStates;
+        // EXECUTION 단계
         if ((proposal.states == ProposalStates.OPENED) && (proposal.period == ProposalPeriod.EXECUTION)) {
             if (proposal.executionStates == ExecutionStates.NONE) {
                 if (proposal.proposalType == ProposalType.SYSTEM) {
                     if (proposal.systemType == SystemProposalType.PARAMETER) {
                         // 1. 먼저 상태 변경
-                        _updateProposalState(
-                            proposalId,
-                            ExecutionStates.IN_PROCESS,
-                            proposal.states,
-                            proposal.period
-                        );
-                        
+                        _updateProposalState(proposalId, ExecutionStates.IN_PROCESS, proposal.states, proposal.period);
+
                         // 2. 그 다음 외부 호출
                         getExecutionManager().execute(proposalId);
                     } else {
@@ -303,7 +283,7 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
             } else if (proposal.executionStates == ExecutionStates.IN_PROCESS) {
                 //
             } else if (proposal.executionStates == ExecutionStates.FINISHED) {
-                _updateProposalState(proposalId, currentExecutionState, currentState, ProposalPeriod.FINISHED);
+                _updateProposalState(proposalId, proposal.executionStates, proposal.states, ProposalPeriod.FINISHED);
             }
         }
     }
