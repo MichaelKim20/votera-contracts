@@ -313,7 +313,11 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
     ) private {
         ProposalData storage proposal = _proposals[proposalId];
 
-        // 각 상태가 변경될 때만 이벤트 발생
+        // 상태 전이 유효성 검증
+        require(_isValidProposalPeriodTransition(proposal.period, period), "1160");
+        require(_isValidExecutionStateTransition(proposal.executionStates, executionStates), "1161");
+        require(_isValidProposalStateTransition(proposal.states, states), "1162");
+
         if (proposal.executionStates != executionStates) {
             proposal.executionStates = executionStates;
             emit UpdatedExecutionStates(proposalId, executionStates);
@@ -328,6 +332,46 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
             proposal.period = period;
             emit UpdatedProposalPeriod(proposalId, period);
         }
+    }
+
+    function _isValidProposalPeriodTransition(ProposalPeriod current, ProposalPeriod next) private pure returns (bool) {
+        if (current == ProposalPeriod.NONE) {
+            return next == ProposalPeriod.NONE || next == ProposalPeriod.ASSESSMENT || next == ProposalPeriod.VOTE;
+        }
+        if (current == ProposalPeriod.ASSESSMENT) {
+            return next == ProposalPeriod.ASSESSMENT || next == ProposalPeriod.VOTE || next == ProposalPeriod.FINISHED;
+        }
+        if (current == ProposalPeriod.VOTE) {
+            return next == ProposalPeriod.VOTE || next == ProposalPeriod.EXECUTION || next == ProposalPeriod.FINISHED;
+        }
+        if (current == ProposalPeriod.EXECUTION) {
+            return next == ProposalPeriod.EXECUTION || next == ProposalPeriod.FINISHED;
+        }
+        return current == next;
+    }
+
+    function _isValidExecutionStateTransition(
+        ExecutionStates current,
+        ExecutionStates next
+    ) private pure returns (bool) {
+        if (current == ExecutionStates.NONE) {
+            return
+                next == ExecutionStates.NONE || next == ExecutionStates.IN_PROCESS || next == ExecutionStates.FINISHED;
+        }
+        if (current == ExecutionStates.IN_PROCESS) {
+            return next == ExecutionStates.IN_PROCESS || next == ExecutionStates.FINISHED;
+        }
+        return current == next;
+    }
+
+    function _isValidProposalStateTransition(ProposalStates current, ProposalStates next) private pure returns (bool) {
+        if (current == ProposalStates.NONE) {
+            return next == ProposalStates.OPENED || next == ProposalStates.CLOSED;
+        }
+        if (current == ProposalStates.OPENED) {
+            return next == ProposalStates.OPENED || next == ProposalStates.CLOSED;
+        }
+        return current == next;
     }
 
     function _updateExecutionStates(bytes32 proposalId) internal {
