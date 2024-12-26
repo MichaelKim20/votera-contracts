@@ -51,8 +51,9 @@ contract BudgetManager is Initializable, OwnableUpgradeable, UUPSUpgradeable, Co
         if (address(this).balance < proposal.fundAmount)
             getIssuedContract().transferBudget(proposal.fundAmount - address(this).balance);
 
-        payable(proposer).transfer(proposal.fundAmount);
+        uint256 amount = proposal.fundAmount;
         getProposalStorage().updateExecutionStates(proposalId);
+        payable(proposer).transfer(amount);
 
         emit Withdrawn(proposalId, proposer, proposal.fundAmount);
     }
@@ -73,11 +74,12 @@ contract BudgetManager is Initializable, OwnableUpgradeable, UUPSUpgradeable, Co
         if (address(this).balance < totalAmount)
             getIssuedContract().transferBudget(totalAmount - address(this).balance);
 
+        getProposalStorage().updateSendVoteCost(proposalId);
+
         for (uint256 idx = 0; idx < length; idx++) {
             address voter = participantStorage.getVoterByIndex(proposalId, idx, SortType.ASC);
             payable(voter).transfer(value.value / value.multiple);
         }
-        getProposalStorage().updateSendVoteCost(proposalId);
 
         emit SentVoteCost(proposalId, value.value / value.multiple, length);
     }

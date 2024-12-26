@@ -85,6 +85,14 @@ contract ExecutionManager is Initializable, OwnableUpgradeable, UUPSUpgradeable,
     /// @param proposalId 제안아이디
     function execute(bytes32 proposalId) external override {
         IProposalStorage.ProposalData memory proposal = getProposalStorage().getProposal(proposalId);
+        require(proposal.states == IProposalStorage.ProposalStates.OPENED, "Invalid proposal state");
+        require(proposal.period == IProposalStorage.ProposalPeriod.EXECUTION, "Not in execution period");
+        require(
+            proposal.executionStates == IProposalStorage.ExecutionStates.NONE ||
+                proposal.executionStates == IProposalStorage.ExecutionStates.IN_PROCESS,
+            "Already executed"
+        );
+
         if (proposal.proposalType == IProposalStorage.ProposalType.FUND) {
             getBudgetManager().withdraw(proposalId, msg.sender);
         } else if (proposal.systemType == IProposalStorage.SystemProposalType.PARAMETER) {
