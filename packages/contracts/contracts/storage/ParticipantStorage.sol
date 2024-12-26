@@ -40,7 +40,7 @@ contract ParticipantStorage is Initializable, OwnableUpgradeable, UUPSUpgradeabl
     }
 
     function _authorizeUpgrade(address newImplementation) internal virtual override {
-        require(_msgSender() == owner(), "Unauthorized access");
+        require(_msgSender() == owner(), "1128");
     }
 
     function voterOf(bytes calldata validatorKey) external view override returns (address) {

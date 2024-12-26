@@ -35,7 +35,7 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
     }
 
     function _authorizeUpgrade(address newImplementation) internal virtual override {
-        require(_msgSender() == owner(), "Unauthorized access");
+        require(_msgSender() == owner(), "1128");
     }
 
     /// @notice 사용가능한 제안아이디인지 확인해 준다
@@ -81,23 +81,23 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
         // 1. 기본 입력값 검증
         require(voter != address(0x0), "1105");
         require(_assessments[proposalId].proposalId == proposalId, "1101");
-        
+
         // 2. 제안 상태 및 기간 검증
         IProposalStorage.ProposalData memory proposalData = getProposalStorage().getProposal(proposalId);
         require(proposalData.period == IProposalStorage.ProposalPeriod.ASSESSMENT, "1120");
-        
+
         // 3. 투표자 자격 검증
         require(getParticipantStorage().isVoter(proposalId, voter), "1112");
-        
+
         // 4. 점수 범위 검증
         for (uint256 idx = 0; idx < items.length; idx++) {
             require(items[idx] <= 10, "1115");
         }
-        
+
         // 상태 변경 로직
         ScoreData storage ballot = _assessments[proposalId].ballots[voter];
         bool isNewVoter = ballot.voter != voter;
-        
+
         if (!isNewVoter) {
             for (uint256 idx = 0; idx < ballot.items.length; idx++) {
                 _assessments[proposalId].summary[idx] -= ballot.items[idx];
@@ -106,13 +106,13 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
             ballot.voter = voter;
             _assessments[proposalId].keys.push(voter);
         }
-        
+
         ballot.timestamp = block.timestamp;
         for (uint256 idx = 0; idx < items.length; idx++) {
             ballot.items[idx] = items[idx];
             _assessments[proposalId].summary[idx] += items[idx];
         }
-        
+
         emit PostScore(proposalId, voter, items);
     }
 

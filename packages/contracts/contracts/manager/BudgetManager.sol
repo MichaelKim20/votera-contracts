@@ -32,7 +32,7 @@ contract BudgetManager is Initializable, OwnableUpgradeable, UUPSUpgradeable, Co
     }
 
     function _authorizeUpgrade(address newImplementation) internal virtual override {
-        require(_msgSender() == owner(), "Unauthorized access");
+        require(_msgSender() == owner(), "1128");
     }
 
     /// @notice 승인된 제안의 요청한 펀딩자금을 인출한다.

@@ -28,7 +28,7 @@ contract ReceptionController is Initializable, OwnableUpgradeable, UUPSUpgradeab
     }
 
     function _authorizeUpgrade(address newImplementation) internal virtual override {
-        require(_msgSender() == owner(), "Unauthorized access");
+        require(_msgSender() == owner(), "1128");
     }
 
     /// @notice 사용가능한 제안아이디인지 확인해 준다

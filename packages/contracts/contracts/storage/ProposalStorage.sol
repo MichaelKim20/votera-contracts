@@ -37,7 +37,7 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
     }
 
     function _authorizeUpgrade(address newImplementation) internal virtual override {
-        require(_msgSender() == owner(), "Unauthorized access");
+        require(_msgSender() == owner(), "1128");
     }
 
     modifier onlyExecutable() {
@@ -247,7 +247,7 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
                     if (proposal.systemType == SystemProposalType.PARAMETER) {
                         getExecutionManager().execute(proposalId);
                     } else {
-                        // SystemProposalType.PARAMETER 이 아닐 경우 그냥 종료된다.
+                        // SystemProposalType.PARAMETER 이 아닐 경우 그냥 실행할 작업이 없기 때문에 종료됨
                         _updateExecutionStates(proposalId);
                     }
                 }

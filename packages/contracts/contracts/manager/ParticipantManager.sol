@@ -23,7 +23,7 @@ contract ParticipantManager is Initializable, OwnableUpgradeable, UUPSUpgradeabl
     }
 
     function _authorizeUpgrade(address newImplementation) internal virtual override {
-        require(_msgSender() == owner(), "Unauthorized access");
+        require(_msgSender() == owner(), "1128");
     }
 
     /// @notice 유권자의 지갑주소를 제공한다.
