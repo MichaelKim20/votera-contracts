@@ -66,6 +66,12 @@ export class ResponseMessage {
         ["2010", "Invalid budget manager address"],
         ["2011", "Invalid participant manager address"],
         ["2012", "Invalid execution manager address"],
+        ["1150", "Vote cost transfer failed"],
+        ["1160", "Invalid proposal period transition"],
+        ["1161", "Invalid execution state transition"],
+        ["1162", "Invalid proposal state transition"],
+        ["1170", "Assessment result query failed"],
+        ["1171", "Vote result query failed"],
     ]);
 
     public static getEVMErrorMessage(error: any): { code: number; error: any } {

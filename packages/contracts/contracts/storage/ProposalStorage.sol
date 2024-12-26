@@ -222,27 +222,49 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
         // ASSESSMENT 단계
         if ((proposal.states == ProposalStates.OPENED) && (proposal.period == ProposalPeriod.ASSESSMENT)) {
             if (proposal.endAssess < block.timestamp) {
-                AssessmentResult result = getAssessmentStorage().getAssessmentResult(proposalId);
-                proposal.assessmentResult = result;
+                // 1. 외부 상태 조회 전 현재 상태 저장
+                ProposalStates currentState = proposal.states;
+                ProposalPeriod currentPeriod = proposal.period;
+                
+                try getAssessmentStorage().getAssessmentResult(proposalId) returns (AssessmentResult result) {
+                    proposal.assessmentResult = result;
 
-                if (proposal.assessmentResult == AssessmentResult.APPROVED) {
-                    // 1. 먼저 상태 변경 (Effects)
-                    _updateProposalState(proposalId, proposal.executionStates, proposal.states, ProposalPeriod.VOTE);
-
-                    // 2. 그 다음 외부 호출 (Interactions)
-                    try getBudgetManager().sendVoteCost(proposal.proposalId) {
-                        // 성공
-                    } catch {
+                    if (result == AssessmentResult.APPROVED) {
+                        _updateProposalState(
+                            proposalId,
+                            proposal.executionStates,
+                            proposal.states,
+                            ProposalPeriod.VOTE
+                        );
+                        
+                        try getBudgetManager().sendVoteCost(proposal.proposalId) {
+                            // 성공
+                        } catch {
+                            _updateProposalState(
+                                proposalId,
+                                proposal.executionStates,
+                                ProposalStates.CLOSED,
+                                proposal.period
+                            );
+                            revert("1150");
+                        }
+                    } else {
                         _updateProposalState(
                             proposalId,
                             proposal.executionStates,
                             ProposalStates.CLOSED,
                             proposal.period
                         );
-                        revert("1150");
                     }
-                } else {
-                    _updateProposalState(proposalId, proposal.executionStates, ProposalStates.CLOSED, proposal.period);
+                } catch {
+                    // 2. 외부 호출 실패시 원래 상태로 복원
+                    _updateProposalState(
+                        proposalId,
+                        proposal.executionStates,
+                        currentState,
+                        currentPeriod
+                    );
+                    revert("1170"); // Assessment result query failed
                 }
             }
         }
@@ -250,18 +272,35 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
         // VOTE 단계
         if ((proposal.states == ProposalStates.OPENED) && (proposal.period == ProposalPeriod.VOTE)) {
             if (proposal.endVote < block.timestamp) {
-                VoteResult result = getVoteStorage().getVoteResult(proposalId);
-                proposal.voteResult = result;
+                ProposalStates currentState = proposal.states;
+                ProposalPeriod currentPeriod = proposal.period;
+                
+                try getVoteStorage().getVoteResult(proposalId) returns (VoteResult result) {
+                    proposal.voteResult = result;
 
-                if (proposal.voteResult == VoteResult.APPROVED) {
+                    if (result == VoteResult.APPROVED) {
+                        _updateProposalState(
+                            proposalId,
+                            proposal.executionStates,
+                            proposal.states,
+                            ProposalPeriod.EXECUTION
+                        );
+                    } else {
+                        _updateProposalState(
+                            proposalId,
+                            proposal.executionStates,
+                            ProposalStates.CLOSED,
+                            proposal.period
+                        );
+                    }
+                } catch {
                     _updateProposalState(
                         proposalId,
                         proposal.executionStates,
-                        proposal.states,
-                        ProposalPeriod.EXECUTION
+                        currentState,
+                        currentPeriod
                     );
-                } else {
-                    _updateProposalState(proposalId, proposal.executionStates, ProposalStates.CLOSED, proposal.period);
+                    revert("1171"); // Vote result query failed
                 }
             }
         }
