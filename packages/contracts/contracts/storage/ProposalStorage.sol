@@ -431,11 +431,14 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
 
     function _updateExecutionStates(bytes32 proposalId) internal {
         require(_proposals[proposalId].proposalId == proposalId, "1101");
-        if (_proposals[proposalId].states != ProposalStates.OPENED) return;
 
         ProposalData storage proposal = _proposals[proposalId];
+
+        // 모든 조건을 한번에 검증
         require(
-            proposal.executionStates == ExecutionStates.NONE || proposal.executionStates == ExecutionStates.IN_PROCESS,
+            proposal.states == ProposalStates.OPENED &&
+                (proposal.executionStates == ExecutionStates.NONE ||
+                    proposal.executionStates == ExecutionStates.IN_PROCESS),
             "1108"
         );
 
@@ -447,10 +450,10 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
         if (_proposals[proposalId].states != ProposalStates.OPENED) return;
 
         ProposalData storage proposal = _proposals[proposalId];
-        
+
         // 현재 상태 저장
         bool oldSendVoteCost = proposal.sendVoteCost;
-        
+
         // 상태 변경
         proposal.sendVoteCost = true;
 
