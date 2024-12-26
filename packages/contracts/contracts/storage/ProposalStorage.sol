@@ -447,8 +447,16 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
         if (_proposals[proposalId].states != ProposalStates.OPENED) return;
 
         ProposalData storage proposal = _proposals[proposalId];
+        
+        // 현재 상태 저장
+        bool oldSendVoteCost = proposal.sendVoteCost;
+        
+        // 상태 변경
         proposal.sendVoteCost = true;
 
-        emit UpdatedSendVoteCode(proposalId, true);
+        // 상태가 변경된 경우에만 이벤트 발생
+        if (oldSendVoteCost != proposal.sendVoteCost) {
+            emit UpdatedSendVoteCode(proposalId, true);
+        }
     }
 }
