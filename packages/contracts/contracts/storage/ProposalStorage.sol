@@ -18,10 +18,12 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
     bytes32[] private _keys;
     mapping(bytes32 => ProposalData) private _proposals;
 
-    event UpdatedProposalStates(bytes32 proposalId, ProposalStates states);
-    event UpdatedProposalPeriod(bytes32 proposalId, ProposalPeriod period);
-    event UpdatedExecutionStates(bytes32 proposalId, ExecutionStates states);
-    event UpdatedSendVoteCode(bytes32 proposalId, bool value);
+    uint256 private constant ONE_DAY = 86400;
+
+    event UpdatedProposalStates(bytes32 indexed proposalId, ProposalStates states);
+    event UpdatedProposalPeriod(bytes32 indexed proposalId, ProposalPeriod period);
+    event UpdatedExecutionStates(bytes32 indexed proposalId, ExecutionStates states);
+    event UpdatedSendVoteCode(bytes32 indexed proposalId, bool value);
 
     /// @notice 초기화 한다
     /// @param addr AddressStorage 의 주소
@@ -57,12 +59,15 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
     /// @param data 제안 생성 정보
     function createProposal(ProposalCreateData calldata data) external override onlyReceptionController {
         require(data.proposalId != bytes32(0x0), "1103");
-        require(_proposals[data.proposalId].proposalId == bytes32(0x00), "1104");
         require(data.proposer != address(0x0), "1110");
+        require(_proposals[data.proposalId].proposalId == bytes32(0x00), "1104");
         require(data.proposalType == ProposalType.FUND || data.proposalType == ProposalType.SYSTEM, "1111");
         if (data.proposalType == ProposalType.FUND)
             require(data.assessmentPeriod >= 7 && data.assessmentPeriod <= 14, "1117");
         require(data.votePeriod >= 14 && data.votePeriod <= 28, "1118");
+        require(bytes(data.title).length > 0 && bytes(data.title).length <= 100, "1119");
+        require(bytes(data.description).length <= 1000, "1120");
+        require(data.params.length <= 20, "1121");
 
         ProposalData storage proposal = _proposals[data.proposalId];
         proposal.states = ProposalStates.OPENED;
@@ -78,8 +83,6 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
         for (uint256 idx = 0; idx < data.params.length; idx++) {
             proposal.params.push(data.params[idx]);
         }
-
-        uint256 ONE_DAY = 86400;
 
         if (data.proposalType == ProposalType.FUND) {
             proposal.period = ProposalPeriod.ASSESSMENT;
@@ -100,11 +103,12 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
 
         _keys.push(data.proposalId);
 
+        emit UpdatedProposalStates(proposal.proposalId, proposal.states);
+        emit UpdatedProposalPeriod(proposal.proposalId, proposal.period);
+
         if (data.proposalType == ProposalType.SYSTEM) {
             getBudgetManager().sendVoteCost(proposal.proposalId);
         }
-        emit UpdatedProposalStates(proposal.proposalId, proposal.states);
-        emit UpdatedProposalPeriod(proposal.proposalId, proposal.period);
     }
 
     /// @notice 제안아이디에 해당하는 제안정보를 제공한다
