@@ -41,6 +41,9 @@ export class ResponseMessage {
         // System State (1180-1199)
         ["1181", "System paused: Operations are temporarily suspended."],
         ["1182", "System active: Operations are currently running."],
+
+        // Execution Transition (1160-1169)
+        ["1162", "Invalid execution transition: Execution failed and state was reverted."],
     ]);
 
     public static getEVMErrorMessage(error: any): { code: number; error: any } {

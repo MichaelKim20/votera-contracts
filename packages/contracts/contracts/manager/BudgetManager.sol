@@ -58,7 +58,10 @@ contract BudgetManager is Initializable, OwnableUpgradeable, UUPSUpgradeable, Co
 
         // 3. Interactions
         (bool success, ) = payable(proposer).call{value: amount}("");
-        require(success, "1002");
+        if (!success) {
+            getProposalStorage().revertExecutionStates(proposalId);
+            revert("1002");
+        }
 
         emit Withdrawn(proposalId, proposer, proposal.fundAmount);
     }

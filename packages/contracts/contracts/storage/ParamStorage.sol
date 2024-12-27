@@ -86,9 +86,8 @@ contract ParamStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Com
     /// @notice 제안에 설정된 값들을 반영한다
     /// @param proposalId 제안아이디
     function changeParams(bytes32 proposalId) external override onlyExecutionManager {
+        // 1. Checks
         IProposalStorage.ProposalData memory proposal = getProposalStorage().getProposal(proposalId);
-
-        // 상태 검증을 하나의 require 문으로 통합하여 가스 최적화
         require(
             proposal.states == IProposalStorage.ProposalStates.OPENED &&
                 proposal.proposalType == IProposalStorage.ProposalType.SYSTEM &&
@@ -98,9 +97,9 @@ contract ParamStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Com
             "1124"
         );
 
-        // params 배열의 길이 체크 추가
         require(proposal.params.length > 0, "1123");
 
+        // 2. Effects
         // 반복문에서 상태변경 전에 유효성 검사 수행
         for (uint256 idx = 0; idx < proposal.params.length; idx++) {
             require(bytes(proposal.params[idx].name).length > 0, "1122");

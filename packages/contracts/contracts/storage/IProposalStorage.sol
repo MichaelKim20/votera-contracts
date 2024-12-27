@@ -143,4 +143,8 @@ interface IProposalStorage {
     /// @notice 유권자에게 제공하는 투표비용이 지불되었음을 기록한다
     /// @param proposalId 제안아이디
     function updateSendVoteCost(bytes32 proposalId) external;
+
+    /// @notice 제안의 실행을 롤백한다
+    /// @param proposalId 제안아이디
+    function revertExecutionStates(bytes32 proposalId) external;
 }

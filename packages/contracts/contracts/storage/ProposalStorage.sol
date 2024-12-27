@@ -22,6 +22,7 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
     event UpdatedProposalPeriod(bytes32 indexed proposalId, ProposalPeriod period);
     event UpdatedExecutionStates(bytes32 indexed proposalId, ExecutionStates states);
     event UpdatedSendVoteCode(bytes32 indexed proposalId, bool value);
+    event ExecutionReverted(bytes32 indexed proposalId);
 
     /// @notice 초기화 한다
     /// @param addr AddressStorage 의 주소
@@ -465,5 +466,17 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
         if (oldSendVoteCost != proposal.sendVoteCost) {
             emit UpdatedSendVoteCode(proposalId, true);
         }
+    }
+
+    /// @notice 제안의 실행을 롤백한다
+    /// @param proposalId 제안아이디
+    function revertExecutionStates(bytes32 proposalId) external override onlyExecutionManager {
+        require(_proposals[proposalId].proposalId == proposalId, "1101");
+        require(_proposals[proposalId].executionStates == IProposalStorage.ExecutionStates.IN_PROCESS, "1124");
+
+        // 실행 상태를 NONE 으로 되돌림
+        _proposals[proposalId].executionStates = IProposalStorage.ExecutionStates.NONE;
+
+        emit ExecutionReverted(proposalId);
     }
 }
