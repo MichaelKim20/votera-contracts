@@ -14,8 +14,22 @@ import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 contract ParamStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Component, IParamStorage {
     mapping(string => ParamValue) private params;
 
-    event SetParam(string name, uint256 value, uint256 multiple);
-    event Executed(bytes32 proposalId, address proposer);
+    event SetParam(
+        string indexed name,
+        uint256 oldValue,
+        uint256 newValue,
+        uint256 oldMultiple,
+        uint256 newMultiple,
+        address indexed triggeredBy,
+        uint256 timestamp
+    );
+
+    event ParamsExecuted(
+        bytes32 indexed proposalId,
+        address indexed executor,
+        uint256 paramCount,
+        uint256 timestamp
+    );
 
     /// @notice 초기화 한다
     /// @param addr AddressStorage 의 주소
@@ -112,16 +126,30 @@ contract ParamStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Com
         }
 
         getProposalStorage().updateExecutionStates(proposalId);
-        emit Executed(proposalId, _msgSender());
+        emit ParamsExecuted(proposalId, _msgSender(), proposal.params.length, block.timestamp);
     }
 
     function _setParam(string memory name, uint256 value, uint256 multiple) internal {
         require(bytes(name).length > 0, "1122");
         require(multiple > 0, "1125");
 
+        // 이전 값 저장
+        uint256 oldValue = params[name].value;
+        uint256 oldMultiple = params[name].multiple;
+
+        // 새로운 값 설정
         params[name].value = value;
         params[name].multiple = multiple;
 
-        emit SetParam(name, value, multiple);
+        // 이벤트 발생
+        emit SetParam(
+            name,
+            oldValue,
+            value,
+            oldMultiple,
+            multiple,
+            _msgSender(),
+            block.timestamp
+        );
     }
 }

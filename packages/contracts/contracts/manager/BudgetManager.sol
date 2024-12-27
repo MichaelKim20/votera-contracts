@@ -14,8 +14,24 @@ import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 /// @notice 커먼스버짓을 관리하고 있는 컨트랙트에서 필요한 기능을 제공합니다.
 contract BudgetManager is Initializable, OwnableUpgradeable, UUPSUpgradeable, Component, IBudgetManager {
     event Received(address, uint256);
-    event Withdrawn(bytes32 proposalId, address proposer, uint256 amount);
-    event SentVoteCost(bytes32 proposalId, uint256 amount, uint256 length);
+    event Withdrawn(
+        bytes32 indexed proposalId,
+        address indexed proposer,
+        uint256 amount,
+        uint256 timestamp
+    );
+    event SentVoteCost(
+        bytes32 indexed proposalId,
+        uint256 amount,
+        uint256 voterCount,
+        uint256 timestamp
+    );
+    event BudgetRequested(
+        bytes32 indexed proposalId,
+        uint256 requestedAmount,
+        uint256 currentBalance,
+        uint256 timestamp
+    );
 
     receive() external payable {
         emit Received(msg.sender, msg.value);
@@ -50,8 +66,11 @@ contract BudgetManager is Initializable, OwnableUpgradeable, UUPSUpgradeable, Co
         require(proposal.proposer == proposer, "1110");
 
         uint256 amount = proposal.fundAmount;
-        if (address(this).balance < amount)
-            getIssuedContract().transferBudget(amount - address(this).balance);
+        if (address(this).balance < amount) {
+            uint256 requestAmount = amount - address(this).balance;
+            emit BudgetRequested(proposalId, requestAmount, address(this).balance, block.timestamp);
+            getIssuedContract().transferBudget(requestAmount);
+        }
 
         // 2. Effects
         getProposalStorage().updateExecutionStates(proposalId);
@@ -63,7 +82,7 @@ contract BudgetManager is Initializable, OwnableUpgradeable, UUPSUpgradeable, Co
             revert("1002");
         }
 
-        emit Withdrawn(proposalId, proposer, proposal.fundAmount);
+        emit Withdrawn(proposalId, proposer, proposal.fundAmount, block.timestamp);
     }
 
     /// @notice 투표비용을 유권자에게 제공한다
@@ -75,13 +94,15 @@ contract BudgetManager is Initializable, OwnableUpgradeable, UUPSUpgradeable, Co
         if (proposal.states != IProposalStorage.ProposalStates.OPENED) return;
 
         IParamStorage.ParamValue memory value = getParamStorage().getVoteCost();
-
         IParticipantStorage participantStorage = getParticipantStorage();
         uint256 length = participantStorage.getVoterLength(proposalId);
         uint256 totalAmount = (length * value.value) / value.multiple;
 
-        if (address(this).balance < totalAmount)
-            getIssuedContract().transferBudget(totalAmount - address(this).balance);
+        if (address(this).balance < totalAmount) {
+            uint256 requestAmount = totalAmount - address(this).balance;
+            emit BudgetRequested(proposalId, requestAmount, address(this).balance, block.timestamp);
+            getIssuedContract().transferBudget(requestAmount);
+        }
 
         // 2. Effects
         getProposalStorage().updateSendVoteCost(proposalId);
@@ -93,6 +114,6 @@ contract BudgetManager is Initializable, OwnableUpgradeable, UUPSUpgradeable, Co
             require(success, "1002");
         }
 
-        emit SentVoteCost(proposalId, value.value / value.multiple, length);
+        emit SentVoteCost(proposalId, value.value / value.multiple, length, block.timestamp);
     }
 }

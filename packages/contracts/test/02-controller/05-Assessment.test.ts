@@ -71,9 +71,9 @@ describe("Test for Assessment - No Ballot", () => {
             receptionController.connect(deployments.accounts.voters[0]).createProposal(proposalData, { value: fee })
         )
             .to.be.emit(proposalStorage, "UpdatedProposalStates")
-            .withNamedArgs({ proposalId: proposalData.proposalId, states: ProposalStates.OPENED })
+            .withNamedArgs({ proposalId: proposalData.proposalId, newState: ProposalStates.OPENED })
             .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
-            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.ASSESSMENT });
+            .withNamedArgs({ proposalId: proposalData.proposalId, newPeriod: ProposalPeriod.ASSESSMENT });
         const data = await receptionController.getProposal(proposalData.proposalId);
         endAssessTimeStamp = data.endAssess.toNumber();
     });
@@ -85,7 +85,7 @@ describe("Test for Assessment - No Ballot", () => {
     it("transition", async () => {
         await expect(receptionController.transition(proposalData.proposalId))
             .to.be.emit(proposalStorage, "UpdatedProposalStates")
-            .withNamedArgs({ proposalId: proposalData.proposalId, states: ProposalStates.CLOSED });
+            .withNamedArgs({ proposalId: proposalData.proposalId, newState: ProposalStates.CLOSED });
     });
 
     it("check proposal", async () => {
@@ -145,9 +145,9 @@ describe("Test for Assessment - Rejected", () => {
             receptionController.connect(deployments.accounts.voters[0]).createProposal(proposalData, { value: fee })
         )
             .to.be.emit(proposalStorage, "UpdatedProposalStates")
-            .withNamedArgs({ proposalId: proposalData.proposalId, states: ProposalStates.OPENED })
+            .withNamedArgs({ proposalId: proposalData.proposalId, newState: ProposalStates.OPENED })
             .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
-            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.ASSESSMENT });
+            .withNamedArgs({ proposalId: proposalData.proposalId, newPeriod: ProposalPeriod.ASSESSMENT });
         const data = await receptionController.getProposal(proposalData.proposalId);
         endAssessTimeStamp = data.endAssess.toNumber();
     });
@@ -181,7 +181,7 @@ describe("Test for Assessment - Rejected", () => {
     it("transition", async () => {
         await expect(receptionController.transition(proposalData.proposalId))
             .to.be.emit(proposalStorage, "UpdatedProposalStates")
-            .withNamedArgs({ proposalId: proposalData.proposalId, states: ProposalStates.CLOSED });
+            .withNamedArgs({ proposalId: proposalData.proposalId, newState: ProposalStates.CLOSED });
     });
 
     it("check proposal", async () => {
@@ -241,9 +241,9 @@ describe("Test for Assessment - Approved", () => {
             receptionController.connect(deployments.accounts.voters[0]).createProposal(proposalData, { value: fee })
         )
             .to.be.emit(proposalStorage, "UpdatedProposalStates")
-            .withNamedArgs({ proposalId: proposalData.proposalId, states: ProposalStates.OPENED })
+            .withNamedArgs({ proposalId: proposalData.proposalId, newState: ProposalStates.OPENED })
             .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
-            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.ASSESSMENT });
+            .withNamedArgs({ proposalId: proposalData.proposalId, newPeriod: ProposalPeriod.ASSESSMENT });
         const data = await receptionController.getProposal(proposalData.proposalId);
         endAssessTimeStamp = data.endAssess.toNumber();
     });
@@ -277,7 +277,7 @@ describe("Test for Assessment - Approved", () => {
     it("transition", async () => {
         await expect(receptionController.transition(proposalData.proposalId))
             .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
-            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.VOTE });
+            .withNamedArgs({ proposalId: proposalData.proposalId, newPeriod: ProposalPeriod.VOTE });
     });
 
     it("check proposal", async () => {

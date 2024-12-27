@@ -82,7 +82,7 @@ describe("Test for ProposalStorage", () => {
             .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
             .withNamedArgs({
                 proposalId: proposalCreateData[0].proposalId,
-                period: ProposalPeriod.ASSESSMENT,
+                newPeriod: ProposalPeriod.ASSESSMENT,
             });
         expect(await proposalStorage.isAvailableProposalId(proposalCreateData[0].proposalId)).to.be.equal(false);
     });

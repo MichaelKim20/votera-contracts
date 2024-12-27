@@ -84,9 +84,9 @@ describe("Test for Vote - System Param - VoteCost", () => {
             receptionController.connect(deployments.accounts.voters[0]).createProposal(proposalData, { value: fee })
         )
             .to.be.emit(proposalStorage, "UpdatedProposalStates")
-            .withNamedArgs({ proposalId: proposalData.proposalId, states: ProposalStates.OPENED })
+            .withNamedArgs({ proposalId: proposalData.proposalId, newState: ProposalStates.OPENED })
             .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
-            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.VOTE });
+            .withNamedArgs({ proposalId: proposalData.proposalId, newPeriod: ProposalPeriod.VOTE });
         const data = await receptionController.getProposal(proposalData.proposalId);
         endVoteTimeStamp = data.endVote.toNumber();
     });
@@ -122,15 +122,15 @@ describe("Test for Vote - System Param - VoteCost", () => {
     it("transition", async () => {
         await expect(receptionController.transition(proposalData.proposalId))
             .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
-            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.EXECUTION })
+            .withNamedArgs({ proposalId: proposalData.proposalId, newPeriod: ProposalPeriod.EXECUTION })
             .to.be.emit(proposalStorage, "UpdatedExecutionStates")
-            .withNamedArgs({ proposalId: proposalData.proposalId, states: ExecutionStates.IN_PROCESS })
+            .withNamedArgs({ proposalId: proposalData.proposalId, newState: ExecutionStates.IN_PROCESS })
             .to.be.emit(proposalStorage, "UpdatedExecutionStates")
-            .withNamedArgs({ proposalId: proposalData.proposalId, states: ExecutionStates.FINISHED })
+            .withNamedArgs({ proposalId: proposalData.proposalId, newState: ExecutionStates.FINISHED })
             .to.be.emit(proposalStorage, "UpdatedProposalStates")
-            .withNamedArgs({ proposalId: proposalData.proposalId, states: ProposalStates.CLOSED })
+            .withNamedArgs({ proposalId: proposalData.proposalId, newState: ProposalStates.CLOSED })
             .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
-            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.FINISHED });
+            .withNamedArgs({ proposalId: proposalData.proposalId, newPeriod: ProposalPeriod.FINISHED });
     });
 
     it("check proposal", async () => {
@@ -205,9 +205,9 @@ describe("Test for Vote - System Param - AssessmentAverage / AssessmentIndividua
             receptionController.connect(deployments.accounts.voters[0]).createProposal(proposalData, { value: fee })
         )
             .to.be.emit(proposalStorage, "UpdatedProposalStates")
-            .withNamedArgs({ proposalId: proposalData.proposalId, states: ProposalStates.OPENED })
+            .withNamedArgs({ proposalId: proposalData.proposalId, newState: ProposalStates.OPENED })
             .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
-            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.VOTE });
+            .withNamedArgs({ proposalId: proposalData.proposalId, newPeriod: ProposalPeriod.VOTE });
         const data = await receptionController.getProposal(proposalData.proposalId);
         endVoteTimeStamp = data.endVote.toNumber();
     });
@@ -243,15 +243,15 @@ describe("Test for Vote - System Param - AssessmentAverage / AssessmentIndividua
     it("transition", async () => {
         await expect(receptionController.transition(proposalData.proposalId))
             .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
-            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.EXECUTION })
+            .withNamedArgs({ proposalId: proposalData.proposalId, newPeriod: ProposalPeriod.EXECUTION })
             .to.be.emit(proposalStorage, "UpdatedExecutionStates")
-            .withNamedArgs({ proposalId: proposalData.proposalId, states: ExecutionStates.IN_PROCESS })
+            .withNamedArgs({ proposalId: proposalData.proposalId, newState: ExecutionStates.IN_PROCESS })
             .to.be.emit(proposalStorage, "UpdatedExecutionStates")
-            .withNamedArgs({ proposalId: proposalData.proposalId, states: ExecutionStates.FINISHED })
+            .withNamedArgs({ proposalId: proposalData.proposalId, newState: ExecutionStates.FINISHED })
             .to.be.emit(proposalStorage, "UpdatedProposalStates")
-            .withNamedArgs({ proposalId: proposalData.proposalId, states: ProposalStates.CLOSED })
+            .withNamedArgs({ proposalId: proposalData.proposalId, newState: ProposalStates.CLOSED })
             .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
-            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.FINISHED });
+            .withNamedArgs({ proposalId: proposalData.proposalId, newPeriod: ProposalPeriod.FINISHED });
     });
 
     it("check proposal", async () => {
@@ -329,9 +329,9 @@ describe("Test for Vote - System Param - VoteQuorumFactor / ApprovalDiffPercent"
             receptionController.connect(deployments.accounts.voters[0]).createProposal(proposalData, { value: fee })
         )
             .to.be.emit(proposalStorage, "UpdatedProposalStates")
-            .withNamedArgs({ proposalId: proposalData.proposalId, states: ProposalStates.OPENED })
+            .withNamedArgs({ proposalId: proposalData.proposalId, newState: ProposalStates.OPENED })
             .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
-            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.VOTE });
+            .withNamedArgs({ proposalId: proposalData.proposalId, newPeriod: ProposalPeriod.VOTE });
         const data = await receptionController.getProposal(proposalData.proposalId);
         endVoteTimeStamp = data.endVote.toNumber();
     });
@@ -367,15 +367,15 @@ describe("Test for Vote - System Param - VoteQuorumFactor / ApprovalDiffPercent"
     it("transition", async () => {
         await expect(receptionController.transition(proposalData.proposalId))
             .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
-            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.EXECUTION })
+            .withNamedArgs({ proposalId: proposalData.proposalId, newPeriod: ProposalPeriod.EXECUTION })
             .to.be.emit(proposalStorage, "UpdatedExecutionStates")
-            .withNamedArgs({ proposalId: proposalData.proposalId, states: ExecutionStates.IN_PROCESS })
+            .withNamedArgs({ proposalId: proposalData.proposalId, newState: ExecutionStates.IN_PROCESS })
             .to.be.emit(proposalStorage, "UpdatedExecutionStates")
-            .withNamedArgs({ proposalId: proposalData.proposalId, states: ExecutionStates.FINISHED })
+            .withNamedArgs({ proposalId: proposalData.proposalId, newState: ExecutionStates.FINISHED })
             .to.be.emit(proposalStorage, "UpdatedProposalStates")
-            .withNamedArgs({ proposalId: proposalData.proposalId, states: ProposalStates.CLOSED })
+            .withNamedArgs({ proposalId: proposalData.proposalId, newState: ProposalStates.CLOSED })
             .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
-            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.FINISHED });
+            .withNamedArgs({ proposalId: proposalData.proposalId, newPeriod: ProposalPeriod.FINISHED });
     });
 
     it("check proposal", async () => {
@@ -453,9 +453,9 @@ describe("Test for Vote - System Param - FundProposalFee / SystemProposalFee", (
             receptionController.connect(deployments.accounts.voters[0]).createProposal(proposalData, { value: fee })
         )
             .to.be.emit(proposalStorage, "UpdatedProposalStates")
-            .withNamedArgs({ proposalId: proposalData.proposalId, states: ProposalStates.OPENED })
+            .withNamedArgs({ proposalId: proposalData.proposalId, newState: ProposalStates.OPENED })
             .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
-            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.VOTE });
+            .withNamedArgs({ proposalId: proposalData.proposalId, newPeriod: ProposalPeriod.VOTE });
         const data = await receptionController.getProposal(proposalData.proposalId);
         endVoteTimeStamp = data.endVote.toNumber();
     });
@@ -491,15 +491,15 @@ describe("Test for Vote - System Param - FundProposalFee / SystemProposalFee", (
     it("transition", async () => {
         await expect(receptionController.transition(proposalData.proposalId))
             .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
-            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.EXECUTION })
+            .withNamedArgs({ proposalId: proposalData.proposalId, newPeriod: ProposalPeriod.EXECUTION })
             .to.be.emit(proposalStorage, "UpdatedExecutionStates")
-            .withNamedArgs({ proposalId: proposalData.proposalId, states: ExecutionStates.IN_PROCESS })
+            .withNamedArgs({ proposalId: proposalData.proposalId, newState: ExecutionStates.IN_PROCESS })
             .to.be.emit(proposalStorage, "UpdatedExecutionStates")
-            .withNamedArgs({ proposalId: proposalData.proposalId, states: ExecutionStates.FINISHED })
+            .withNamedArgs({ proposalId: proposalData.proposalId, newState: ExecutionStates.FINISHED })
             .to.be.emit(proposalStorage, "UpdatedProposalStates")
-            .withNamedArgs({ proposalId: proposalData.proposalId, states: ProposalStates.CLOSED })
+            .withNamedArgs({ proposalId: proposalData.proposalId, newState: ProposalStates.CLOSED })
             .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
-            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.FINISHED });
+            .withNamedArgs({ proposalId: proposalData.proposalId, newPeriod: ProposalPeriod.FINISHED });
     });
 
     it("check proposal", async () => {

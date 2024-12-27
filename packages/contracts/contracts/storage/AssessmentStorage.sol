@@ -20,8 +20,8 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
     bytes32[] private _keys;
     mapping(bytes32 => AssessmentData) private _assessments;
 
-    event PostScore(bytes32 indexed proposalId, address indexed voter, uint256[5] items);
-    event PostComment(bytes32 indexed proposalId, address indexed writer, string message);
+    event PostScore(bytes32 indexed proposalId, address indexed voter, uint256[5] items, uint256 timestamp);
+    event PostComment(bytes32 indexed proposalId, address indexed writer, string message, uint256 timestamp);
 
     /// @notice 초기화 한다
     /// @param addr AddressStorage 의 주소
@@ -113,7 +113,7 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
             _assessments[proposalId].summary[idx] += items[idx];
         }
 
-        emit PostScore(proposalId, voter, items);
+        emit PostScore(proposalId, voter, items, block.timestamp);
     }
 
     /// @notice 사전평가의 값을 제공한다
@@ -179,7 +179,7 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
         comment.message = message;
         comment.timestamp = block.timestamp;
 
-        emit PostComment(proposalId, writer, message);
+        emit PostComment(proposalId, writer, message, block.timestamp);
     }
 
     /// @notice 전체 게시글 중 지정된 범위에 존재하는 게시글들을 제공한다
@@ -221,7 +221,6 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
     function getAssessmentResult(
         bytes32 proposalId
     ) external view override returns (IProposalStorage.AssessmentResult) {
-        // ParamStorage 호출을 함수 시작 시 한 번만 수행하도록 수정
         IParamStorage.ParamValue memory individualParamValue = getParamStorage().getAssessmentIndividual();
         IParamStorage.ParamValue memory averageParamValue = getParamStorage().getAssessmentAverage();
 
@@ -245,11 +244,7 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
             passed = false;
         }
 
-        if (passed) {
-            return IProposalStorage.AssessmentResult.APPROVED;
-        } else {
-            return IProposalStorage.AssessmentResult.REJECTED;
-        }
+        return passed ? IProposalStorage.AssessmentResult.APPROVED : IProposalStorage.AssessmentResult.REJECTED;
     }
 
     function getScoreByIndex(

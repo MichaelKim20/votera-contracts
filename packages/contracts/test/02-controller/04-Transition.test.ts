@@ -88,9 +88,9 @@ describe("Test for Transition", () => {
             receptionController.connect(deployments.accounts.voters[0]).createProposal(proposalData, { value: fee })
         )
             .to.be.emit(proposalStorage, "UpdatedProposalStates")
-            .withNamedArgs({ proposalId: proposalData.proposalId, states: ProposalStates.OPENED })
+            .withNamedArgs({ proposalId: proposalData.proposalId, newState: ProposalStates.OPENED })
             .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
-            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.ASSESSMENT });
+            .withNamedArgs({ proposalId: proposalData.proposalId, newPeriod: ProposalPeriod.ASSESSMENT });
         const data = await receptionController.getProposal(proposalData.proposalId);
         endAssessTimeStamp = data.endAssess.toNumber();
         endVoteTimeStamp = data.endVote.toNumber();
@@ -182,12 +182,12 @@ describe("Test for Transition", () => {
         const voteCost = paramValue.value.div(paramValue.multiple);
         await expect(receptionController.transition(proposalData.proposalId))
             .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
-            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.VOTE })
+            .withNamedArgs({ proposalId: proposalData.proposalId, newPeriod: ProposalPeriod.VOTE })
             .emit(budgetManager, "SentVoteCost")
             .withNamedArgs({
                 proposalId: proposalData.proposalId,
                 amount: voteCost,
-                length: deployments.accounts.voters.length,
+                voterCount: deployments.accounts.voters.length,
             });
     });
 
@@ -238,7 +238,7 @@ describe("Test for Transition", () => {
     it("transition", async () => {
         await expect(receptionController.transition(proposalData.proposalId))
             .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
-            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.EXECUTION });
+            .withNamedArgs({ proposalId: proposalData.proposalId, newPeriod: ProposalPeriod.EXECUTION });
     });
 
     it("execution", async () => {
@@ -252,7 +252,7 @@ describe("Test for Transition", () => {
                 amount: proposalData.fundAmount,
             })
             .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
-            .withNamedArgs({ proposalId: proposalData.proposalId, period: ProposalPeriod.FINISHED });
+            .withNamedArgs({ proposalId: proposalData.proposalId, newPeriod: ProposalPeriod.FINISHED });
         const balance2 = await ethers.provider.getBalance(deployments.accounts.voters[0].address);
         expect(balance1.add(proposalData.fundAmount).sub(balance2).toNumber()).to.be.below(1e18);
     });

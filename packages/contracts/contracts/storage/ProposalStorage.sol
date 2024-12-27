@@ -18,11 +18,39 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
     bytes32[] private _keys;
     mapping(bytes32 => ProposalData) private _proposals;
 
-    event UpdatedProposalStates(bytes32 indexed proposalId, ProposalStates states);
-    event UpdatedProposalPeriod(bytes32 indexed proposalId, ProposalPeriod period);
-    event UpdatedExecutionStates(bytes32 indexed proposalId, ExecutionStates states);
+    event UpdatedProposalStates(
+        bytes32 indexed proposalId,
+        address indexed triggeredBy,
+        ProposalStates oldState,
+        ProposalStates newState,
+        uint256 timestamp
+    );
+
+    event UpdatedProposalPeriod(
+        bytes32 indexed proposalId,
+        address indexed triggeredBy,
+        ProposalPeriod oldPeriod,
+        ProposalPeriod newPeriod,
+        uint256 timestamp
+    );
+
+    event UpdatedExecutionStates(
+        bytes32 indexed proposalId,
+        address indexed triggeredBy,
+        ExecutionStates oldState,
+        ExecutionStates newState,
+        uint256 timestamp
+    );
+
     event UpdatedSendVoteCode(bytes32 indexed proposalId, bool value);
     event ExecutionReverted(bytes32 indexed proposalId);
+    event ProposalCreated(
+        bytes32 indexed proposalId,
+        address indexed proposer,
+        ProposalType proposalType,
+        uint256 fundAmount,
+        uint256 timestamp
+    );
 
     /// @notice 초기화 한다
     /// @param addr AddressStorage 의 주소
@@ -123,6 +151,14 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
         if (data.proposalType == ProposalType.SYSTEM) {
             getBudgetManager().sendVoteCost(proposal.proposalId);
         }
+
+        emit ProposalCreated(
+            data.proposalId,
+            data.proposer,
+            data.proposalType,
+            data.fundAmount,
+            block.timestamp
+        );
     }
 
     /// @notice 제안아이디에 해당하는 제안정보를 제공한다
@@ -383,13 +419,13 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
         // 상태가 변경된 경우에만 이벤트 발생
         if (hasChanges) {
             if (oldStates != proposal.states) {
-                emit UpdatedProposalStates(proposalId, states);
+                emit UpdatedProposalStates(proposalId, _msgSender(), oldStates, proposal.states, block.timestamp);
             }
             if (oldPeriod != proposal.period) {
-                emit UpdatedProposalPeriod(proposalId, period);
+                emit UpdatedProposalPeriod(proposalId, _msgSender(), oldPeriod, proposal.period, block.timestamp);
             }
             if (oldExecutionStates != proposal.executionStates) {
-                emit UpdatedExecutionStates(proposalId, executionStates);
+                emit UpdatedExecutionStates(proposalId, _msgSender(), oldExecutionStates, proposal.executionStates, block.timestamp);
             }
         }
     }
