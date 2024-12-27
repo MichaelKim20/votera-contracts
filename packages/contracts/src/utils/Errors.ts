@@ -49,7 +49,6 @@ export class ResponseMessage {
         ["1128", "Unauthorized upgrade access"],
         ["1129", "Invalid implementation address"],
         ["1130", "Already signed"],
-        ["1131", "Timelock period not ended"],
         ["1132", "Insufficient signatures"],
         ["1133", "Maximum participants limit exceeded"],
         ["1134", "Validator key cannot be empty"],
@@ -72,6 +71,8 @@ export class ResponseMessage {
         ["1162", "Invalid proposal state transition"],
         ["1170", "Assessment result query failed"],
         ["1171", "Vote result query failed"],
+        ["1181", "The system has been suspended"],
+        ["1182", "The system has been suspended"],
     ]);
 
     public static getEVMErrorMessage(error: any): { code: number; error: any } {

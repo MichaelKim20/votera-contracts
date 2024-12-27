@@ -74,27 +74,13 @@ abstract contract Component is IComponent {
         _;
     }
 
-    /**
-     * @dev Modifier to make a function callable only when the contract is not paused.
-     *
-     * Requirements:
-     *
-     * - The contract must not be paused.
-     */
     modifier whenNotPaused() {
-        require(!addressStorage.paused(), "The system has been suspended.");
+        require(!addressStorage.paused(), "1181");
         _;
     }
 
-    /**
-     * @dev Modifier to make a function callable only when the contract is paused.
-     *
-     * Requirements:
-     *
-     * - The contract must be paused.
-     */
     modifier whenPaused() {
-        require(addressStorage.paused(), "The system has been suspended.");
+        require(addressStorage.paused(), "1182");
         _;
     }
 

@@ -28,6 +28,7 @@ contract AssessmentController is Initializable, OwnableUpgradeable, UUPSUpgradea
 
     function _authorizeUpgrade(address newImplementation) internal virtual override {
         require(_msgSender() == owner(), "1128");
+        require(newImplementation != address(0), "1129");
     }
 
     /// @notice 사전검사에 대한 결과를 제공한다.

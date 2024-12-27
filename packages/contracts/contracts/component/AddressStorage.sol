@@ -37,10 +37,11 @@ contract AddressStorage is
         _setupRole(ADMIN_ROLE, msg.sender);
     }
 
-    function _authorizeUpgrade(address newImplementation) internal virtual override onlyOwner {
-        require(newImplementation != address(0), "1001");
+    function _authorizeUpgrade(address newImplementation) internal virtual override {
+        require(_msgSender() == owner(), "1128");
+        require(newImplementation != address(0), "1129");
     }
-
+    
     /// @notice 시스템을 일시 중지한다
     function pause() external onlyRole(PAUSER_ROLE) {
         _pause();
