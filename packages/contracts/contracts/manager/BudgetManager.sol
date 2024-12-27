@@ -41,20 +41,24 @@ contract BudgetManager is Initializable, OwnableUpgradeable, UUPSUpgradeable, Co
     /// @param proposalId 제안아이디
     /// @param proposer 제안자
     function withdraw(bytes32 proposalId, address proposer) external override onlyExecutionManager whenNotPaused {
+        // 1. Checks
         IProposalStorage.ProposalData memory proposal = getProposalStorage().getProposal(proposalId);
-
         require(proposal.states == IProposalStorage.ProposalStates.OPENED, "1124");
         require(proposal.proposalType == IProposalStorage.ProposalType.FUND, "1106");
         require(proposal.period == IProposalStorage.ProposalPeriod.EXECUTION, "1107");
         require(proposal.executionStates == IProposalStorage.ExecutionStates.NONE, "1108");
         require(proposal.proposer == proposer, "1110");
 
-        if (address(this).balance < proposal.fundAmount)
-            getIssuedContract().transferBudget(proposal.fundAmount - address(this).balance);
-
         uint256 amount = proposal.fundAmount;
+        if (address(this).balance < amount)
+            getIssuedContract().transferBudget(amount - address(this).balance);
+
+        // 2. Effects
         getProposalStorage().updateExecutionStates(proposalId);
-        payable(proposer).transfer(amount);
+
+        // 3. Interactions
+        (bool success, ) = payable(proposer).call{value: amount}("");
+        require(success, "1002");
 
         emit Withdrawn(proposalId, proposer, proposal.fundAmount);
     }
@@ -62,6 +66,7 @@ contract BudgetManager is Initializable, OwnableUpgradeable, UUPSUpgradeable, Co
     /// @notice 투표비용을 유권자에게 제공한다
     /// @param proposalId 제안아이디
     function sendVoteCost(bytes32 proposalId) external override onlyProposalStorage whenNotPaused {
+        // 1. Checks
         IProposalStorage.ProposalData memory proposal = getProposalStorage().getProposal(proposalId);
         if (proposal.sendVoteCost) return;
         if (proposal.states != IProposalStorage.ProposalStates.OPENED) return;
@@ -75,11 +80,14 @@ contract BudgetManager is Initializable, OwnableUpgradeable, UUPSUpgradeable, Co
         if (address(this).balance < totalAmount)
             getIssuedContract().transferBudget(totalAmount - address(this).balance);
 
+        // 2. Effects
         getProposalStorage().updateSendVoteCost(proposalId);
 
+        // 3. Interactions
         for (uint256 idx = 0; idx < length; idx++) {
             address voter = participantStorage.getVoterByIndex(proposalId, idx, SortType.ASC);
-            payable(voter).transfer(value.value / value.multiple);
+            (bool success, ) = payable(voter).call{value: value.value / value.multiple}("");
+            require(success, "1002");
         }
 
         emit SentVoteCost(proposalId, value.value / value.multiple, length);
