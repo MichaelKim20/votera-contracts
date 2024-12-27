@@ -70,7 +70,7 @@ abstract contract Component is IComponent {
     }
 
     modifier onlyProposalStorage() {
-        require(msg.sender == addressStorage.getAddress(VoteraConst.PROPOSAL_STORAGE_ID()), "1064");
+        require(msg.sender == addressStorage.getAddress(VoteraConst.PROPOSAL_STORAGE_ID()), "1066");
         _;
     }
 

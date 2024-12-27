@@ -41,6 +41,7 @@ contract ParticipantStorage is Initializable, OwnableUpgradeable, UUPSUpgradeabl
 
     function _authorizeUpgrade(address newImplementation) internal virtual override {
         require(_msgSender() == owner(), "1128");
+        require(newImplementation != address(0), "1129");
     }
 
     function voterOf(bytes calldata validatorKey) external view override returns (address) {
@@ -63,7 +64,7 @@ contract ParticipantStorage is Initializable, OwnableUpgradeable, UUPSUpgradeabl
     /// @notice 유권자의 지갑주소를 제공한다.
     /// @param idx 배열의 순번
     function getParticipant(uint256 idx) external view override returns (ParticipantData memory) {
-        require(idx < _participants.length, "1114");
+        require(idx < _participants.length, "1102");
         return _participants[idx];
     }
 
@@ -150,9 +151,8 @@ contract ParticipantStorage is Initializable, OwnableUpgradeable, UUPSUpgradeabl
         uint256 endIndex,
         IComponent.SortType sortType
     ) external view override returns (ParticipantData[] memory) {
-        // 페이지 크기 제한
-        require(endIndex >= startIndex, "1136");
-        require(endIndex - startIndex <= MAX_PAGE_SIZE, "1137");
+        require(endIndex >= startIndex, "1102");
+        require(endIndex - startIndex <= MAX_PAGE_SIZE, "1102");
 
         uint256 length = _participants.length;
         uint256 first = (startIndex <= length - 1) ? startIndex : length;
@@ -212,7 +212,7 @@ contract ParticipantStorage is Initializable, OwnableUpgradeable, UUPSUpgradeabl
         IComponent.SortType sortType
     ) external view override returns (address) {
         require(_participantPackages[proposalId].proposalId == proposalId, "1101");
-        require(idx < _participantPackages[proposalId].participants.length, "1114");
+        require(idx < _participantPackages[proposalId].participants.length, "1102");
         return
             _participantPackages[proposalId].participants[
                 sortType == SortType.ASC ? idx : _participantPackages[proposalId].participants.length - idx - 1
@@ -231,8 +231,8 @@ contract ParticipantStorage is Initializable, OwnableUpgradeable, UUPSUpgradeabl
         IComponent.SortType sortType
     ) external view override returns (address[] memory) {
         require(_participantPackages[proposalId].proposalId == proposalId, "1101");
-        require(endIndex >= startIndex, "1136");
-        require(endIndex - startIndex <= MAX_PAGE_SIZE, "1137");
+        require(endIndex >= startIndex, "1102");
+        require(endIndex - startIndex <= MAX_PAGE_SIZE, "1102");
 
         uint256 length = _participantPackages[proposalId].participants.length;
         uint256 first = (startIndex <= length - 1) ? startIndex : length;

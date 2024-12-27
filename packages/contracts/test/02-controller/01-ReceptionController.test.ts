@@ -91,7 +91,7 @@ describe("Test for ReceptionController - Business proposal ", () => {
             receptionController
                 .connect(deployments.accounts.voters[0])
                 .createProposal(proposalCreateData[0], { value: fee })
-        ).to.be.revertedWith("1201");
+        ).to.be.revertedWith("1150");
     });
 
     it("createProposal", async () => {
@@ -129,7 +129,7 @@ describe("Test for ReceptionController - Business proposal ", () => {
         const notExistId = ContractUtils.getRandomId();
         await expect(receptionController.getProposal(notExistId)).to.be.revertedWith("1101");
         const notExistIndex = (await receptionController.getLength()).toNumber() + 1;
-        await expect(receptionController.getProposalByIndex(notExistIndex, SortType.ASC)).to.be.revertedWith("1114");
+        await expect(receptionController.getProposalByIndex(notExistIndex, SortType.ASC)).to.be.revertedWith("1102");
     });
 
     it("createProposal others", async () => {
@@ -250,7 +250,7 @@ describe("Test for ReceptionController - System proposal ", () => {
             receptionController
                 .connect(deployments.accounts.voters[0])
                 .createProposal(proposalCreateData[0], { value: fee })
-        ).to.be.revertedWith("1201");
+        ).to.be.revertedWith("1150");
     });
 
     it("createProposal", async () => {
@@ -289,7 +289,7 @@ describe("Test for ReceptionController - System proposal ", () => {
         const notExistId = ContractUtils.getRandomId();
         await expect(receptionController.getProposal(notExistId)).to.be.revertedWith("1101");
         const notExistIndex = (await receptionController.getLength()).toNumber() + 1;
-        await expect(receptionController.getProposalByIndex(notExistIndex, SortType.ASC)).to.be.revertedWith("1114");
+        await expect(receptionController.getProposalByIndex(notExistIndex, SortType.ASC)).to.be.revertedWith("1102");
     });
 
     it("createProposal others", async () => {

@@ -107,8 +107,8 @@ describe("Test for ParticipantStorage", () => {
             deployments.accounts.validators[2].voter,
             deployments.accounts.validators[2].validatorKey,
         ]);
-        await expect(participantStorage.getParticipant(3)).to.be.revertedWith("1114");
-        await expect(participantStorage.getParticipant(4)).to.be.revertedWith("1114");
+        await expect(participantStorage.getParticipant(3)).to.be.revertedWith("1102");
+        await expect(participantStorage.getParticipant(4)).to.be.revertedWith("1102");
     });
 
     it("getParticipantList", async () => {
@@ -229,7 +229,7 @@ describe("Test for ParticipantStorage", () => {
         expect(await participantStorage.getVoterByIndex(proposalId, 2, SortType.ASC)).to.be.deep.equal(
             deployments.accounts.validators[5].voter
         );
-        await expect(participantStorage.getVoterByIndex(proposalId, 3, SortType.ASC)).to.be.revertedWith("1114");
+        await expect(participantStorage.getVoterByIndex(proposalId, 3, SortType.ASC)).to.be.revertedWith("1102");
     });
 
     it("getVoterList", async () => {

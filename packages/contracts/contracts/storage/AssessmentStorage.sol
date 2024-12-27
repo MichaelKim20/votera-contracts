@@ -36,6 +36,7 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
 
     function _authorizeUpgrade(address newImplementation) internal virtual override {
         require(_msgSender() == owner(), "1128");
+        require(newImplementation != address(0), "1129");
     }
 
     /// @notice 사용가능한 제안아이디인지 확인해 준다
@@ -250,5 +251,19 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
         } else {
             return IProposalStorage.AssessmentResult.REJECTED;
         }
+    }
+
+    function getScoreByIndex(
+        bytes32 proposalId,
+        uint256 idx,
+        IComponent.SortType sortType
+    ) internal view returns (ScoreData memory) {
+        require(idx < _assessments[proposalId].keys.length, "1102");
+        return
+            _assessments[proposalId].ballots[
+                sortType == SortType.ASC
+                    ? _assessments[proposalId].keys[idx]
+                    : _assessments[proposalId].keys[_assessments[proposalId].keys.length - idx - 1]
+            ];
     }
 }

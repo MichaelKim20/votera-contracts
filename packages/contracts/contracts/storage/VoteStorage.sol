@@ -35,6 +35,7 @@ contract VoteStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Comp
 
     function _authorizeUpgrade(address newImplementation) internal virtual override {
         require(_msgSender() == owner(), "1128");
+        require(newImplementation != address(0), "1129");
     }
 
     /// @notice 사용가능한 제안아이디인지 확인해 준다
@@ -81,7 +82,7 @@ contract VoteStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Comp
         // 외부 컨트랙트 상태 검증
         require(getParticipantStorage().isVoter(proposalId, voter), "1112");
         IProposalStorage.ProposalData memory proposalData = getProposalStorage().getProposal(proposalId);
-        require(proposalData.period == IProposalStorage.ProposalPeriod.VOTE, "Not in voting period");
+        require(proposalData.period == IProposalStorage.ProposalPeriod.VOTE, "1118");
 
         // 2. 상태 변경 단계
         BallotData storage ballot = _votes[proposalId].ballots[voter];
@@ -179,5 +180,19 @@ contract VoteStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Comp
         } else {
             return IProposalStorage.VoteResult.INVALID_QUORUM;
         }
+    }
+
+    function getBallotByIndex(
+        bytes32 proposalId,
+        uint256 idx,
+        IComponent.SortType sortType
+    ) internal view returns (BallotData memory) {
+        require(idx < _votes[proposalId].keys.length, "1102");
+        return
+            _votes[proposalId].ballots[
+                sortType == SortType.ASC
+                    ? _votes[proposalId].keys[idx]
+                    : _votes[proposalId].keys[_votes[proposalId].keys.length - idx - 1]
+            ];
     }
 }

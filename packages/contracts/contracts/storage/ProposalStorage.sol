@@ -38,6 +38,7 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
 
     function _authorizeUpgrade(address newImplementation) internal virtual override {
         require(_msgSender() == owner(), "1128");
+        require(newImplementation != address(0), "1129");
     }
 
     modifier onlyExecutable() {
@@ -132,10 +133,9 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
     /// @notice 제안 인덱스에 해당하는 제안정보를 제공한다
     /// @param idx 인덱스
     /// @param sortType 정렬방식
-    function getProposalByIndex(uint256 idx, SortType sortType) external view override returns (ProposalData memory) {
-        require(idx < _keys.length, "1114");
-        if (sortType == SortType.DSC) idx = _keys.length - idx - 1;
-        return _proposals[_keys[idx]];
+    function getProposalByIndex(uint256 idx, IComponent.SortType sortType) external view override returns (ProposalData memory) {
+        require(idx < _keys.length, "1102");
+        return _proposals[sortType == SortType.ASC ? _keys[idx] : _keys[_keys.length - idx - 1]];
     }
 
     /// @notice 모든 제안정보들 중 요청한 범위에 존재하는 제안정보들을 제공한다
