@@ -133,7 +133,10 @@ async function deployAddressStorage(accounts: IAccount, deployment: Deployments)
     console.log(`Deploy ${contractName}...`);
 
     const factory = await ethers.getContractFactory("AddressStorage");
-    const contract = (await factory.connect(accounts.deployer).deploy()) as AddressStorage;
+    const contract = await upgrades.deployProxy(factory.connect(accounts.deployer), [], {
+        initializer: "initialize",
+        kind: "uups",
+    });
     await contract.deployed();
     await contract.deployTransaction.wait();
 

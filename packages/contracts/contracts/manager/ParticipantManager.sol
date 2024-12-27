@@ -34,7 +34,9 @@ contract ParticipantManager is Initializable, OwnableUpgradeable, UUPSUpgradeabl
 
     /// @notice 새로운 유권자들을 추가한다
     /// @param items 유권자들의 지갑주소로 구성된 배열
-    function addParticipants(IParticipantStorage.ParticipantData[] calldata items) external override onlyOwner {
+    function addParticipants(
+        IParticipantStorage.ParticipantData[] calldata items
+    ) external override onlyOwner whenNotPaused {
         require(items.length > 0, "Empty participant list");
         for (uint i = 0; i < items.length; i++) {
             require(items[i].voter != address(0), "Invalid wallet address");
@@ -45,19 +47,21 @@ contract ParticipantManager is Initializable, OwnableUpgradeable, UUPSUpgradeabl
 
     /// @notice 새로운 유권자를 추가한다
     /// @param item 유권자의 지갑주소
-    function addParticipant(IParticipantStorage.ParticipantData calldata item) external override onlyOwner {
+    function addParticipant(
+        IParticipantStorage.ParticipantData calldata item
+    ) external override onlyOwner whenNotPaused {
         getParticipantStorage().addParticipant(item);
     }
 
     /// @notice 기존 유권자들을 제거한다
     /// @param items 유권자들의 지갑주소로 구성된 배열
-    function removeParticipants(address[] calldata items) external override onlyOwner {
+    function removeParticipants(address[] calldata items) external override onlyOwner whenNotPaused {
         getParticipantStorage().removeParticipants(items);
     }
 
     /// @notice 기존 유권자를 제거한다
     /// @param item 유권자의 지갑주소
-    function removeParticipant(address item) external override onlyOwner {
+    function removeParticipant(address item) external override onlyOwner whenNotPaused {
         require(item != address(0), "Invalid address");
         getParticipantStorage().removeParticipant(item);
     }

@@ -39,7 +39,7 @@ contract AssessmentController is Initializable, OwnableUpgradeable, UUPSUpgradea
     /// @notice 사전검사에 대한 참여 한다
     /// @param proposalId 제안아이디
     /// @param items 항목별 제안에 대한 사전평가 점수
-    function postScore(bytes32 proposalId, uint256[5] calldata items) external override {
+    function postScore(bytes32 proposalId, uint256[5] calldata items) external override whenNotPaused {
         getProposalStorage().transition(proposalId);
         getAssessmentStorage().postScore(proposalId, _msgSender(), items);
     }
@@ -77,7 +77,7 @@ contract AssessmentController is Initializable, OwnableUpgradeable, UUPSUpgradea
     /// @notice 사전검사에 대한 의견을 게시한다
     /// @param proposalId 제안아이디
     /// @param message 게시글
-    function postComment(bytes32 proposalId, string calldata message) external override {
+    function postComment(bytes32 proposalId, string calldata message) external override whenNotPaused {
         getProposalStorage().transition(proposalId);
         getAssessmentStorage().postComment(proposalId, _msgSender(), message);
     }

@@ -39,7 +39,7 @@ contract ReceptionController is Initializable, OwnableUpgradeable, UUPSUpgradeab
 
     /// @notice 제안을 생성한다
     /// @param data 제안 생성 정보
-    function createProposal(ProposalCreateData calldata data) external payable override {
+    function createProposal(ProposalCreateData calldata data) external payable override whenNotPaused {
         uint256 appropriateFee;
         if (data.proposalType == IProposalStorage.ProposalType.SYSTEM) {
             IParamStorage.ParamValue memory value = getParamStorage().getSystemProposalFee();
@@ -107,7 +107,7 @@ contract ReceptionController is Initializable, OwnableUpgradeable, UUPSUpgradeab
 
     /// @notice 제안의 다음단계로의 진입을 체크한다
     /// @param proposalId 제안아이디
-    function transition(bytes32 proposalId) external override {
+    function transition(bytes32 proposalId) external override whenNotPaused {
         getProposalStorage().transition(proposalId);
     }
 

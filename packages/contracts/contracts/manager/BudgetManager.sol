@@ -39,7 +39,7 @@ contract BudgetManager is Initializable, OwnableUpgradeable, UUPSUpgradeable, Co
     /// 제안자가 ExecutionManager 에서 호출하면 ExecutionManager 가 이함수를 호출한다.
     /// @param proposalId 제안아이디
     /// @param proposer 제안자
-    function withdraw(bytes32 proposalId, address proposer) external override onlyExecutionManager {
+    function withdraw(bytes32 proposalId, address proposer) external override onlyExecutionManager whenNotPaused {
         IProposalStorage.ProposalData memory proposal = getProposalStorage().getProposal(proposalId);
 
         require(proposal.states == IProposalStorage.ProposalStates.OPENED, "1301");
@@ -60,7 +60,7 @@ contract BudgetManager is Initializable, OwnableUpgradeable, UUPSUpgradeable, Co
 
     /// @notice 투표비용을 유권자에게 제공한다
     /// @param proposalId 제안아이디
-    function sendVoteCost(bytes32 proposalId) external override onlyProposalStorage {
+    function sendVoteCost(bytes32 proposalId) external override onlyProposalStorage whenNotPaused {
         IProposalStorage.ProposalData memory proposal = getProposalStorage().getProposal(proposalId);
         if (proposal.sendVoteCost) return;
         if (proposal.states != IProposalStorage.ProposalStates.OPENED) return;

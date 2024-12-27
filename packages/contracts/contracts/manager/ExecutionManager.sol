@@ -83,7 +83,7 @@ contract ExecutionManager is Initializable, OwnableUpgradeable, UUPSUpgradeable,
 
     /// @notice 제안의 통과 후 예정된 실행을 진행한다
     /// @param proposalId 제안아이디
-    function execute(bytes32 proposalId) external override {
+    function execute(bytes32 proposalId) external override whenNotPaused {
         IProposalStorage.ProposalData memory proposal = getProposalStorage().getProposal(proposalId);
         require(proposal.states == IProposalStorage.ProposalStates.OPENED, "Invalid proposal state");
         require(proposal.period == IProposalStorage.ProposalPeriod.EXECUTION, "Not in execution period");

@@ -74,6 +74,30 @@ abstract contract Component is IComponent {
         _;
     }
 
+    /**
+     * @dev Modifier to make a function callable only when the contract is not paused.
+     *
+     * Requirements:
+     *
+     * - The contract must not be paused.
+     */
+    modifier whenNotPaused() {
+        require(!addressStorage.paused(), "The system has been suspended.");
+        _;
+    }
+
+    /**
+     * @dev Modifier to make a function callable only when the contract is paused.
+     *
+     * Requirements:
+     *
+     * - The contract must be paused.
+     */
+    modifier whenPaused() {
+        require(addressStorage.paused(), "The system has been suspended.");
+        _;
+    }
+
     /// @notice 발행된 커먼스버짓을 소유한 컨트랙트를 리턴한다.
     function getIssuedContract() internal view returns (IIssuedContract) {
         address contractAddress = addressStorage.getAddress("IssuedContract");

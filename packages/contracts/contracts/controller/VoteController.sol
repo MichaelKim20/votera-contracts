@@ -38,7 +38,7 @@ contract VoteController is Initializable, OwnableUpgradeable, UUPSUpgradeable, C
     /// @notice 투표를 한다
     /// @param proposalId 제안아이디
     /// @param choice 선택한 값
-    function postBallot(bytes32 proposalId, IVoteStorage.Candidate choice) external override {
+    function postBallot(bytes32 proposalId, IVoteStorage.Candidate choice) external override whenNotPaused {
         getProposalStorage().transition(proposalId);
         getVoteStorage().postBallot(proposalId, msg.sender, choice);
     }
