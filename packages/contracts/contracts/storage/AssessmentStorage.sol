@@ -140,15 +140,18 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
         require(_assessments[proposalId].proposalId == proposalId, "1101");
 
         // storage 값을 한 번만 읽도록 수정
-        uint256 keysLength = _assessments[proposalId].keys.length;
+        AssessmentData storage assessment = _assessments[proposalId];
+        uint256 keysLength = assessment.keys.length;
         uint256 first = (startIndex <= keysLength - 1) ? startIndex : keysLength;
         uint256 last = (endIndex <= keysLength) ? endIndex : keysLength;
 
         ScoreData[] memory res = new ScoreData[](last - first);
+        mapping(address => ScoreData) storage ballots = assessment.ballots;
+        
         for (uint256 idx = first; idx < last; idx++) {
             uint256 actualIndex = sortType == SortType.ASC ? idx : keysLength - idx - 1;
-            address voter = _assessments[proposalId].keys[actualIndex];
-            res[idx - first] = _assessments[proposalId].ballots[voter];
+            address voter = assessment.keys[actualIndex];
+            res[idx - first] = ballots[voter];
         }
         return res;
     }

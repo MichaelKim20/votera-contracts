@@ -111,22 +111,23 @@ contract ParamStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Com
             "1124"
         );
 
-        require(proposal.params.length > 0, "1123");
+        IProposalStorage.SystemProposalParam[] memory params = proposal.params;
+        uint256 paramsLength = params.length;
+        require(paramsLength > 0, "1123");
 
-        // 2. Effects
         // 반복문에서 상태변경 전에 유효성 검사 수행
-        for (uint256 idx = 0; idx < proposal.params.length; idx++) {
-            require(bytes(proposal.params[idx].name).length > 0, "1122");
-            require(proposal.params[idx].multiple > 0, "1125");
+        for (uint256 idx = 0; idx < paramsLength; idx++) {
+            require(bytes(params[idx].name).length > 0, "1122");
+            require(params[idx].multiple > 0, "1125");
         }
 
         // 검증이 완료된 후에 상태 변경 수행
-        for (uint256 idx = 0; idx < proposal.params.length; idx++) {
-            _setParam(proposal.params[idx].name, proposal.params[idx].value, proposal.params[idx].multiple);
+        for (uint256 idx = 0; idx < paramsLength; idx++) {
+            _setParam(params[idx].name, params[idx].value, params[idx].multiple);
         }
 
         getProposalStorage().updateExecutionStates(proposalId);
-        emit ParamsExecuted(proposalId, _msgSender(), proposal.params.length, block.timestamp);
+        emit ParamsExecuted(proposalId, _msgSender(), paramsLength, block.timestamp);
     }
 
     function _setParam(string memory name, uint256 value, uint256 multiple) internal {

@@ -93,9 +93,9 @@ contract BudgetManager is Initializable, OwnableUpgradeable, UUPSUpgradeable, Co
         if (proposal.sendVoteCost) return;
         if (proposal.states != IProposalStorage.ProposalStates.OPENED) return;
 
-        IParamStorage.ParamValue memory value = getParamStorage().getVoteCost();
         IParticipantStorage participantStorage = getParticipantStorage();
         uint256 length = participantStorage.getVoterLength(proposalId);
+        IParamStorage.ParamValue memory value = getParamStorage().getVoteCost();
         uint256 totalAmount = (length * value.value) / value.multiple;
 
         if (address(this).balance < totalAmount) {
