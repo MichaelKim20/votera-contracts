@@ -5,7 +5,7 @@ import "@openzeppelin/hardhat-upgrades";
 import { ProposalType, SortType, SystemProposalType } from "../../src/types";
 import { Amount } from "../../src/utils/Amount";
 import { ContractUtils } from "../../src/utils/ContractUtils";
-import { AssessmentController, ParticipantManager, ReceptionController } from "../../typechain-types";
+import { AddressStorage, AssessmentController, ParticipantManager, ReceptionController } from "../../typechain-types";
 import { Deployments } from "./helper/Deployments";
 
 import { BigNumber } from "@ethersproject/bignumber";
@@ -20,6 +20,7 @@ describe("Test for AssessmentController", () => {
     let receptionController: ReceptionController;
     let assessmentController: AssessmentController;
     let participantManager: ParticipantManager;
+    let addressStorage: AddressStorage;
 
     const proposalCreateData = {
         proposalType: ProposalType.FUND,
@@ -40,6 +41,7 @@ describe("Test for AssessmentController", () => {
         receptionController = deployments.getContract("ReceptionController") as ReceptionController;
         assessmentController = deployments.getContract("AssessmentController") as AssessmentController;
         participantManager = deployments.getContract("ParticipantManager") as ParticipantManager;
+        addressStorage = deployments.getContract("AddressStorage") as AddressStorage;
 
         expect(await receptionController.getLength()).to.be.equal(0);
     });
@@ -55,6 +57,14 @@ describe("Test for AssessmentController", () => {
                 .connect(deployments.accounts.deployer)
                 .addParticipants(deployments.accounts.validators.slice(idx, idx + size));
         }
+    });
+
+    it("Pause and Unpause", async () => {
+        // Pause the contract
+        await addressStorage.connect(deployments.accounts.deployer).pause();
+
+        // Unpause for other tests
+        await addressStorage.connect(deployments.accounts.deployer).unpause();
     });
 
     it("createProposal", async () => {
@@ -218,5 +228,23 @@ describe("Test for AssessmentController", () => {
                 (m) => m.message
             )
         ).to.be.deep.equal(["0", "1", "2"]);
+    });
+
+    it("should not allow operations when paused", async () => {
+        await addressStorage.connect(deployments.accounts.deployer).pause();
+
+        await expect(
+            assessmentController
+                .connect(deployments.accounts.voters[0])
+                .postScore(proposalCreateData.proposalId, [5, 5, 5, 5, 5])
+        ).to.be.revertedWith("1181");
+
+        await expect(
+            assessmentController
+                .connect(deployments.accounts.voters[0])
+                .postComment(proposalCreateData.proposalId, "Test comment")
+        ).to.be.revertedWith("1181");
+
+        await addressStorage.connect(deployments.accounts.deployer).unpause();
     });
 });

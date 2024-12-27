@@ -5,7 +5,13 @@ import "@openzeppelin/hardhat-upgrades";
 import { ProposalType, SortType, SystemProposalType } from "../../src/types";
 import { Amount, BOACoin } from "../../src/utils/Amount";
 import { ContractUtils } from "../../src/utils/ContractUtils";
-import { BudgetManager, IssuedContract, ParticipantManager, ReceptionController } from "../../typechain-types";
+import {
+    AddressStorage,
+    BudgetManager,
+    IssuedContract,
+    ParticipantManager,
+    ReceptionController,
+} from "../../typechain-types";
 import { Deployments } from "./helper/Deployments";
 
 import { BigNumber } from "@ethersproject/bignumber";
@@ -21,6 +27,7 @@ describe("Test for ReceptionController - Business proposal ", () => {
     let budgetManager: BudgetManager;
     let issuedContract: IssuedContract;
     let participantManager: ParticipantManager;
+    let addressStorage: AddressStorage;
     const proposalCreateData = [
         {
             proposalType: ProposalType.FUND,
@@ -69,6 +76,7 @@ describe("Test for ReceptionController - Business proposal ", () => {
         budgetManager = deployments.getContract("BudgetManager") as BudgetManager;
         issuedContract = deployments.getContract("IssuedContract") as IssuedContract;
         participantManager = deployments.getContract("ParticipantManager") as ParticipantManager;
+        addressStorage = deployments.getContract("AddressStorage") as AddressStorage;
         expect(await receptionController.getLength()).to.be.equal(0);
     });
 
@@ -83,6 +91,14 @@ describe("Test for ReceptionController - Business proposal ", () => {
                 .connect(deployments.accounts.deployer)
                 .addParticipants(deployments.accounts.validators.slice(idx, idx + size));
         }
+    });
+
+    it("Pause and Unpause", async () => {
+        // Pause the contract
+        await addressStorage.connect(deployments.accounts.deployer).pause();
+
+        // Unpause for other tests
+        await addressStorage.connect(deployments.accounts.deployer).unpause();
     });
 
     it("createProposal - insufficient", async () => {
@@ -171,6 +187,21 @@ describe("Test for ReceptionController - Business proposal ", () => {
             proposalCreateData[2].title,
         ]);
     });
+
+    it("should not allow operations when paused", async () => {
+        // Pause the contract
+        await addressStorage.connect(deployments.accounts.deployer).pause();
+
+        const fee = proposalCreateData[0].fundAmount.div(1000);
+        await expect(
+            receptionController
+                .connect(deployments.accounts.voters[0])
+                .createProposal(proposalCreateData[0], { value: fee })
+        ).to.be.revertedWith("1181"); // System paused
+
+        // Unpause for other tests
+        await addressStorage.connect(deployments.accounts.deployer).unpause();
+    });
 });
 
 describe("Test for ReceptionController - System proposal ", () => {
@@ -179,6 +210,7 @@ describe("Test for ReceptionController - System proposal ", () => {
     let budgetManager: BudgetManager;
     let issuedContract: IssuedContract;
     let participantManager: ParticipantManager;
+    let addressStorage: AddressStorage;
     const proposalCreateData = [
         {
             proposalType: ProposalType.SYSTEM,
@@ -227,6 +259,7 @@ describe("Test for ReceptionController - System proposal ", () => {
         budgetManager = deployments.getContract("BudgetManager") as BudgetManager;
         issuedContract = deployments.getContract("IssuedContract") as IssuedContract;
         participantManager = deployments.getContract("ParticipantManager") as ParticipantManager;
+        addressStorage = deployments.getContract("AddressStorage") as AddressStorage;
 
         expect(await receptionController.getLength()).to.be.equal(0);
     });
@@ -242,6 +275,14 @@ describe("Test for ReceptionController - System proposal ", () => {
                 .connect(deployments.accounts.deployer)
                 .addParticipants(deployments.accounts.validators.slice(idx, idx + size));
         }
+    });
+
+    it("Pause and Unpause", async () => {
+        // Pause the contract
+        await addressStorage.connect(deployments.accounts.deployer).pause();
+
+        // Unpause for other tests
+        await addressStorage.connect(deployments.accounts.deployer).unpause();
     });
 
     it("createProposal - insufficient", async () => {
@@ -330,5 +371,20 @@ describe("Test for ReceptionController - System proposal ", () => {
             proposalCreateData[1].title,
             proposalCreateData[2].title,
         ]);
+    });
+
+    it("should not allow operations when paused", async () => {
+        // Pause the contract
+        await addressStorage.connect(deployments.accounts.deployer).pause();
+
+        const fee = proposalCreateData[0].fundAmount.div(1000);
+        await expect(
+            receptionController
+                .connect(deployments.accounts.voters[0])
+                .createProposal(proposalCreateData[0], { value: fee })
+        ).to.be.revertedWith("1181"); // System paused
+
+        // Unpause for other tests
+        await addressStorage.connect(deployments.accounts.deployer).unpause();
     });
 });

@@ -5,7 +5,7 @@ import "@openzeppelin/hardhat-upgrades";
 import { ProposalType, SortType, SystemProposalType } from "../../src/types";
 import { Amount } from "../../src/utils/Amount";
 import { ContractUtils } from "../../src/utils/ContractUtils";
-import { ParticipantManager, ReceptionController, VoteController } from "../../typechain-types";
+import { AddressStorage, ParticipantManager, ReceptionController, VoteController } from "../../typechain-types";
 import { Deployments } from "./helper/Deployments";
 
 import { BigNumber } from "@ethersproject/bignumber";
@@ -19,6 +19,7 @@ describe("Test for VoteController", () => {
     let receptionController: ReceptionController;
     let voteController: VoteController;
     let participantManager: ParticipantManager;
+    let addressStorage: AddressStorage;
 
     const proposalCreateData = [
         {
@@ -41,6 +42,7 @@ describe("Test for VoteController", () => {
         receptionController = deployments.getContract("ReceptionController") as ReceptionController;
         voteController = deployments.getContract("VoteController") as VoteController;
         participantManager = deployments.getContract("ParticipantManager") as ParticipantManager;
+        addressStorage = deployments.getContract("AddressStorage") as AddressStorage;
 
         expect(await receptionController.getLength()).to.be.equal(0);
     });
@@ -56,6 +58,14 @@ describe("Test for VoteController", () => {
                 .connect(deployments.accounts.deployer)
                 .addParticipants(deployments.accounts.validators.slice(idx, idx + size));
         }
+    });
+
+    it("Pause and Unpause", async () => {
+        // Pause the contract
+        await addressStorage.connect(deployments.accounts.deployer).pause();
+
+        // Unpause for other tests
+        await addressStorage.connect(deployments.accounts.deployer).unpause();
     });
 
     it("createProposal", async () => {
@@ -219,5 +229,24 @@ describe("Test for VoteController", () => {
             deployments.accounts.voters[1].address,
             deployments.accounts.voters[2].address,
         ]);
+    });
+
+    it("should not allow operations when paused", async () => {
+        await addressStorage.connect(deployments.accounts.deployer).pause();
+
+        await expect(
+            voteController.connect(deployments.accounts.voters[0]).postBallot(proposalCreateData[0].proposalId, 0)
+        ).to.be.revertedWith("1181");
+
+        // Read operations should still work when paused
+        await expect(voteController.getBallot(proposalCreateData[0].proposalId, deployments.accounts.voters[0].address))
+            .to.not.be.reverted;
+
+        // Unpause for other tests
+        await addressStorage.connect(deployments.accounts.deployer).unpause();
+    });
+
+    it("should not allow non-owner to pause", async () => {
+        await expect(addressStorage.connect(deployments.accounts.voters[0]).pause()).to.be.reverted;
     });
 });
