@@ -12,7 +12,12 @@ import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 
 /// @notice 각종변수를 저장하는데 필요한 기능을 제공한다.
 contract ParamStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Component, IParamStorage {
+    // ================ Storage layout V1 ================
+    /// @dev 파라미터 값 저장 매핑
     mapping(string => ParamValue) private _paramValues;
+    
+    /// @dev 향후 스토리지 확장을 위한 gap
+    uint256[49] private __gap;
 
     event SetParam(
         string indexed name,

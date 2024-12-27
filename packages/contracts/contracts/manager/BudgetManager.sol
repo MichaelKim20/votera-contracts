@@ -13,19 +13,14 @@ import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 
 /// @notice 커먼스버짓을 관리하고 있는 컨트랙트에서 필요한 기능을 제공합니다.
 contract BudgetManager is Initializable, OwnableUpgradeable, UUPSUpgradeable, Component, IBudgetManager {
+    // ================ Storage layout V1 ================
+
+    /// @dev 향후 스토리지 확장을 위한 gap
+    uint256[50] private __gap;
+
     event Received(address, uint256);
-    event Withdrawn(
-        bytes32 indexed proposalId,
-        address indexed proposer,
-        uint256 amount,
-        uint256 timestamp
-    );
-    event SentVoteCost(
-        bytes32 indexed proposalId,
-        uint256 amount,
-        uint256 voterCount,
-        uint256 timestamp
-    );
+    event Withdrawn(bytes32 indexed proposalId, address indexed proposer, uint256 amount, uint256 timestamp);
+    event SentVoteCost(bytes32 indexed proposalId, uint256 amount, uint256 voterCount, uint256 timestamp);
     event BudgetRequested(
         bytes32 indexed proposalId,
         uint256 requestedAmount,
@@ -76,7 +71,7 @@ contract BudgetManager is Initializable, OwnableUpgradeable, UUPSUpgradeable, Co
         getProposalStorage().updateExecutionStates(proposalId);
 
         // 3. Interactions
-        (bool success, ) = payable(proposer).call{value: amount}("");
+        (bool success, ) = payable(proposer).call{ value: amount }("");
         if (!success) {
             getProposalStorage().revertExecutionStates(proposalId);
             revert("1002");
@@ -110,7 +105,7 @@ contract BudgetManager is Initializable, OwnableUpgradeable, UUPSUpgradeable, Co
         // 3. Interactions
         for (uint256 idx = 0; idx < length; idx++) {
             address voter = participantStorage.getVoterByIndex(proposalId, idx, SortType.ASC);
-            (bool success, ) = payable(voter).call{value: value.value / value.multiple}("");
+            (bool success, ) = payable(voter).call{ value: value.value / value.multiple }("");
             require(success, "1002");
         }
 

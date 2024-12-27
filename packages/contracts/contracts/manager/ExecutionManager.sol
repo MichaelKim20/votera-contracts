@@ -12,6 +12,14 @@ import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 
 /// @notice 승인된 제안서의 실행에 필요한 기능을 제공합니다.
 contract ExecutionManager is Initializable, OwnableUpgradeable, UUPSUpgradeable, Component, IExecutionManager {
+    // ================ Storage layout V1 ================
+
+    /// @dev 향후 스토리지 확장을 위한 gap
+    uint256[50] private __gap;
+
+    event Executed(bytes32 indexed proposalId, uint256 timestamp);
+    event ExecutionFailed(bytes32 indexed proposalId, string reason, uint256 timestamp);
+
     /// @notice 초기화 한다
     /// @param addr AddressStorage 의 주소
     function initialize(address addr) external initializer {

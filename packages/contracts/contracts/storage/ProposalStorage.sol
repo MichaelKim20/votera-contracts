@@ -15,8 +15,15 @@ import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 
 /// @notice 제안서에 대한 정보를 저장하는데 필요한 기능을 제공한다.
 contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Component, IProposalStorage {
+    // ================ Storage layout V1 ================
+    /// @dev 제안 ID 목록
     bytes32[] private _keys;
+    
+    /// @dev 제안 데이터 매핑
     mapping(bytes32 => ProposalData) private _proposals;
+    
+    /// @dev 향후 스토리지 확장을 위한 gap
+    uint256[48] private __gap;
 
     event UpdatedProposalStates(
         bytes32 indexed proposalId,
@@ -144,7 +151,7 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
             data.proposalId,
             initialState,
             initialPeriod,
-            ExecutionStates.NONE // 초기 실행 상태
+            ExecutionStates.NONE // 초기 실��� 상태
         );
 
         // 외부 호출은 상태 변경 후에 수행 (CEI 패턴)

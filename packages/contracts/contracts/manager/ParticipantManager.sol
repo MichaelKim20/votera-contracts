@@ -12,6 +12,15 @@ import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 
 /// @notice 제안서의 유권자 정보에 필요한 기능을 제공합니다.
 contract ParticipantManager is Initializable, OwnableUpgradeable, UUPSUpgradeable, Component, IParticipantManager {
+    // ================ Storage layout V1 ================
+
+    /// @dev 향후 스토리지 확장을 위한 gap
+    uint256[50] private __gap;
+
+    event ParticipantAdded(address indexed participant, uint256 timestamp);
+    event ParticipantRemoved(address indexed participant, uint256 timestamp);
+    event BatchUpdate(uint256 count, uint256 timestamp);
+
     /// @notice 초기화 한다
     /// @param addr AddressStorage 의 주소
     function initialize(address addr) external initializer {

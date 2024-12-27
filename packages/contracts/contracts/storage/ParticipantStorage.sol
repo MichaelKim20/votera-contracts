@@ -15,11 +15,24 @@ import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 
 /// @notice 유권자에 대한 정보를 저장하는데 필요한 기능을 제공한다.
 contract ParticipantStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Component, IParticipantStorage {
+    // ================ Storage layout V1 ================
+    /// @dev 참여자 정보 배열
     ParticipantData[] private _participants;
+
+    /// @dev 참여자 주소에 대한 인덱스 매핑
     mapping(address => uint256) private _indexes;
 
+    /// @dev 투표자 주소에서 검증자 키로의 매핑
     mapping(address => bytes) private _toValidatorKeys;
+
+    /// @dev 검증자 키에서 투표자 주소로의 매핑
     mapping(bytes => address) private _toVoter;
+
+    /// @dev 제안별 참여자 패키지
+    mapping(bytes32 => ParticipantPackage) private _participantPackages;
+
+    /// @dev 향후 스토리지 확장을 위한 gap
+    uint256[45] private __gap;
 
     event AddedParticipant(address voter, bytes validatorKey);
     event RemovedParticipant(address voter);
@@ -175,7 +188,6 @@ contract ParticipantStorage is Initializable, OwnableUpgradeable, UUPSUpgradeabl
         address[] participants;
         mapping(address => bool) exists;
     }
-    mapping(bytes32 => ParticipantPackage) private _participantPackages;
 
     /// @notice 사용가능한 제안아이디인지 확인해 준다
     /// @param proposalId 제안아이디
@@ -264,46 +276,5 @@ contract ParticipantStorage is Initializable, OwnableUpgradeable, UUPSUpgradeabl
     function isVoter(bytes32 proposalId, address item) external view override returns (bool) {
         require(_participantPackages[proposalId].proposalId == proposalId, "1101");
         return _participantPackages[proposalId].exists[item];
-    }
-
-    uint256 public constant REQUIRED_SIGNATURES = 3;
-    mapping(address => bool) public isAdmin;
-    mapping(bytes32 => mapping(address => bool)) private upgradeSignatures;
-    uint256 private upgradeSignatureCount;
-    address public pendingImplementation;
-    uint256 public upgradeTimelock;
-
-    function addAdmin(address admin) external onlyOwner {
-        require(admin != address(0), "1001");
-        isAdmin[admin] = true;
-    }
-
-    function removeAdmin(address admin) external onlyOwner {
-        require(admin != address(0), "1001");
-        isAdmin[admin] = false;
-    }
-
-    function proposeUpgrade(address newImplementation) external {
-        require(isAdmin[msg.sender], "1128");
-        require(newImplementation != address(0), "1001");
-
-        pendingImplementation = newImplementation;
-        upgradeTimelock = block.timestamp + 2 days;
-
-        // 서명 초기화
-        bytes32 upgradeHash = keccak256(abi.encodePacked(newImplementation));
-        upgradeSignatures[upgradeHash][msg.sender] = true;
-        upgradeSignatureCount = 1;
-    }
-
-    function signUpgrade(address implementation) external {
-        require(isAdmin[msg.sender], "1128");
-        require(implementation == pendingImplementation, "1129");
-
-        bytes32 upgradeHash = keccak256(abi.encodePacked(implementation));
-        require(!upgradeSignatures[upgradeHash][msg.sender], "1130");
-
-        upgradeSignatures[upgradeHash][msg.sender] = true;
-        upgradeSignatureCount++;
     }
 }

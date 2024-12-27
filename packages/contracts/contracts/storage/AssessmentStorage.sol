@@ -17,8 +17,15 @@ import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Component, IAssessmentStorage {
     uint256 public constant MAX_ASSESS_COUNT = 5;
 
+    // ================ Storage layout V1 ================
+    /// @dev 평가 ID 목록
     bytes32[] private _keys;
+    
+    /// @dev 평가 데이터 매핑
     mapping(bytes32 => AssessmentData) private _assessments;
+    
+    /// @dev 향후 스토리지 확장을 위한 gap
+    uint256[48] private __gap;
 
     event PostScore(bytes32 indexed proposalId, address indexed voter, uint256[5] items, uint256 timestamp);
     event PostComment(bytes32 indexed proposalId, address indexed writer, string message, uint256 timestamp);

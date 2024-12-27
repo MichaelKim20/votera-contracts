@@ -15,8 +15,13 @@ import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 
 /// @notice 투표에 대한 정보를 저장하는데 필요한 기능을 제공한다.
 contract VoteStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Component, IVoteStorage {
+    // ================ Storage layout V1 ================
+
     bytes32[] private _keys;
     mapping(bytes32 => VoteData) private _votes;
+
+    /// @dev 향후 스토리지 확장을 위한 gap
+    uint256[48] private __gap;
 
     event PostBallot(bytes32 indexed proposalId, address indexed voter, Candidate indexed choice);
 

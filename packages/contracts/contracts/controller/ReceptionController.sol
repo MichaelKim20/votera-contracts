@@ -17,6 +17,11 @@ import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 
 /// @notice 제안서에 대한 프론트엔드에서 필요한 기능을 제공한다.
 contract ReceptionController is Initializable, OwnableUpgradeable, UUPSUpgradeable, Component, IReceptionController {
+    // ================ Storage layout V1 ================
+
+    /// @dev 향후 스토리지 확장을 위한 gap
+    uint256[50] private __gap;
+
     /// @notice 초기화 한다
     /// @param addr AddressStorage 의 주소
     function initialize(address addr) external initializer {
