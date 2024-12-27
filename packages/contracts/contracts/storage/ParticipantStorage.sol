@@ -15,9 +15,6 @@ import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 
 /// @notice 유권자에 대한 정보를 저장하는데 필요한 기능을 제공한다.
 contract ParticipantStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Component, IParticipantStorage {
-    uint256 public constant MAX_PARTICIPANTS = 30;
-    uint256 public constant MAX_PAGE_SIZE = 100; // 한 번에 조회할 수 있는 최대 항목 수
-
     ParticipantData[] private _participants;
     mapping(address => uint256) private _indexes;
 
@@ -71,7 +68,7 @@ contract ParticipantStorage is Initializable, OwnableUpgradeable, UUPSUpgradeabl
     /// @notice 새로운 유권자들을 추가한다
     /// @param items 유권자들의 지갑주소로 구성된 배열
     function addParticipants(ParticipantData[] calldata items) external override onlyParticipantManager {
-        require(items.length <= MAX_PARTICIPANTS, "1133");
+        require(items.length <= VoteraConst.MAX_PARTICIPANTS, "1133");
         for (uint256 idx = 0; idx < items.length; idx++) {
             if (items[idx].voter != address(0x0)) _addParticipant(items[idx]);
         }
@@ -152,7 +149,7 @@ contract ParticipantStorage is Initializable, OwnableUpgradeable, UUPSUpgradeabl
         IComponent.SortType sortType
     ) external view override returns (ParticipantData[] memory) {
         require(endIndex >= startIndex, "1102");
-        require(endIndex - startIndex <= MAX_PAGE_SIZE, "1102");
+        require(endIndex - startIndex <= VoteraConst.MAX_PAGE_SIZE, "1102");
 
         uint256 length = _participants.length;
         uint256 first = (startIndex <= length - 1) ? startIndex : length;
@@ -232,7 +229,7 @@ contract ParticipantStorage is Initializable, OwnableUpgradeable, UUPSUpgradeabl
     ) external view override returns (address[] memory) {
         require(_participantPackages[proposalId].proposalId == proposalId, "1101");
         require(endIndex >= startIndex, "1102");
-        require(endIndex - startIndex <= MAX_PAGE_SIZE, "1102");
+        require(endIndex - startIndex <= VoteraConst.MAX_PAGE_SIZE, "1102");
 
         uint256 length = _participantPackages[proposalId].participants.length;
         uint256 first = (startIndex <= length - 1) ? startIndex : length;

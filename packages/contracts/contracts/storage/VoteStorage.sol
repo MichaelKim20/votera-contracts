@@ -18,9 +18,6 @@ contract VoteStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Comp
     bytes32[] private _keys;
     mapping(bytes32 => VoteData) private _votes;
 
-    // 최대 반환 크기 제한
-    uint256 constant MAX_RETURN_SIZE = 50;
-
     event PostBallot(bytes32 indexed proposalId, address indexed voter, Candidate indexed choice);
 
     /// @notice 초기화 한다
@@ -134,7 +131,7 @@ contract VoteStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Comp
             first = (endIndex <= length - 1) ? endIndex : length;
             last = (startIndex <= length) ? startIndex : length;
         }
-        require(last - first <= MAX_RETURN_SIZE, "1106");
+        require(last - first <= VoteraConst.MAX_PAGE_SIZE, "1106");
 
         BallotData[] memory res = new BallotData[](last - first);
         for (uint256 idx = first; idx < last; idx++) {

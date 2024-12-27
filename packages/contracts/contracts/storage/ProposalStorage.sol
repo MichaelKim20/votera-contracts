@@ -18,9 +18,6 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
     bytes32[] private _keys;
     mapping(bytes32 => ProposalData) private _proposals;
 
-    uint256 private constant ONE_DAY = 86400;
-    uint256 constant MAX_RETURN_SIZE = 50;
-
     event UpdatedProposalStates(bytes32 indexed proposalId, ProposalStates states);
     event UpdatedProposalPeriod(bytes32 indexed proposalId, ProposalPeriod period);
     event UpdatedExecutionStates(bytes32 indexed proposalId, ExecutionStates states);
@@ -65,11 +62,15 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
         require(_proposals[data.proposalId].proposalId == bytes32(0x00), "1104");
         require(data.proposalType == ProposalType.FUND || data.proposalType == ProposalType.SYSTEM, "1111");
         if (data.proposalType == ProposalType.FUND)
-            require(data.assessmentPeriod >= 7 && data.assessmentPeriod <= 14, "1117");
-        require(data.votePeriod >= 14 && data.votePeriod <= 28, "1118");
-        require(bytes(data.title).length > 0 && bytes(data.title).length <= 100, "1119");
-        require(bytes(data.description).length <= 1000, "1120");
-        require(data.params.length <= 20, "1121");
+            require(
+                data.assessmentPeriod >= VoteraConst.MIN_ASSESSMENT_DAYS &&
+                    data.assessmentPeriod <= VoteraConst.MAX_ASSESSMENT_DAYS,
+                "1117"
+            );
+        require(data.votePeriod >= VoteraConst.MIN_VOTE_DAYS && data.votePeriod <= VoteraConst.MAX_VOTE_DAYS, "1118");
+        require(bytes(data.title).length > 0 && bytes(data.title).length <= VoteraConst.MAX_TITLE_LENGTH, "1119");
+        require(bytes(data.description).length <= VoteraConst.MAX_DESCRIPTION_LENGTH, "1120");
+        require(data.params.length <= VoteraConst.MAX_PARAMS_LENGTH, "1121");
 
         ProposalData storage proposal = _proposals[data.proposalId];
         // 초기 상태 설정
@@ -94,16 +95,16 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
 
         if (data.proposalType == ProposalType.FUND) {
             proposal.beginAssess = block.timestamp;
-            proposal.endAssess = block.timestamp + ONE_DAY * data.assessmentPeriod;
+            proposal.endAssess = block.timestamp + VoteraConst.ONE_DAY * data.assessmentPeriod;
             proposal.beginVote = proposal.endAssess;
-            proposal.endVote = proposal.beginVote + ONE_DAY * data.votePeriod;
+            proposal.endVote = proposal.beginVote + VoteraConst.ONE_DAY * data.votePeriod;
             proposal.fundAmount = data.fundAmount;
         } else {
             proposal.assessmentResult = AssessmentResult.APPROVED;
             proposal.beginAssess = 0;
             proposal.endAssess = 0;
             proposal.beginVote = block.timestamp;
-            proposal.endVote = proposal.beginVote + ONE_DAY * data.votePeriod;
+            proposal.endVote = proposal.beginVote + VoteraConst.ONE_DAY * data.votePeriod;
             proposal.fundAmount = 0;
         }
 
@@ -133,7 +134,10 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
     /// @notice 제안 인덱스에 해당하는 제안정보를 제공한다
     /// @param idx 인덱스
     /// @param sortType 정렬방식
-    function getProposalByIndex(uint256 idx, IComponent.SortType sortType) external view override returns (ProposalData memory) {
+    function getProposalByIndex(
+        uint256 idx,
+        IComponent.SortType sortType
+    ) external view override returns (ProposalData memory) {
         require(idx < _keys.length, "1102");
         return _proposals[sortType == SortType.ASC ? _keys[idx] : _keys[_keys.length - idx - 1]];
     }
@@ -157,7 +161,7 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
             first = (endIndex <= length - 1) ? endIndex : length;
             last = (startIndex <= length) ? startIndex : length;
         }
-        require(last - first <= MAX_RETURN_SIZE, "1106");
+        require(last - first <= VoteraConst.MAX_PAGE_SIZE, "1106");
 
         ProposalData[] memory res = new ProposalData[](last - first);
         for (uint256 idx = first; idx < last; idx++) {

@@ -15,11 +15,10 @@ import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 
 /// @notice 사전검사에 대한 정보를 저장하는데 필요한 기능을 제공한다.
 contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Component, IAssessmentStorage {
+    uint256 public constant MAX_ASSESS_COUNT = 5;
+
     bytes32[] private _keys;
     mapping(bytes32 => AssessmentData) private _assessments;
-    uint32 public constant MAX_ASSESS_COUNT = 5;
-    uint256 public constant MAX_PAGE_SIZE = 50;
-    uint256 public constant MAX_COMMENT_LENGTH = 1000;
 
     event PostScore(bytes32 indexed proposalId, address indexed voter, uint256[5] items);
     event PostComment(bytes32 indexed proposalId, address indexed writer, string message);
@@ -137,7 +136,7 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
         uint256 endIndex,
         SortType sortType
     ) external view override returns (ScoreData[] memory) {
-        require(endIndex >= startIndex && endIndex - startIndex <= MAX_PAGE_SIZE, "1122");
+        require(endIndex >= startIndex && endIndex - startIndex <= VoteraConst.MAX_PAGE_SIZE, "1122");
         require(_assessments[proposalId].proposalId == proposalId, "1101");
 
         // storage 값을 한 번만 읽도록 수정
@@ -173,7 +172,7 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
         require(writer != address(0x0), "1105");
         require(_assessments[proposalId].proposalId == proposalId, "1101");
         require(getParticipantStorage().isVoter(proposalId, writer), "1113");
-        require(bytes(message).length > 0 && bytes(message).length <= MAX_COMMENT_LENGTH, "1119");
+        require(bytes(message).length > 0 && bytes(message).length <= VoteraConst.MAX_COMMENT_LENGTH, "1119");
 
         CommentData storage comment = _assessments[proposalId].comments.push();
         comment.writer = writer;
@@ -194,7 +193,7 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
         uint256 endIndex,
         SortType sortType
     ) external view override returns (CommentData[] memory) {
-        require(endIndex >= startIndex && endIndex - startIndex <= MAX_PAGE_SIZE, "1122");
+        require(endIndex >= startIndex && endIndex - startIndex <= VoteraConst.MAX_PAGE_SIZE, "1122");
         require(_assessments[proposalId].proposalId == proposalId, "1101");
 
         // storage 값을 한 번만 읽도록 수정

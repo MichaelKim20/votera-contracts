@@ -15,6 +15,18 @@ library VoteraConst {
     string public constant _PARTICIPANT_MANAGER_ID = "ParticipantManager";
     string public constant _EXECUTION_MANAGER_ID = "ExecutionManager";
 
+    uint256 public constant MAX_TITLE_LENGTH = 128;
+    uint256 public constant MAX_DESCRIPTION_LENGTH = 1024;
+    uint256 public constant MAX_PARAMS_LENGTH = 16;
+    uint256 public constant MAX_COMMENT_LENGTH = 1000;
+    uint256 public constant MAX_PARTICIPANTS = 30;
+    uint256 public constant MAX_PAGE_SIZE = 50;
+    uint256 public constant ONE_DAY = 86400;
+    uint256 public constant MIN_ASSESSMENT_DAYS = 7;
+    uint256 public constant MAX_ASSESSMENT_DAYS = 14;
+    uint256 public constant MIN_VOTE_DAYS = 14;
+    uint256 public constant MAX_VOTE_DAYS = 28;
+
     function ASSESSMENT_CONTROLLER_ID() internal pure returns (string memory) {
         return _ASSESSMENT_CONTROLLER_ID;
     }
