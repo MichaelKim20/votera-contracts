@@ -10,6 +10,10 @@ import { Wallet } from "ethers";
 import { ethers } from "hardhat";
 
 export class ContractManager {
+    public static KEY_IDX_DEPLOY = 0;
+    public static KEY_IDX_CBC_OWNER = 1;
+    public static KEY_IDX_PMC_OWNER = 2;
+
     private readonly config: Config;
 
     constructor(config: Config) {
@@ -44,7 +48,11 @@ export class ContractManager {
         logger.info(`Deposit Contract: ${this._depositContract.address}`);
 
         const factory2 = await hre.ethers.getContractFactory("ParticipantManager");
-        this._participantManager = factory2.attach(this.config.contracts.participantAddress).connect(raws[2]);
+        this._participantManager = factory2.attach(this.config.contracts.participantAddress);
         logger.info(`ParticipantManager Contract: ${this._participantManager.address}`);
+    }
+
+    public async getWallet(idx: number): Promise<Wallet> {
+        return new Wallet(HardhatAccount.keys[idx], ethers.provider);
     }
 }
