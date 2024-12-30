@@ -47,10 +47,10 @@ contract ParticipantManager is Initializable, OwnableUpgradeable, UUPSUpgradeabl
     function addParticipants(
         IParticipantStorage.ParticipantData[] calldata items
     ) external override onlyOwner whenNotPaused {
-        require(items.length > 0, "Empty participant list");
+        require(items.length > 0, "1111");
         for (uint i = 0; i < items.length; i++) {
-            require(items[i].voter != address(0), "Invalid wallet address");
-            require(items[i].validatorKey.length > 0, "Invalid validator key");
+            require(items[i].voter != address(0), "1001");
+            require(items[i].validatorKey.length > 0, "1113");
         }
         getParticipantStorage().addParticipants(items);
     }
@@ -72,7 +72,7 @@ contract ParticipantManager is Initializable, OwnableUpgradeable, UUPSUpgradeabl
     /// @notice 기존 유권자를 제거한다
     /// @param item 유권자의 지갑주소
     function removeParticipant(address item) external override onlyOwner whenNotPaused {
-        require(item != address(0), "Invalid address");
+        require(item != address(0), "1001");
         getParticipantStorage().removeParticipant(item);
     }
 
