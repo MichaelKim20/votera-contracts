@@ -10,7 +10,9 @@ interface IVoter {
 
 async function getDepositContract(): Promise<AgoraDepositContract> {
     const factory = await hre.ethers.getContractFactory("AgoraDepositContract");
-    return factory.attach("0xC26Dd0f6e94afE288a2dd5D300F4dDaA0D93D9CB").connect(hre.ethers.provider) as AgoraDepositContract;
+    return factory
+        .attach("0xC26Dd0f6e94afE288a2dd5D300F4dDaA0D93D9CB")
+        .connect(hre.ethers.provider) as AgoraDepositContract;
 }
 
 async function main() {

@@ -46,7 +46,7 @@ contract AddressStorage is
         require(_msgSender() == owner(), "1128");
         require(newImplementation != address(0), "1129");
     }
-    
+
     /// @notice 시스템을 일시 중지한다
     function pause() external onlyRole(PAUSER_ROLE) {
         _pause();
@@ -64,7 +64,8 @@ contract AddressStorage is
     /// @param addr Contract address (zero address는 허용되지 않음)
     function setAddress(string calldata name, address addr) external {
         require(addr != address(0x0), "1001");
-        if (addresses[name] == address(0x0)) {  // 이미 주소가 설정되어 있으면 변경 불가
+        if (addresses[name] == address(0x0)) {
+            // 이미 주소가 설정되어 있으면 변경 불가
             addresses[name] = addr;
             emit SetAddress(name, addr);
         }

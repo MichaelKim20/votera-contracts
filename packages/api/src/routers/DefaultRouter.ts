@@ -31,13 +31,7 @@ export class DefaultRouter {
             dest: "uploads/",
         });
         this.app.get("/", [], this.getHealthStatus.bind(this));
-        this.app.post(
-            "/upload",
-            upload.single("proposal"),
-            [
-            ],
-            this.uploadProposal.bind(this)
-        );
+        this.app.post("/upload", upload.single("proposal"), [], this.uploadProposal.bind(this));
     }
 
     private async getHealthStatus(req: express.Request, res: express.Response) {
@@ -83,8 +77,6 @@ export class DefaultRouter {
         await ContractUtils.deleteFile(path.resolve(req.file.path));
         return res
             .status(200)
-            .json(
-                this.makeResponseData(0, { hash, nonce, filename, ext, size, filename_storage }, undefined)
-            );
+            .json(this.makeResponseData(0, { hash, nonce, filename, ext, size, filename_storage }, undefined));
     }
 }

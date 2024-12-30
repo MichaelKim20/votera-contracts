@@ -12,11 +12,7 @@ export class DefaultServer extends WebService {
     protected schedules: Scheduler[] = [];
     public readonly defaultRouter: DefaultRouter;
 
-    constructor(
-        config: Config,
-        contractManager: ContractManager,
-        schedules?: Scheduler[]
-    ) {
+    constructor(config: Config, contractManager: ContractManager, schedules?: Scheduler[]) {
         super(config.server.port, config.server.address);
         this.config = config;
         this.contractManager = contractManager;

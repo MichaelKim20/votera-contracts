@@ -15,7 +15,7 @@ contract ParamStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Com
     // ================ Storage layout V1 ================
     /// @dev 파라미터 값 저장 매핑
     mapping(string => ParamValue) private _paramValues;
-    
+
     /// @dev 향후 스토리지 확장을 위한 gap
     uint256[49] private __gap;
 
@@ -29,12 +29,7 @@ contract ParamStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Com
         uint256 timestamp
     );
 
-    event ParamsExecuted(
-        bytes32 indexed proposalId,
-        address indexed executor,
-        uint256 paramCount,
-        uint256 timestamp
-    );
+    event ParamsExecuted(bytes32 indexed proposalId, address indexed executor, uint256 paramCount, uint256 timestamp);
 
     /// @notice 초기화 한다
     /// @param addr AddressStorage 의 주소
@@ -148,14 +143,6 @@ contract ParamStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Com
         _paramValues[name].multiple = multiple;
 
         // 이벤트 발생
-        emit SetParam(
-            name,
-            oldValue,
-            value,
-            oldMultiple,
-            multiple,
-            _msgSender(),
-            block.timestamp
-        );
+        emit SetParam(name, oldValue, value, oldMultiple, multiple, _msgSender(), block.timestamp);
     }
 }

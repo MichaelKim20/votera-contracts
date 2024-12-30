@@ -18,10 +18,10 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
     // ================ Storage layout V1 ================
     /// @dev 제안 ID 목록
     bytes32[] private _keys;
-    
+
     /// @dev 제안 데이터 매핑
     mapping(bytes32 => ProposalData) private _proposals;
-    
+
     /// @dev 향후 스토리지 확장을 위한 gap
     uint256[48] private __gap;
 
@@ -159,13 +159,7 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
             getBudgetManager().sendVoteCost(proposal.proposalId);
         }
 
-        emit ProposalCreated(
-            data.proposalId,
-            data.proposer,
-            data.proposalType,
-            data.fundAmount,
-            block.timestamp
-        );
+        emit ProposalCreated(data.proposalId, data.proposer, data.proposalType, data.fundAmount, block.timestamp);
     }
 
     /// @notice 제안아이디에 해당하는 제안정보를 제공한다
@@ -432,7 +426,13 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
                 emit UpdatedProposalPeriod(proposalId, _msgSender(), oldPeriod, proposal.period, block.timestamp);
             }
             if (oldExecutionStates != proposal.executionStates) {
-                emit UpdatedExecutionStates(proposalId, _msgSender(), oldExecutionStates, proposal.executionStates, block.timestamp);
+                emit UpdatedExecutionStates(
+                    proposalId,
+                    _msgSender(),
+                    oldExecutionStates,
+                    proposal.executionStates,
+                    block.timestamp
+                );
             }
         }
     }

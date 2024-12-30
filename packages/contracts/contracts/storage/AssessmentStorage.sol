@@ -20,10 +20,10 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
     // ================ Storage layout V1 ================
     /// @dev 평가 ID 목록
     bytes32[] private _keys;
-    
+
     /// @dev 평가 데이터 매핑
     mapping(bytes32 => AssessmentData) private _assessments;
-    
+
     /// @dev 향후 스토리지 확장을 위한 gap
     uint256[48] private __gap;
 
@@ -154,7 +154,7 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
 
         ScoreData[] memory res = new ScoreData[](last - first);
         mapping(address => ScoreData) storage ballots = assessment.ballots;
-        
+
         for (uint256 idx = first; idx < last; idx++) {
             uint256 actualIndex = sortType == SortType.ASC ? idx : keysLength - idx - 1;
             address voter = assessment.keys[actualIndex];
