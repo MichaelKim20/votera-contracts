@@ -25,7 +25,6 @@ import * as fs from "fs";
 
 export const ISSUED_CONTRACT_ADDRESSES: { [key: string]: string } = {
     2151: "0x71D208bfd49375285301343C719e1EA087c87b43",
-    2019: "0x5B19dA3915587863FCd10132ab3D53A6FC741755",
 };
 
 interface IDeployedContract {
