@@ -25,7 +25,7 @@ import * as fs from "fs";
 
 export const ISSUED_CONTRACT_ADDRESSES: { [key: string]: string } = {
     2151: "0x71D208bfd49375285301343C719e1EA087c87b43",
-    2019: "0xE3C45C923247b6200e1E602B2F368c0Da979D144",
+    2019: "0x5B19dA3915587863FCd10132ab3D53A6FC741755",
 };
 
 interface IDeployedContract {
@@ -36,7 +36,8 @@ interface IDeployedContract {
 
 export interface IAccount {
     deployer: Wallet;
-    owner: Wallet;
+    commons_budget_contract_owner: Wallet;
+    participant_manager_contract_owner: Wallet;
 }
 
 type FnDeployer = (accounts: IAccount, deployment: Deployments) => Promise<any>;
@@ -56,11 +57,29 @@ export class Deployments {
         this.deployers = [];
 
         const raws = HardhatAccount.keys.map((m) => new Wallet(m, ethers.provider));
-        const [deployer, owner, user01, user02, user03, user04, user05, user06, user07, user08, user09, user10] = raws;
+        const [
+            deployer,
+            commons_budget_contract_owner,
+            participant_manager_contract_owner,
+            user01,
+            user02,
+            user03,
+            user04,
+            user05,
+            user06,
+            user07,
+            user08,
+            user09,
+            user10,
+        ] = raws;
         this.accounts = {
             deployer,
-            owner,
+            commons_budget_contract_owner,
+            participant_manager_contract_owner,
         };
+        console.log("deployer: ", this.accounts.deployer.address);
+        console.log("commons_budget_contract_owner: ", this.accounts.commons_budget_contract_owner.address);
+        console.log("participant_manager_contract_owner: ", this.accounts.participant_manager_contract_owner.address);
     }
 
     public addContract(name: string, address: string, contract: BaseContract) {
@@ -137,7 +156,10 @@ async function deployAddressStorage(accounts: IAccount, deployment: Deployments)
     console.log(`Deploy ${contractName}...`);
 
     const factory = await ethers.getContractFactory("AddressStorage");
-    const contract = (await factory.connect(accounts.deployer).deploy()) as AddressStorage;
+    const contract = await upgrades.deployProxy(factory.connect(accounts.deployer), [], {
+        initializer: "initialize",
+        kind: "uups",
+    });
     await contract.deployed();
     await contract.deployTransaction.wait();
 
@@ -152,7 +174,7 @@ async function deployIssuedContract(accounts: IAccount, deployment: Deployments)
         console.log(`Deploy ${contractName}...`);
 
         const factory = await ethers.getContractFactory("IssuedContract");
-        contract = (await factory.connect(accounts.deployer).deploy()) as IssuedContract;
+        contract = (await factory.connect(accounts.commons_budget_contract_owner).deploy()) as IssuedContract;
         await contract.deployed();
         await contract.deployTransaction.wait();
 
@@ -191,7 +213,11 @@ async function deployBudgetManager(accounts: IAccount, deployment: Deployments) 
 
         const issuedContract = deployment.getContract("IssuedContract") as IssuedContract;
         if (issuedContract !== undefined) {
-            await issuedContract.connect(accounts.owner).setCommonsBudgetAddress(contract.address);
+            const tx = await issuedContract
+                .connect(accounts.commons_budget_contract_owner)
+                .setCommonsBudgetAddress(contract.address);
+            console.log(`Set CommonsBudget Address to ${contract.address} (tx: ${tx.hash})...`);
+            await tx.wait();
         }
     }
 }
@@ -355,10 +381,14 @@ async function deployParticipantManager(accounts: IAccount, deployment: Deployme
     const addressStorage = deployment.getContract("AddressStorage") as AddressStorage;
     if (addressStorage !== undefined) {
         const factory = await ethers.getContractFactory("ParticipantManager");
-        const contract = (await upgrades.deployProxy(factory.connect(accounts.deployer), [addressStorage.address], {
-            initializer: "initialize",
-            kind: "uups",
-        })) as ParticipantManager;
+        const contract = (await upgrades.deployProxy(
+            factory.connect(accounts.participant_manager_contract_owner),
+            [addressStorage.address],
+            {
+                initializer: "initialize",
+                kind: "uups",
+            }
+        )) as ParticipantManager;
         await contract.deployed();
         await contract.deployTransaction.wait();
 

@@ -37,6 +37,7 @@ interface IParticipantData {
 
 export interface IAccount {
     deployer: Wallet;
+    commons_budget_contract_owner: Wallet;
     owner: Wallet;
     users: Wallet[];
     voters: Wallet[];
@@ -53,10 +54,25 @@ export class Deployments {
         this.deployments = new Map<string, IDeployedContract>();
 
         const raws = HardhatAccount.keys.map((m) => new Wallet(m, ethers.provider));
-        const [deployer, owner, user01, user02, user03, user04, user05, user06, user07, user08, user09, user10] = raws;
+        const [
+            deployer,
+            commons_budget_contract_owner,
+            owner,
+            user01,
+            user02,
+            user03,
+            user04,
+            user05,
+            user06,
+            user07,
+            user08,
+            user09,
+            user10,
+        ] = raws;
         const voters: any = JSON.parse(fs.readFileSync("./test/data/votes.json", "utf8"));
         this.accounts = {
             deployer,
+            commons_budget_contract_owner,
             owner,
             users: [user01, user02, user03, user04, user05, user06, user07, user08, user09, user10],
             voters: voters.map((m: any) => new Wallet(m.privateKey, ethers.provider)),

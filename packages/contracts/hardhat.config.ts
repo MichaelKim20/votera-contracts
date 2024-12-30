@@ -2,9 +2,6 @@ import "@nomiclabs/hardhat-ethers";
 import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 import "@typechain/hardhat";
-import "hardhat-gas-reporter";
-import "solidity-coverage";
-import "solidity-docgen";
 
 import * as dotenv from "dotenv";
 
@@ -38,11 +35,27 @@ function getAccounts() {
         accounts.push(process.env.DEPLOYER);
     }
 
-    if (process.env.OWNER !== undefined && process.env.OWNER.trim() !== "" && reg_bytes64.test(process.env.OWNER)) {
-        accounts.push(process.env.OWNER);
+    if (
+        process.env.COMMON_BUDGET_CONTRACT_OWNER !== undefined &&
+        process.env.COMMON_BUDGET_CONTRACT_OWNER.trim() !== "" &&
+        reg_bytes64.test(process.env.COMMON_BUDGET_CONTRACT_OWNER)
+    ) {
+        accounts.push(process.env.COMMON_BUDGET_CONTRACT_OWNER);
     } else {
-        process.env.OWNER = "0x49493146c487c0c4f77b87a8bfa07e334fb8d12d944b05431520ad949598a5ed";
-        accounts.push(process.env.OWNER);
+        process.env.COMMON_BUDGET_CONTRACT_OWNER = "0x49493146c487c0c4f77b87a8bfa07e334fb8d12d944b05431520ad949598a5ed";
+        accounts.push(process.env.COMMON_BUDGET_CONTRACT_OWNER);
+    }
+
+    if (
+        process.env.PARTICIPANT_MANAGER_CONTRACT_OWNER !== undefined &&
+        process.env.PARTICIPANT_MANAGER_CONTRACT_OWNER.trim() !== "" &&
+        reg_bytes64.test(process.env.PARTICIPANT_MANAGER_CONTRACT_OWNER)
+    ) {
+        accounts.push(process.env.PARTICIPANT_MANAGER_CONTRACT_OWNER);
+    } else {
+        process.env.PARTICIPANT_MANAGER_CONTRACT_OWNER =
+            "0x49493146c487c0c4f77b87a8bfa07e334fb8d12d944b05431520ad949598a5ed";
+        accounts.push(process.env.PARTICIPANT_MANAGER_CONTRACT_OWNER);
     }
 
     accounts.push(
@@ -137,7 +150,7 @@ const config = {
     solidity: {
         compilers: [
             {
-                version: "0.8.2",
+                version: "0.8.16",
                 settings: {
                     optimizer: {
                         enabled: true,
@@ -155,19 +168,24 @@ const config = {
             gasPrice: 8000000000,
             blockGasLimit: 8000000,
         },
-        bosagora_mainnet: {
+        mainnet: {
             url: process.env.MAIN_NET_URL || "",
             chainId: 2151,
             accounts: getAccounts(),
         },
-        bosagora_testnet: {
+        testnet: {
             url: process.env.TEST_NET_URL || "",
             chainId: 2019,
             accounts: getAccounts(),
         },
-        bosagora_devnet: {
-            url: "http://localhost:8545",
+        devnet: {
+            url: "http://127.0.0.1:8545",
             chainId: 24680,
+            accounts: getAccounts(),
+        },
+        production_net: {
+            url: process.env.PRODUCTION_NET_URL || "",
+            chainId: Number(process.env.PRODUCTION_CHAIN_ID || "2151"),
             accounts: getAccounts(),
         },
     },

@@ -35,11 +35,27 @@ function getAccounts() {
         accounts.push(process.env.DEPLOYER);
     }
 
-    if (process.env.OWNER !== undefined && process.env.OWNER.trim() !== "" && reg_bytes64.test(process.env.OWNER)) {
-        accounts.push(process.env.OWNER);
+    if (
+        process.env.COMMON_BUDGET_CONTRACT_OWNER !== undefined &&
+        process.env.COMMON_BUDGET_CONTRACT_OWNER.trim() !== "" &&
+        reg_bytes64.test(process.env.COMMON_BUDGET_CONTRACT_OWNER)
+    ) {
+        accounts.push(process.env.COMMON_BUDGET_CONTRACT_OWNER);
     } else {
-        process.env.OWNER = "0x49493146c487c0c4f77b87a8bfa07e334fb8d12d944b05431520ad949598a5ed";
-        accounts.push(process.env.OWNER);
+        process.env.COMMON_BUDGET_CONTRACT_OWNER = "0x49493146c487c0c4f77b87a8bfa07e334fb8d12d944b05431520ad949598a5ed";
+        accounts.push(process.env.COMMON_BUDGET_CONTRACT_OWNER);
+    }
+
+    if (
+        process.env.PARTICIPANT_MANAGER_CONTRACT_OWNER !== undefined &&
+        process.env.PARTICIPANT_MANAGER_CONTRACT_OWNER.trim() !== "" &&
+        reg_bytes64.test(process.env.PARTICIPANT_MANAGER_CONTRACT_OWNER)
+    ) {
+        accounts.push(process.env.PARTICIPANT_MANAGER_CONTRACT_OWNER);
+    } else {
+        process.env.PARTICIPANT_MANAGER_CONTRACT_OWNER =
+            "0x49493146c487c0c4f77b87a8bfa07e334fb8d12d944b05431520ad949598a5ed";
+        accounts.push(process.env.PARTICIPANT_MANAGER_CONTRACT_OWNER);
     }
 
     accounts.push(

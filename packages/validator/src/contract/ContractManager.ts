@@ -5,6 +5,10 @@ import { logger } from "../common/Logger";
 
 import * as hre from "hardhat";
 
+import { HardhatAccount } from "../HardhatAccount";
+import { Wallet } from "ethers";
+import { ethers } from "hardhat";
+
 export class ContractManager {
     private readonly config: Config;
 
@@ -33,12 +37,14 @@ export class ContractManager {
     }
 
     public async attach() {
+        const raws = HardhatAccount.keys.map((m) => new Wallet(m, ethers.provider));
+
         const factory1 = await hre.ethers.getContractFactory("AgoraDepositContract");
         this._depositContract = factory1.attach(this.config.contracts.depositAddress);
         logger.info(`Deposit Contract: ${this._depositContract.address}`);
 
         const factory2 = await hre.ethers.getContractFactory("ParticipantManager");
-        this._participantManager = factory2.attach(this.config.contracts.participantAddress);
+        this._participantManager = factory2.attach(this.config.contracts.participantAddress).connect(raws[2]);
         logger.info(`ParticipantManager Contract: ${this._participantManager.address}`);
     }
 }

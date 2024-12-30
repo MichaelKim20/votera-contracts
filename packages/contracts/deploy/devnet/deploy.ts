@@ -23,11 +23,9 @@ import { BaseContract, Wallet } from "ethers";
 import { ethers, upgrades } from "hardhat";
 
 import * as fs from "fs";
-import { ContractUtils } from "../../src/utils/ContractUtils";
 
 export const ISSUED_CONTRACT_ADDRESSES: { [key: string]: string } = {
     2151: "0x71D208bfd49375285301343C719e1EA087c87b43",
-    2019: "0xE3C45C923247b6200e1E602B2F368c0Da979D144",
 };
 
 interface IDeployedContract {
@@ -43,7 +41,8 @@ interface IParticipantData {
 
 export interface IAccount {
     deployer: Wallet;
-    owner: Wallet;
+    commons_budget_contract_owner: Wallet;
+    participant_manager_contract_owner: Wallet;
     voters: Wallet[];
     validators: IParticipantData[];
 }
@@ -65,16 +64,34 @@ export class Deployments {
         this.deployers = [];
 
         const raws = HardhatAccount.keys.map((m) => new Wallet(m, ethers.provider));
-        const [deployer, owner, user01, user02, user03, user04, user05, user06, user07, user08, user09, user10] = raws;
+        const [
+            deployer,
+            commons_budget_contract_owner,
+            participant_manager_contract_owner,
+            user01,
+            user02,
+            user03,
+            user04,
+            user05,
+            user06,
+            user07,
+            user08,
+            user09,
+            user10,
+        ] = raws;
         const voters: any = JSON.parse(fs.readFileSync("./deploy/devnet/votes.json", "utf8"));
         this.accounts = {
             deployer,
-            owner,
+            commons_budget_contract_owner,
+            participant_manager_contract_owner,
             voters: voters.map((m: string) => new Wallet(m, ethers.provider)),
             validators: voters.map((m: any) => {
                 return { voter: m.address, validatorKey: m.validatorKey };
             }),
         };
+        console.log("deployer: ", this.accounts.deployer.address);
+        console.log("commons_budget_contract_owner: ", this.accounts.commons_budget_contract_owner.address);
+        console.log("participant_manager_contract_owner: ", this.accounts.participant_manager_contract_owner.address);
     }
 
     public addContract(name: string, address: string, contract: BaseContract) {
@@ -151,7 +168,10 @@ async function deployAddressStorage(accounts: IAccount, deployment: Deployments)
     console.log(`Deploy ${contractName}...`);
 
     const factory = await ethers.getContractFactory("AddressStorage");
-    const contract = (await factory.connect(accounts.deployer).deploy()) as AddressStorage;
+    const contract = await upgrades.deployProxy(factory.connect(accounts.deployer), [], {
+        initializer: "initialize",
+        kind: "uups",
+    });
     await contract.deployed();
     await contract.deployTransaction.wait();
 
@@ -166,7 +186,7 @@ async function deployIssuedContract(accounts: IAccount, deployment: Deployments)
         console.log(`Deploy ${contractName}...`);
 
         const factory = await ethers.getContractFactory("IssuedContract");
-        contract = (await factory.connect(accounts.deployer).deploy()) as IssuedContract;
+        contract = (await factory.connect(accounts.commons_budget_contract_owner).deploy()) as IssuedContract;
         await contract.deployed();
         await contract.deployTransaction.wait();
 
@@ -205,7 +225,11 @@ async function deployBudgetManager(accounts: IAccount, deployment: Deployments) 
 
         const issuedContract = deployment.getContract("IssuedContract") as IssuedContract;
         if (issuedContract !== undefined) {
-            await issuedContract.connect(accounts.deployer).setCommonsBudgetAddress(contract.address);
+            const tx = await issuedContract
+                .connect(accounts.commons_budget_contract_owner)
+                .setCommonsBudgetAddress(contract.address);
+            console.log(`Set CommonsBudget Address to ${contract.address} (tx: ${tx.hash})...`);
+            await tx.wait();
         }
     }
 }
@@ -369,10 +393,14 @@ async function deployParticipantManager(accounts: IAccount, deployment: Deployme
     const addressStorage = deployment.getContract("AddressStorage") as AddressStorage;
     if (addressStorage !== undefined) {
         const factory = await ethers.getContractFactory("ParticipantManager");
-        const contract = (await upgrades.deployProxy(factory.connect(accounts.deployer), [addressStorage.address], {
-            initializer: "initialize",
-            kind: "uups",
-        })) as ParticipantManager;
+        const contract = (await upgrades.deployProxy(
+            factory.connect(accounts.participant_manager_contract_owner),
+            [addressStorage.address],
+            {
+                initializer: "initialize",
+                kind: "uups",
+            }
+        )) as ParticipantManager;
         await contract.deployed();
         await contract.deployTransaction.wait();
 
@@ -408,7 +436,7 @@ async function addParticipant(accounts: IAccount, deployment: Deployments) {
         for (let idx = 0; idx < accounts.validators.length; idx += size) {
             await (
                 await participantManager
-                    .connect(accounts.owner)
+                    .connect(accounts.participant_manager_contract_owner)
                     .addParticipants(accounts.validators.slice(idx, idx + size))
             ).wait();
         }
@@ -420,7 +448,7 @@ async function depositCommonsBudget(accounts: IAccount, deployment: Deployments)
     const contract = deployment.getContract("IssuedContract") as ParticipantManager;
     if (contract !== undefined) {
         await (
-            await accounts.owner.sendTransaction({
+            await accounts.commons_budget_contract_owner.sendTransaction({
                 to: contract.address,
                 value: Amount.make("1000000000", 18).value,
             })
