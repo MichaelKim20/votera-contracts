@@ -202,7 +202,8 @@ async function deployIssuedContract(accounts: IAccount, deployment: Deployments)
     }
     const addressStorage = deployment.getContract("AddressStorage") as AddressStorage;
     if (addressStorage !== undefined) {
-        await addressStorage.connect(accounts.deployer).setAddress("IssuedContract", contract.address);
+        const tx = await addressStorage.connect(accounts.deployer).setAddress("IssuedContract", contract.address);
+        await tx.wait();
     }
 }
 
@@ -432,7 +433,7 @@ async function addParticipant(accounts: IAccount, deployment: Deployments) {
     console.log(`Add Participant...`);
     const participantManager = deployment.getContract("ParticipantManager") as ParticipantManager;
     if (participantManager !== undefined) {
-        const size = 24;
+        const size = 12;
         for (let idx = 0; idx < accounts.validators.length; idx += size) {
             await (
                 await participantManager

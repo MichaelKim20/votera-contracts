@@ -179,8 +179,8 @@ const config = {
             accounts: getAccounts(),
         },
         devnet: {
-            url: "http://127.0.0.1:8545",
-            chainId: 24680,
+            url: process.env.DEV_NET_URL || "http://127.0.0.1:8545",
+            chainId: Number(process.env.DEV_NET_CHAINID || "24680"),
             accounts: getAccounts(),
         },
         production_net: {

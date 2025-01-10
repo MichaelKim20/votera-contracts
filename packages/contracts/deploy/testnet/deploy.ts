@@ -189,7 +189,8 @@ async function deployIssuedContract(accounts: IAccount, deployment: Deployments)
     }
     const addressStorage = deployment.getContract("AddressStorage") as AddressStorage;
     if (addressStorage !== undefined) {
-        await addressStorage.connect(accounts.deployer).setAddress("IssuedContract", contract.address);
+        const tx = await addressStorage.connect(accounts.deployer).setAddress("IssuedContract", contract.address);
+        await tx.wait();
     }
 }
 
