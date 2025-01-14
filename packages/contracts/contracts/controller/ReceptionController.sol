@@ -65,6 +65,7 @@ contract ReceptionController is Initializable, OwnableUpgradeable, UUPSUpgradeab
         createData.fundAmount = data.fundAmount;
         createData.assessmentPeriod = data.assessmentPeriod;
         createData.votePeriod = data.votePeriod;
+        createData.documentId = data.documentId;
         createData.proposer = msg.sender;
         createData.systemType = data.systemType;
         createData.params = new IProposalStorage.SystemProposalParam[](data.params.length);
