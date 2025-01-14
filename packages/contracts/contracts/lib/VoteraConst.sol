@@ -21,11 +21,6 @@ library VoteraConst {
     uint256 public constant MAX_COMMENT_LENGTH = 1000;
     uint256 public constant MAX_PARTICIPANTS = 30;
     uint256 public constant MAX_PAGE_SIZE = 50;
-    uint256 public constant ONE_DAY = 86400;
-    uint256 public constant MIN_ASSESSMENT_DAYS = 7;
-    uint256 public constant MAX_ASSESSMENT_DAYS = 14;
-    uint256 public constant MIN_VOTE_DAYS = 14;
-    uint256 public constant MAX_VOTE_DAYS = 28;
 
     function ASSESSMENT_CONTROLLER_ID() internal pure returns (string memory) {
         return _ASSESSMENT_CONTROLLER_ID;

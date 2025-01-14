@@ -253,10 +253,17 @@ async function deployProposalStorage(accounts: IAccount, deployment: Deployments
     const addressStorage = deployment.getContract("AddressStorage") as AddressStorage;
     if (addressStorage !== undefined) {
         const factory = await ethers.getContractFactory("ProposalStorage");
-        const contract = (await upgrades.deployProxy(factory.connect(accounts.deployer), [addressStorage.address], {
-            initializer: "initialize",
-            kind: "uups",
-        })) as ProposalStorage;
+        const contract = (await upgrades.deployProxy(
+            factory.connect(accounts.deployer),
+            [
+                addressStorage.address,
+                { minAssessmentDays: 7, maxAssessmentDays: 14, minVoteDays: 14, maxVoteDays: 28, units: 86400 },
+            ],
+            {
+                initializer: "initialize",
+                kind: "uups",
+            }
+        )) as ProposalStorage;
         await contract.deployed();
         await contract.deployTransaction.wait();
 

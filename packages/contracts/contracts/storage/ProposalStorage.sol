@@ -25,6 +25,12 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
     /// @dev 향후 스토리지 확장을 위한 gap
     uint256[48] private __gap;
 
+    uint256 private minAssessmentDays;
+    uint256 private maxAssessmentDays;
+    uint256 private minVoteDays;
+    uint256 private maxVoteDays;
+    uint256 private units;
+
     event UpdatedProposalStates(
         bytes32 indexed proposalId,
         address indexed triggeredBy,
@@ -59,12 +65,27 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
         uint256 timestamp
     );
 
+    struct LimitOfDays {
+        uint256 minAssessmentDays;
+        uint256 maxAssessmentDays;
+        uint256 minVoteDays;
+        uint256 maxVoteDays;
+        uint256 units;
+    }
+
     /// @notice 초기화 한다
     /// @param addr AddressStorage 의 주소
-    function initialize(address addr) external initializer {
+    function initialize(address addr, LimitOfDays memory limit) external initializer {
         require(addr != address(0x0), "1001");
         addressStorage = AddressStorage(addr);
         addressStorage.setAddress(VoteraConst.PROPOSAL_STORAGE_ID(), address(this));
+
+        minAssessmentDays = limit.minAssessmentDays;
+        maxAssessmentDays = limit.maxAssessmentDays;
+        minVoteDays = limit.minVoteDays;
+        maxVoteDays = limit.maxVoteDays;
+        units = limit.units;
+
         __UUPSUpgradeable_init();
         __Ownable_init_unchained();
     }
@@ -98,12 +119,8 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
         require(_proposals[data.proposalId].proposalId == bytes32(0x00), "1104");
         require(data.proposalType == ProposalType.FUND || data.proposalType == ProposalType.SYSTEM, "1111");
         if (data.proposalType == ProposalType.FUND)
-            require(
-                data.assessmentPeriod >= VoteraConst.MIN_ASSESSMENT_DAYS &&
-                    data.assessmentPeriod <= VoteraConst.MAX_ASSESSMENT_DAYS,
-                "1117"
-            );
-        require(data.votePeriod >= VoteraConst.MIN_VOTE_DAYS && data.votePeriod <= VoteraConst.MAX_VOTE_DAYS, "1118");
+            require(data.assessmentPeriod >= minAssessmentDays && data.assessmentPeriod <= maxAssessmentDays, "1117");
+        require(data.votePeriod >= minVoteDays && data.votePeriod <= maxVoteDays, "1118");
         require(bytes(data.title).length > 0 && bytes(data.title).length <= VoteraConst.MAX_TITLE_LENGTH, "1119");
         require(bytes(data.description).length <= VoteraConst.MAX_DESCRIPTION_LENGTH, "1120");
         require(data.params.length <= VoteraConst.MAX_PARAMS_LENGTH, "1121");
@@ -131,16 +148,16 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
 
         if (data.proposalType == ProposalType.FUND) {
             proposal.beginAssess = block.timestamp;
-            proposal.endAssess = block.timestamp + VoteraConst.ONE_DAY * data.assessmentPeriod;
+            proposal.endAssess = block.timestamp + units * data.assessmentPeriod;
             proposal.beginVote = proposal.endAssess;
-            proposal.endVote = proposal.beginVote + VoteraConst.ONE_DAY * data.votePeriod;
+            proposal.endVote = proposal.beginVote + units * data.votePeriod;
             proposal.fundAmount = data.fundAmount;
         } else {
             proposal.assessmentResult = AssessmentResult.APPROVED;
             proposal.beginAssess = 0;
             proposal.endAssess = 0;
             proposal.beginVote = block.timestamp;
-            proposal.endVote = proposal.beginVote + VoteraConst.ONE_DAY * data.votePeriod;
+            proposal.endVote = proposal.beginVote + units * data.votePeriod;
             proposal.fundAmount = 0;
         }
 
