@@ -14,6 +14,8 @@ library VoteraConst {
     string public constant _VOTE_STORAGE_ID = "VoteStorage";
     string public constant _PARTICIPANT_MANAGER_ID = "ParticipantManager";
     string public constant _EXECUTION_MANAGER_ID = "ExecutionManager";
+    string public constant _EVALUATOR_STORAGE_ID = "EvaluatorStorage";
+    string public constant _EVALUATOR_MANAGER_ID = "EvaluatorManager";
 
     uint256 public constant MAX_TITLE_LENGTH = 128;
     uint256 public constant MAX_DESCRIPTION_LENGTH = 1024;
@@ -21,6 +23,7 @@ library VoteraConst {
     uint256 public constant MAX_COMMENT_LENGTH = 1000;
     uint256 public constant MAX_PARTICIPANTS = 30;
     uint256 public constant MAX_PAGE_SIZE = 50;
+    uint256 public constant MAX_ITEMS = 30;
 
     function ASSESSMENT_CONTROLLER_ID() internal pure returns (string memory) {
         return _ASSESSMENT_CONTROLLER_ID;
@@ -64,5 +67,13 @@ library VoteraConst {
 
     function EXECUTION_MANAGER_ID() internal pure returns (string memory) {
         return _EXECUTION_MANAGER_ID;
+    }
+
+    function EVALUATOR_STORAGE_ID() internal pure returns (string memory) {
+        return _EVALUATOR_STORAGE_ID;
+    }
+
+    function EVALUATOR_MANAGER_ID() internal pure returns (string memory) {
+        return _EVALUATOR_MANAGER_ID;
     }
 }

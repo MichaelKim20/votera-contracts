@@ -84,6 +84,8 @@ export class ResponseMessage {
         ["2010", "Invalid budget manager address"],
         ["2011", "Invalid participant manager address"],
         ["2012", "Invalid execution manager address"],
+        ["2013", "Invalid evaluator storage address"],
+        ["2014", "Invalid evaluator manager address"],
     ]);
 
     public static getEVMErrorMessage(error: any): { code: number; error: any } {
