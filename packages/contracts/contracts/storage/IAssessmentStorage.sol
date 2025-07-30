@@ -7,7 +7,7 @@ import "../component/IComponent.sol";
 /// @notice 사전검사에 대한 정보를 저장하는데 필요한 기능을 정의합니다.
 interface IAssessmentStorage {
     struct ScoreData {
-        address voter;
+        address evaluator;
         uint256 timestamp;
         uint256[5] items;
     }
@@ -43,14 +43,14 @@ interface IAssessmentStorage {
 
     /// @notice 사전검사에 대한 참여한다
     /// @param proposalId 제안아이디
-    /// @param voter 투표자의 지갑지소
+    /// @param evaluator 평가자의 지갑주소
     /// @param items 항목별 제안에 대한 사전평가 점수
-    function postScore(bytes32 proposalId, address voter, uint256[5] calldata items) external;
+    function postScore(bytes32 proposalId, address evaluator, uint256[5] calldata items) external;
 
     /// @notice 사전평가의 값을 제공한다
     /// @param proposalId 제안아이디
-    /// @param voter 투표자
-    function getScore(bytes32 proposalId, address voter) external view returns (ScoreData memory);
+    /// @param evaluator 평가자의 지갑주소
+    function getScore(bytes32 proposalId, address evaluator) external view returns (ScoreData memory);
 
     /// @notice 전체 사전평가들 중 지정된 범위에 존재하는 사전평가들을 제공한다
     /// @param proposalId 제안아이디

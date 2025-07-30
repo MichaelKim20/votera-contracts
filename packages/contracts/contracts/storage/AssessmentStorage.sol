@@ -27,7 +27,7 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
     /// @dev 향후 스토리지 확장을 위한 gap
     uint256[48] private __gap;
 
-    event PostScore(bytes32 indexed proposalId, address indexed voter, uint256[5] items, uint256 timestamp);
+    event PostScore(bytes32 indexed proposalId, address indexed evaluator, uint256[5] items, uint256 timestamp);
     event PostComment(bytes32 indexed proposalId, address indexed writer, string message, uint256 timestamp);
 
     /// @notice 초기화 한다
@@ -78,15 +78,15 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
 
     /// @notice 사전검사에 대한 참여한다
     /// @param proposalId 제안아이디
-    /// @param voter 투표자의 지갑지소
+    /// @param evaluator 평가자의 지갑주소
     /// @param items 항목별 제안에 대한 사전평가 점수
     function postScore(
         bytes32 proposalId,
-        address voter,
+        address evaluator,
         uint256[5] calldata items
     ) external override onlyAssessmentController {
         // 1. 기본 입력값 검증
-        require(voter != address(0x0), "1105");
+        require(evaluator != address(0x0), "1105");
         require(_assessments[proposalId].proposalId == proposalId, "1101");
 
         // 2. 제안 상태 및 기간 검증
@@ -94,7 +94,7 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
         require(proposalData.period == IProposalStorage.ProposalPeriod.ASSESSMENT, "1120");
 
         // 3. 투표자 자격 검증
-        require(getParticipantStorage().isVoter(proposalId, voter), "1112");
+        require(getEvaluatorStorage().isEvaluator(proposalId, evaluator), "1112");
 
         // 4. 점수 범위 검증
         for (uint256 idx = 0; idx < items.length; idx++) {
@@ -102,16 +102,16 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
         }
 
         // 상태 변경 로직
-        ScoreData storage ballot = _assessments[proposalId].ballots[voter];
-        bool isNewVoter = ballot.voter != voter;
+        ScoreData storage ballot = _assessments[proposalId].ballots[evaluator];
+        bool isNewVoter = ballot.evaluator != evaluator;
 
         if (!isNewVoter) {
             for (uint256 idx = 0; idx < ballot.items.length; idx++) {
                 _assessments[proposalId].summary[idx] -= ballot.items[idx];
             }
         } else {
-            ballot.voter = voter;
-            _assessments[proposalId].keys.push(voter);
+            ballot.evaluator = evaluator;
+            _assessments[proposalId].keys.push(evaluator);
         }
 
         ballot.timestamp = block.timestamp;
@@ -120,15 +120,15 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
             _assessments[proposalId].summary[idx] += items[idx];
         }
 
-        emit PostScore(proposalId, voter, items, block.timestamp);
+        emit PostScore(proposalId, evaluator, items, block.timestamp);
     }
 
     /// @notice 사전평가의 값을 제공한다
     /// @param proposalId 제안아이디
-    /// @param voter 투표자
-    function getScore(bytes32 proposalId, address voter) external view override returns (ScoreData memory) {
+    /// @param evaluator 평가자의 지갑주소
+    function getScore(bytes32 proposalId, address evaluator) external view override returns (ScoreData memory) {
         require(_assessments[proposalId].proposalId == proposalId, "1101");
-        ScoreData memory ballot = _assessments[proposalId].ballots[voter];
+        ScoreData memory ballot = _assessments[proposalId].ballots[evaluator];
         return ballot;
     }
 
@@ -181,7 +181,11 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
     ) external override onlyAssessmentController {
         require(writer != address(0x0), "1105");
         require(_assessments[proposalId].proposalId == proposalId, "1101");
-        require(getParticipantStorage().isVoter(proposalId, writer), "1113");
+        require(
+            getParticipantStorage().isVoter(proposalId, writer) ||
+                getEvaluatorStorage().isEvaluator(proposalId, writer),
+            "1113"
+        );
         require(bytes(message).length > 0 && bytes(message).length <= VoteraConst.MAX_COMMENT_LENGTH, "1119");
 
         CommentData storage comment = _assessments[proposalId].comments.push();

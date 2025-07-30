@@ -15,6 +15,7 @@ import "../manager/IBudgetManager.sol";
 
 import "../manager/IParticipantManager.sol";
 import "../manager/IExecutionManager.sol";
+import "../manager/IEvaluatorManager.sol";
 
 import "./AddressStorage.sol";
 
@@ -71,6 +72,11 @@ abstract contract Component is IComponent {
 
     modifier onlyProposalStorage() {
         require(msg.sender == addressStorage.getAddress(VoteraConst.PROPOSAL_STORAGE_ID()), "1066");
+        _;
+    }
+
+    modifier onlyEvaluatorManager() {
+        require(msg.sender == addressStorage.getAddress(VoteraConst.EVALUATOR_MANAGER_ID()), "1061");
         _;
     }
 
@@ -166,5 +172,19 @@ abstract contract Component is IComponent {
         address managerAddress = addressStorage.getAddress(VoteraConst.EXECUTION_MANAGER_ID());
         require(managerAddress != address(0), "2012"); // Invalid execution manager address
         return IExecutionManager(managerAddress);
+    }
+
+    /// @notice 메인넷 노드의 검증자의 주소가 저장된 컨트랙트를 리턴한다.
+    function getEvaluatorStorage() internal view returns (IEvaluatorStorage) {
+        address storageAddress = addressStorage.getAddress(VoteraConst.EVALUATOR_STORAGE_ID());
+        require(storageAddress != address(0), "2013"); // Invalid evaluator storage address
+        return IEvaluatorStorage(storageAddress);
+    }
+
+    /// @notice 승인된 제안에 대한 실행에 대한 기능을 제공하는 컨트랙트를 리턴한다.
+    function getEvaluatorManager() internal view returns (IEvaluatorManager) {
+        address managerAddress = addressStorage.getAddress(VoteraConst.EVALUATOR_MANAGER_ID());
+        require(managerAddress != address(0), "2014"); // Invalid evaluator manager address
+        return IEvaluatorManager(managerAddress);
     }
 }
