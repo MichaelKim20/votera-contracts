@@ -53,6 +53,7 @@ export enum VoteraComponentID {
     PROPOSAL_STORAGE = "ProposalStorage",
     VOTE_STORAGE = "VoteStorage",
     PARTICIPANT_MANAGER = "ParticipantManager",
+    EVALUATOR_MANAGER = "EvaluatorManager",
 }
 
 export enum SystemProposalType {
