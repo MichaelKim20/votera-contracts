@@ -7,6 +7,7 @@ import {
     AssessmentController,
     AssessmentStorage,
     BudgetManager,
+    EvaluatorManager,
     ExecutionManager,
     IssuedContract,
     ParamStorage,
@@ -124,6 +125,7 @@ export class Deployments {
             deployVoteController,
             deployParticipantManager,
             deployExecutionManager,
+            deployEvaluatorManager,
         ];
         for (const elem of deployers) {
             try {
@@ -397,6 +399,25 @@ async function deployExecutionManager(accounts: IAccount, deployment: Deployment
             initializer: "initialize",
             kind: "uups",
         })) as ExecutionManager;
+        await contract.deployed();
+        await contract.deployTransaction.wait();
+
+        deployment.addContract(contractName, contract.address, contract);
+        console.log(`Deployed ${contractName} to ${contract.address}`);
+    }
+}
+
+async function deployEvaluatorManager(accounts: IAccount, deployment: Deployments) {
+    const contractName = "EvaluatorManager";
+    console.log(`Deploy ${contractName}...`);
+
+    const addressStorage = deployment.getContract("AddressStorage") as AddressStorage;
+    if (addressStorage !== undefined) {
+        const factory = await ethers.getContractFactory("EvaluatorManager");
+        const contract = (await upgrades.deployProxy(factory.connect(accounts.deployer), [addressStorage.address], {
+            initializer: "initialize",
+            kind: "uups",
+        })) as EvaluatorManager;
         await contract.deployed();
         await contract.deployTransaction.wait();
 
