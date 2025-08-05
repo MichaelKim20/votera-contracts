@@ -9,6 +9,7 @@ import {
     AssessmentController,
     AssessmentStorage,
     BudgetManager,
+    EvaluatorManager,
     ExecutionManager,
     ParamStorage,
     ParticipantManager,
@@ -40,6 +41,7 @@ describe("Test for Transition", () => {
     let assessmentStorage: AssessmentStorage;
     let proposalStorage: ProposalStorage;
     let budgetManager: BudgetManager;
+    let evaluatorManager: EvaluatorManager;
     let endAssessTimeStamp: number;
     let endVoteTimeStamp: number;
     const balances: Map<string, BigNumber> = new Map<string, BigNumber>();
@@ -69,6 +71,7 @@ describe("Test for Transition", () => {
         assessmentStorage = deployments.getContract("AssessmentStorage") as AssessmentStorage;
         proposalStorage = deployments.getContract("ProposalStorage") as ProposalStorage;
         budgetManager = deployments.getContract("BudgetManager") as BudgetManager;
+        evaluatorManager = deployments.getContract("EvaluatorManager") as EvaluatorManager;
 
         expect(await receptionController.getLength()).to.be.equal(0);
     });
@@ -79,6 +82,15 @@ describe("Test for Transition", () => {
             await participantManager
                 .connect(deployments.accounts.deployer)
                 .addParticipants(deployments.accounts.validators.slice(idx, idx + size));
+        }
+    });
+
+    it("addEvaluator", async () => {
+        const size = 24;
+        for (let idx = 0; idx < deployments.accounts.evaluators.length; idx += size) {
+            await evaluatorManager
+                .connect(deployments.accounts.deployer)
+                .addMembers(deployments.accounts.evaluators.slice(idx, idx + size).map((m) => m.address));
         }
     });
 
@@ -113,46 +125,46 @@ describe("Test for Transition", () => {
     });
 
     it("postScore", async () => {
-        for (const voter of deployments.accounts.voters) {
+        for (const evaluator of deployments.accounts.evaluators) {
             await expect(
-                assessmentController.connect(voter).postScore(proposalData.proposalId, [5, 5, 5, 5, 5])
+                assessmentController.connect(evaluator).postScore(proposalData.proposalId, [5, 5, 5, 5, 5])
             ).to.be.emit(assessmentStorage, "PostScore");
         }
     });
 
     it("getAssessmentSummary", async () => {
         expect(await assessmentController.getScoreLength(proposalData.proposalId)).to.be.equal(
-            deployments.accounts.voters.length
+            deployments.accounts.evaluators.length
         );
         const summary = await assessmentController.getAssessmentSummary(proposalData.proposalId);
         expect(summary.map((m) => m.toNumber())).to.be.deep.equal([
-            5 * deployments.accounts.voters.length,
-            5 * deployments.accounts.voters.length,
-            5 * deployments.accounts.voters.length,
-            5 * deployments.accounts.voters.length,
-            5 * deployments.accounts.voters.length,
+            5 * deployments.accounts.evaluators.length,
+            5 * deployments.accounts.evaluators.length,
+            5 * deployments.accounts.evaluators.length,
+            5 * deployments.accounts.evaluators.length,
+            5 * deployments.accounts.evaluators.length,
         ]);
     });
 
     it("postScore", async () => {
-        for (const voter of deployments.accounts.voters) {
+        for (const evaluator of deployments.accounts.evaluators) {
             await expect(
-                assessmentController.connect(voter).postScore(proposalData.proposalId, [10, 10, 5, 5, 5])
+                assessmentController.connect(evaluator).postScore(proposalData.proposalId, [10, 10, 5, 5, 5])
             ).to.be.emit(assessmentStorage, "PostScore");
         }
     });
 
     it("getAssessmentSummary", async () => {
         expect(await assessmentController.getScoreLength(proposalData.proposalId)).to.be.equal(
-            deployments.accounts.voters.length
+            deployments.accounts.evaluators.length
         );
         const summary = await assessmentController.getAssessmentSummary(proposalData.proposalId);
         expect(summary.map((m) => m.toNumber())).to.be.deep.equal([
-            10 * deployments.accounts.voters.length,
-            10 * deployments.accounts.voters.length,
-            5 * deployments.accounts.voters.length,
-            5 * deployments.accounts.voters.length,
-            5 * deployments.accounts.voters.length,
+            10 * deployments.accounts.evaluators.length,
+            10 * deployments.accounts.evaluators.length,
+            5 * deployments.accounts.evaluators.length,
+            5 * deployments.accounts.evaluators.length,
+            5 * deployments.accounts.evaluators.length,
         ]);
     });
 

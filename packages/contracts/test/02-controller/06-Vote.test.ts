@@ -16,6 +16,7 @@ import {
     AssessmentController,
     AssessmentStorage,
     BudgetManager,
+    EvaluatorManager,
     ParamStorage,
     ParticipantManager,
     ProposalStorage,
@@ -39,6 +40,7 @@ describe("Test for Vote - No Ballot", () => {
     let assessmentController: AssessmentController;
     let voteController: VoteController;
     let participantManager: ParticipantManager;
+    let evaluatorManager: EvaluatorManager;
     let paramStorage: ParamStorage;
     let assessmentStorage: AssessmentStorage;
     let proposalStorage: ProposalStorage;
@@ -66,6 +68,7 @@ describe("Test for Vote - No Ballot", () => {
         assessmentController = deployments.getContract("AssessmentController") as AssessmentController;
         voteController = deployments.getContract("VoteController") as VoteController;
         participantManager = deployments.getContract("ParticipantManager") as ParticipantManager;
+        evaluatorManager = deployments.getContract("EvaluatorManager") as EvaluatorManager;
         paramStorage = deployments.getContract("ParamStorage") as ParamStorage;
         assessmentStorage = deployments.getContract("AssessmentStorage") as AssessmentStorage;
         proposalStorage = deployments.getContract("ProposalStorage") as ProposalStorage;
@@ -80,6 +83,15 @@ describe("Test for Vote - No Ballot", () => {
             await participantManager
                 .connect(deployments.accounts.deployer)
                 .addParticipants(deployments.accounts.validators.slice(idx, idx + size));
+        }
+    });
+
+    it("addEvaluator", async () => {
+        const size = 24;
+        for (let idx = 0; idx < deployments.accounts.evaluators.length; idx += size) {
+            await evaluatorManager
+                .connect(deployments.accounts.deployer)
+                .addMembers(deployments.accounts.evaluators.slice(idx, idx + size).map((m) => m.address));
         }
     });
 
@@ -98,24 +110,24 @@ describe("Test for Vote - No Ballot", () => {
     });
 
     it("postScore", async () => {
-        for (const voter of deployments.accounts.voters) {
+        for (const evaluator of deployments.accounts.evaluators) {
             await expect(
-                assessmentController.connect(voter).postScore(proposalData.proposalId, [10, 10, 5, 5, 5])
+                assessmentController.connect(evaluator).postScore(proposalData.proposalId, [10, 10, 5, 5, 5])
             ).to.be.emit(assessmentStorage, "PostScore");
         }
     });
 
     it("getAssessmentSummary", async () => {
         expect(await assessmentController.getScoreLength(proposalData.proposalId)).to.be.equal(
-            deployments.accounts.voters.length
+            deployments.accounts.evaluators.length
         );
         const summary = await assessmentController.getAssessmentSummary(proposalData.proposalId);
         expect(summary.map((m) => m.toNumber())).to.be.deep.equal([
-            10 * deployments.accounts.voters.length,
-            10 * deployments.accounts.voters.length,
-            5 * deployments.accounts.voters.length,
-            5 * deployments.accounts.voters.length,
-            5 * deployments.accounts.voters.length,
+            10 * deployments.accounts.evaluators.length,
+            10 * deployments.accounts.evaluators.length,
+            5 * deployments.accounts.evaluators.length,
+            5 * deployments.accounts.evaluators.length,
+            5 * deployments.accounts.evaluators.length,
         ]);
     });
 
@@ -161,6 +173,7 @@ describe("Test for Vote - INVALID_QUORUM", () => {
     let assessmentController: AssessmentController;
     let voteController: VoteController;
     let participantManager: ParticipantManager;
+    let evaluatorManager: EvaluatorManager;
     let paramStorage: ParamStorage;
     let assessmentStorage: AssessmentStorage;
     let proposalStorage: ProposalStorage;
@@ -188,6 +201,7 @@ describe("Test for Vote - INVALID_QUORUM", () => {
         assessmentController = deployments.getContract("AssessmentController") as AssessmentController;
         voteController = deployments.getContract("VoteController") as VoteController;
         participantManager = deployments.getContract("ParticipantManager") as ParticipantManager;
+        evaluatorManager = deployments.getContract("EvaluatorManager") as EvaluatorManager;
         paramStorage = deployments.getContract("ParamStorage") as ParamStorage;
         assessmentStorage = deployments.getContract("AssessmentStorage") as AssessmentStorage;
         proposalStorage = deployments.getContract("ProposalStorage") as ProposalStorage;
@@ -202,6 +216,15 @@ describe("Test for Vote - INVALID_QUORUM", () => {
             await participantManager
                 .connect(deployments.accounts.deployer)
                 .addParticipants(deployments.accounts.validators.slice(idx, idx + size));
+        }
+    });
+
+    it("addEvaluator", async () => {
+        const size = 24;
+        for (let idx = 0; idx < deployments.accounts.evaluators.length; idx += size) {
+            await evaluatorManager
+                .connect(deployments.accounts.deployer)
+                .addMembers(deployments.accounts.evaluators.slice(idx, idx + size).map((m) => m.address));
         }
     });
 
@@ -220,24 +243,24 @@ describe("Test for Vote - INVALID_QUORUM", () => {
     });
 
     it("postScore", async () => {
-        for (const voter of deployments.accounts.voters) {
+        for (const evaluator of deployments.accounts.evaluators) {
             await expect(
-                assessmentController.connect(voter).postScore(proposalData.proposalId, [10, 10, 5, 5, 5])
+                assessmentController.connect(evaluator).postScore(proposalData.proposalId, [10, 10, 5, 5, 5])
             ).to.be.emit(assessmentStorage, "PostScore");
         }
     });
 
     it("getAssessmentSummary", async () => {
         expect(await assessmentController.getScoreLength(proposalData.proposalId)).to.be.equal(
-            deployments.accounts.voters.length
+            deployments.accounts.evaluators.length
         );
         const summary = await assessmentController.getAssessmentSummary(proposalData.proposalId);
         expect(summary.map((m) => m.toNumber())).to.be.deep.equal([
-            10 * deployments.accounts.voters.length,
-            10 * deployments.accounts.voters.length,
-            5 * deployments.accounts.voters.length,
-            5 * deployments.accounts.voters.length,
-            5 * deployments.accounts.voters.length,
+            10 * deployments.accounts.evaluators.length,
+            10 * deployments.accounts.evaluators.length,
+            5 * deployments.accounts.evaluators.length,
+            5 * deployments.accounts.evaluators.length,
+            5 * deployments.accounts.evaluators.length,
         ]);
     });
 
@@ -292,6 +315,7 @@ describe("Test for Vote - REJECTED", () => {
     let assessmentController: AssessmentController;
     let voteController: VoteController;
     let participantManager: ParticipantManager;
+    let evaluatorManager: EvaluatorManager;
     let paramStorage: ParamStorage;
     let assessmentStorage: AssessmentStorage;
     let proposalStorage: ProposalStorage;
@@ -319,6 +343,7 @@ describe("Test for Vote - REJECTED", () => {
         assessmentController = deployments.getContract("AssessmentController") as AssessmentController;
         voteController = deployments.getContract("VoteController") as VoteController;
         participantManager = deployments.getContract("ParticipantManager") as ParticipantManager;
+        evaluatorManager = deployments.getContract("EvaluatorManager") as EvaluatorManager;
         paramStorage = deployments.getContract("ParamStorage") as ParamStorage;
         assessmentStorage = deployments.getContract("AssessmentStorage") as AssessmentStorage;
         proposalStorage = deployments.getContract("ProposalStorage") as ProposalStorage;
@@ -333,6 +358,15 @@ describe("Test for Vote - REJECTED", () => {
             await participantManager
                 .connect(deployments.accounts.deployer)
                 .addParticipants(deployments.accounts.validators.slice(idx, idx + size));
+        }
+    });
+
+    it("addEvaluator", async () => {
+        const size = 24;
+        for (let idx = 0; idx < deployments.accounts.evaluators.length; idx += size) {
+            await evaluatorManager
+                .connect(deployments.accounts.deployer)
+                .addMembers(deployments.accounts.evaluators.slice(idx, idx + size).map((m) => m.address));
         }
     });
 
@@ -351,24 +385,24 @@ describe("Test for Vote - REJECTED", () => {
     });
 
     it("postScore", async () => {
-        for (const voter of deployments.accounts.voters) {
+        for (const evaluator of deployments.accounts.evaluators) {
             await expect(
-                assessmentController.connect(voter).postScore(proposalData.proposalId, [10, 10, 5, 5, 5])
+                assessmentController.connect(evaluator).postScore(proposalData.proposalId, [10, 10, 5, 5, 5])
             ).to.be.emit(assessmentStorage, "PostScore");
         }
     });
 
     it("getAssessmentSummary", async () => {
         expect(await assessmentController.getScoreLength(proposalData.proposalId)).to.be.equal(
-            deployments.accounts.voters.length
+            deployments.accounts.evaluators.length
         );
         const summary = await assessmentController.getAssessmentSummary(proposalData.proposalId);
         expect(summary.map((m) => m.toNumber())).to.be.deep.equal([
-            10 * deployments.accounts.voters.length,
-            10 * deployments.accounts.voters.length,
-            5 * deployments.accounts.voters.length,
-            5 * deployments.accounts.voters.length,
-            5 * deployments.accounts.voters.length,
+            10 * deployments.accounts.evaluators.length,
+            10 * deployments.accounts.evaluators.length,
+            5 * deployments.accounts.evaluators.length,
+            5 * deployments.accounts.evaluators.length,
+            5 * deployments.accounts.evaluators.length,
         ]);
     });
 
@@ -437,6 +471,7 @@ describe("Test for Vote - APPROVED", () => {
     let assessmentController: AssessmentController;
     let voteController: VoteController;
     let participantManager: ParticipantManager;
+    let evaluatorManager: EvaluatorManager;
     let paramStorage: ParamStorage;
     let assessmentStorage: AssessmentStorage;
     let proposalStorage: ProposalStorage;
@@ -464,6 +499,7 @@ describe("Test for Vote - APPROVED", () => {
         assessmentController = deployments.getContract("AssessmentController") as AssessmentController;
         voteController = deployments.getContract("VoteController") as VoteController;
         participantManager = deployments.getContract("ParticipantManager") as ParticipantManager;
+        evaluatorManager = deployments.getContract("EvaluatorManager") as EvaluatorManager;
         paramStorage = deployments.getContract("ParamStorage") as ParamStorage;
         assessmentStorage = deployments.getContract("AssessmentStorage") as AssessmentStorage;
         proposalStorage = deployments.getContract("ProposalStorage") as ProposalStorage;
@@ -478,6 +514,15 @@ describe("Test for Vote - APPROVED", () => {
             await participantManager
                 .connect(deployments.accounts.deployer)
                 .addParticipants(deployments.accounts.validators.slice(idx, idx + size));
+        }
+    });
+
+    it("addEvaluator", async () => {
+        const size = 24;
+        for (let idx = 0; idx < deployments.accounts.evaluators.length; idx += size) {
+            await evaluatorManager
+                .connect(deployments.accounts.deployer)
+                .addMembers(deployments.accounts.evaluators.slice(idx, idx + size).map((m) => m.address));
         }
     });
 
@@ -496,24 +541,24 @@ describe("Test for Vote - APPROVED", () => {
     });
 
     it("postScore", async () => {
-        for (const voter of deployments.accounts.voters) {
+        for (const evaluator of deployments.accounts.evaluators) {
             await expect(
-                assessmentController.connect(voter).postScore(proposalData.proposalId, [10, 10, 5, 5, 5])
+                assessmentController.connect(evaluator).postScore(proposalData.proposalId, [10, 10, 5, 5, 5])
             ).to.be.emit(assessmentStorage, "PostScore");
         }
     });
 
     it("getAssessmentSummary", async () => {
         expect(await assessmentController.getScoreLength(proposalData.proposalId)).to.be.equal(
-            deployments.accounts.voters.length
+            deployments.accounts.evaluators.length
         );
         const summary = await assessmentController.getAssessmentSummary(proposalData.proposalId);
         expect(summary.map((m) => m.toNumber())).to.be.deep.equal([
-            10 * deployments.accounts.voters.length,
-            10 * deployments.accounts.voters.length,
-            5 * deployments.accounts.voters.length,
-            5 * deployments.accounts.voters.length,
-            5 * deployments.accounts.voters.length,
+            10 * deployments.accounts.evaluators.length,
+            10 * deployments.accounts.evaluators.length,
+            5 * deployments.accounts.evaluators.length,
+            5 * deployments.accounts.evaluators.length,
+            5 * deployments.accounts.evaluators.length,
         ]);
     });
 

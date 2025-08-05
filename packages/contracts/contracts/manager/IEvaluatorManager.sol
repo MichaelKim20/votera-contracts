@@ -5,6 +5,10 @@ import "../storage/IEvaluatorStorage.sol";
 
 /// @notice 제안서의 사전평가 구성원 정보에 필요한 기능을 정의합니다
 interface IEvaluatorManager {
+    /// @notice 사전평가 구성원인지 체크한다
+    /// @param item 지갑주소
+    function isMember(address item) external view returns (bool);
+
     /// @notice 사전평가 구성원의 지갑주소를 제공한다.
     /// @param idx 배열의 순번
     function getMember(uint256 idx) external view returns (address);

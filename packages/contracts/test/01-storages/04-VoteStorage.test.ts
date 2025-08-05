@@ -5,7 +5,14 @@ import "@openzeppelin/hardhat-upgrades";
 import { ProposalType, SortType, SystemProposalType, VoteraComponentID } from "../../src/types";
 import { Amount } from "../../src/utils/Amount";
 import { ContractUtils } from "../../src/utils/ContractUtils";
-import { AddressStorage, ParamStorage, ParticipantStorage, ProposalStorage, VoteStorage } from "../../typechain-types";
+import {
+    AddressStorage,
+    EvaluatorStorage,
+    ParamStorage,
+    ParticipantStorage,
+    ProposalStorage,
+    VoteStorage,
+} from "../../typechain-types";
 import { Deployments } from "./helper/Deployments";
 
 import { BigNumber } from "@ethersproject/bignumber";
@@ -23,6 +30,7 @@ describe("Test for VoteStorage", () => {
     let voteStorage: VoteStorage;
     let participantStorage: ParticipantStorage;
     let paramStorage: ParamStorage;
+    let evaluatorStorage: EvaluatorStorage;
     const balances: Map<string, BigNumber> = new Map<string, BigNumber>();
 
     const proposalCreateData = {
@@ -46,11 +54,13 @@ describe("Test for VoteStorage", () => {
         voteStorage = deployments.getContract("VoteStorage") as VoteStorage;
         participantStorage = deployments.getContract("ParticipantStorage") as ParticipantStorage;
         paramStorage = deployments.getContract("ParamStorage") as ParamStorage;
+        evaluatorStorage = deployments.getContract("EvaluatorStorage") as EvaluatorStorage;
 
         await addressStorage.setAddress(VoteraComponentID.ASSESSMENT_CONTROLLER, deployments.accounts.owner.address);
         await addressStorage.setAddress(VoteraComponentID.RECEPTION_CONTROLLER, deployments.accounts.owner.address);
         await addressStorage.setAddress(VoteraComponentID.VOTE_CONTROLLER, deployments.accounts.owner.address);
         await addressStorage.setAddress(VoteraComponentID.PARTICIPANT_MANAGER, deployments.accounts.owner.address);
+        await addressStorage.setAddress(VoteraComponentID.EVALUATOR_MANAGER, deployments.accounts.owner.address);
 
         expect(await voteStorage.getLength()).to.be.equal(0);
     });
@@ -62,6 +72,11 @@ describe("Test for VoteStorage", () => {
     it("addParticipant", async () => {
         for (const validator of deployments.accounts.validators)
             await participantStorage.connect(deployments.accounts.owner).addParticipant(validator);
+    });
+
+    it("addEvaluator", async () => {
+        for (const evaluator of deployments.accounts.evaluators)
+            await evaluatorStorage.connect(deployments.accounts.owner).addMember(evaluator.address);
     });
 
     it("checkParticipant", async () => {
@@ -83,6 +98,10 @@ describe("Test for VoteStorage", () => {
     it("createProposal", async () => {
         await proposalStorage.connect(deployments.accounts.owner).createProposal(proposalCreateData);
         expect(await proposalStorage.isAvailableProposalId(proposalCreateData.proposalId)).to.be.equal(false);
+    });
+
+    it("createEvaluator", async () => {
+        await evaluatorStorage.connect(deployments.accounts.owner).createEvaluator(proposalCreateData.proposalId);
     });
 
     it("check the cost of voting", async () => {

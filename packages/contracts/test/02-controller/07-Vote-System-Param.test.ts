@@ -14,6 +14,7 @@ import {
 import { Amount } from "../../src/utils/Amount";
 import { ContractUtils } from "../../src/utils/ContractUtils";
 import {
+    EvaluatorManager,
     ParamStorage,
     ParticipantManager,
     ProposalStorage,
@@ -36,6 +37,7 @@ describe("Test for Vote - System Param - VoteCost", () => {
     let receptionController: ReceptionController;
     let voteController: VoteController;
     let participantManager: ParticipantManager;
+    let evaluatorManager: EvaluatorManager;
     let paramStorage: ParamStorage;
     let proposalStorage: ProposalStorage;
     let endVoteTimeStamp: number;
@@ -65,6 +67,7 @@ describe("Test for Vote - System Param - VoteCost", () => {
         receptionController = deployments.getContract("ReceptionController") as ReceptionController;
         voteController = deployments.getContract("VoteController") as VoteController;
         participantManager = deployments.getContract("ParticipantManager") as ParticipantManager;
+        evaluatorManager = deployments.getContract("EvaluatorManager") as EvaluatorManager;
         paramStorage = deployments.getContract("ParamStorage") as ParamStorage;
         proposalStorage = deployments.getContract("ProposalStorage") as ProposalStorage;
     });
@@ -75,6 +78,15 @@ describe("Test for Vote - System Param - VoteCost", () => {
             await participantManager
                 .connect(deployments.accounts.deployer)
                 .addParticipants(deployments.accounts.validators.slice(idx, idx + size));
+        }
+    });
+
+    it("addEvaluator", async () => {
+        const size = 24;
+        for (let idx = 0; idx < deployments.accounts.evaluators.length; idx += size) {
+            await evaluatorManager
+                .connect(deployments.accounts.deployer)
+                .addMembers(deployments.accounts.evaluators.slice(idx, idx + size).map((m) => m.address));
         }
     });
 
@@ -152,6 +164,7 @@ describe("Test for Vote - System Param - AssessmentAverage / AssessmentIndividua
     let receptionController: ReceptionController;
     let voteController: VoteController;
     let participantManager: ParticipantManager;
+    let evaluatorManager: EvaluatorManager;
     let paramStorage: ParamStorage;
     let proposalStorage: ProposalStorage;
     let endVoteTimeStamp: number;
@@ -186,6 +199,7 @@ describe("Test for Vote - System Param - AssessmentAverage / AssessmentIndividua
         receptionController = deployments.getContract("ReceptionController") as ReceptionController;
         voteController = deployments.getContract("VoteController") as VoteController;
         participantManager = deployments.getContract("ParticipantManager") as ParticipantManager;
+        evaluatorManager = deployments.getContract("EvaluatorManager") as EvaluatorManager;
         paramStorage = deployments.getContract("ParamStorage") as ParamStorage;
         proposalStorage = deployments.getContract("ProposalStorage") as ProposalStorage;
     });
@@ -196,6 +210,15 @@ describe("Test for Vote - System Param - AssessmentAverage / AssessmentIndividua
             await participantManager
                 .connect(deployments.accounts.deployer)
                 .addParticipants(deployments.accounts.validators.slice(idx, idx + size));
+        }
+    });
+
+    it("addEvaluator", async () => {
+        const size = 24;
+        for (let idx = 0; idx < deployments.accounts.evaluators.length; idx += size) {
+            await evaluatorManager
+                .connect(deployments.accounts.deployer)
+                .addMembers(deployments.accounts.evaluators.slice(idx, idx + size).map((m) => m.address));
         }
     });
 
@@ -276,6 +299,7 @@ describe("Test for Vote - System Param - VoteQuorumFactor / ApprovalDiffPercent"
     let receptionController: ReceptionController;
     let voteController: VoteController;
     let participantManager: ParticipantManager;
+    let evaluatorManager: EvaluatorManager;
     let paramStorage: ParamStorage;
     let proposalStorage: ProposalStorage;
     let endVoteTimeStamp: number;
@@ -310,6 +334,7 @@ describe("Test for Vote - System Param - VoteQuorumFactor / ApprovalDiffPercent"
         receptionController = deployments.getContract("ReceptionController") as ReceptionController;
         voteController = deployments.getContract("VoteController") as VoteController;
         participantManager = deployments.getContract("ParticipantManager") as ParticipantManager;
+        evaluatorManager = deployments.getContract("EvaluatorManager") as EvaluatorManager;
         paramStorage = deployments.getContract("ParamStorage") as ParamStorage;
         proposalStorage = deployments.getContract("ProposalStorage") as ProposalStorage;
     });
@@ -320,6 +345,15 @@ describe("Test for Vote - System Param - VoteQuorumFactor / ApprovalDiffPercent"
             await participantManager
                 .connect(deployments.accounts.deployer)
                 .addParticipants(deployments.accounts.validators.slice(idx, idx + size));
+        }
+    });
+
+    it("addEvaluator", async () => {
+        const size = 24;
+        for (let idx = 0; idx < deployments.accounts.evaluators.length; idx += size) {
+            await evaluatorManager
+                .connect(deployments.accounts.deployer)
+                .addMembers(deployments.accounts.evaluators.slice(idx, idx + size).map((m) => m.address));
         }
     });
 
@@ -400,6 +434,7 @@ describe("Test for Vote - System Param - FundProposalFee / SystemProposalFee", (
     let receptionController: ReceptionController;
     let voteController: VoteController;
     let participantManager: ParticipantManager;
+    let evaluatorManager: EvaluatorManager;
     let paramStorage: ParamStorage;
     let proposalStorage: ProposalStorage;
     let endVoteTimeStamp: number;
@@ -434,6 +469,7 @@ describe("Test for Vote - System Param - FundProposalFee / SystemProposalFee", (
         receptionController = deployments.getContract("ReceptionController") as ReceptionController;
         voteController = deployments.getContract("VoteController") as VoteController;
         participantManager = deployments.getContract("ParticipantManager") as ParticipantManager;
+        evaluatorManager = deployments.getContract("EvaluatorManager") as EvaluatorManager;
         paramStorage = deployments.getContract("ParamStorage") as ParamStorage;
         proposalStorage = deployments.getContract("ProposalStorage") as ProposalStorage;
     });
@@ -444,6 +480,15 @@ describe("Test for Vote - System Param - FundProposalFee / SystemProposalFee", (
             await participantManager
                 .connect(deployments.accounts.deployer)
                 .addParticipants(deployments.accounts.validators.slice(idx, idx + size));
+        }
+    });
+
+    it("addEvaluator", async () => {
+        const size = 24;
+        for (let idx = 0; idx < deployments.accounts.evaluators.length; idx += size) {
+            await evaluatorManager
+                .connect(deployments.accounts.deployer)
+                .addMembers(deployments.accounts.evaluators.slice(idx, idx + size).map((m) => m.address));
         }
     });
 

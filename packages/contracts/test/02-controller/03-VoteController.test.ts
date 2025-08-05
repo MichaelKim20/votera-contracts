@@ -5,7 +5,13 @@ import "@openzeppelin/hardhat-upgrades";
 import { ProposalType, SortType, SystemProposalType } from "../../src/types";
 import { Amount } from "../../src/utils/Amount";
 import { ContractUtils } from "../../src/utils/ContractUtils";
-import { AddressStorage, ParticipantManager, ReceptionController, VoteController } from "../../typechain-types";
+import {
+    AddressStorage,
+    EvaluatorManager,
+    ParticipantManager,
+    ReceptionController,
+    VoteController,
+} from "../../typechain-types";
 import { Deployments } from "./helper/Deployments";
 
 import { BigNumber } from "@ethersproject/bignumber";
@@ -19,6 +25,7 @@ describe("Test for VoteController", () => {
     let receptionController: ReceptionController;
     let voteController: VoteController;
     let participantManager: ParticipantManager;
+    let evaluatorManager: EvaluatorManager;
     let addressStorage: AddressStorage;
 
     const proposalCreateData = [
@@ -42,6 +49,7 @@ describe("Test for VoteController", () => {
         receptionController = deployments.getContract("ReceptionController") as ReceptionController;
         voteController = deployments.getContract("VoteController") as VoteController;
         participantManager = deployments.getContract("ParticipantManager") as ParticipantManager;
+        evaluatorManager = deployments.getContract("EvaluatorManager") as EvaluatorManager;
         addressStorage = deployments.getContract("AddressStorage") as AddressStorage;
 
         expect(await receptionController.getLength()).to.be.equal(0);
@@ -57,6 +65,15 @@ describe("Test for VoteController", () => {
             await participantManager
                 .connect(deployments.accounts.deployer)
                 .addParticipants(deployments.accounts.validators.slice(idx, idx + size));
+        }
+    });
+
+    it("addEvaluator", async () => {
+        const size = 24;
+        for (let idx = 0; idx < deployments.accounts.evaluators.length; idx += size) {
+            await evaluatorManager
+                .connect(deployments.accounts.deployer)
+                .addMembers(deployments.accounts.evaluators.slice(idx, idx + size).map((m) => m.address));
         }
     });
 

@@ -74,8 +74,11 @@ contract ReceptionController is Initializable, OwnableUpgradeable, UUPSUpgradeab
         }
 
         getParticipantStorage().createParticipant(createData.proposalId);
+        if (data.proposalType == IProposalStorage.ProposalType.FUND) {
+            getEvaluatorStorage().createEvaluator(createData.proposalId);
+            getAssessmentStorage().createAssessment(createData.proposalId);
+        }
         getProposalStorage().createProposal(createData);
-        getAssessmentStorage().createAssessment(createData.proposalId);
         getVoteStorage().createVote(createData.proposalId);
     }
 

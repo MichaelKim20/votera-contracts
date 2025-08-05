@@ -118,7 +118,6 @@ export class Deployments {
             deployProposalStorage,
             deployAssessmentStorage,
             deployVoteStorage,
-            deployParamStorage,
             deployEvaluatorStorage,
         ];
         for (const elem of deployers) {
