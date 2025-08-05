@@ -5,7 +5,13 @@ import "@openzeppelin/hardhat-upgrades";
 import { ProposalType, SortType, SystemProposalType } from "../../src/types";
 import { Amount } from "../../src/utils/Amount";
 import { ContractUtils } from "../../src/utils/ContractUtils";
-import { AddressStorage, AssessmentController, ParticipantManager, ReceptionController } from "../../typechain-types";
+import {
+    AddressStorage,
+    AssessmentController,
+    EvaluatorManager,
+    ParticipantManager,
+    ReceptionController,
+} from "../../typechain-types";
 import { Deployments } from "./helper/Deployments";
 
 import { BigNumber } from "@ethersproject/bignumber";
@@ -20,6 +26,7 @@ describe("Test for AssessmentController", () => {
     let receptionController: ReceptionController;
     let assessmentController: AssessmentController;
     let participantManager: ParticipantManager;
+    let evaluatorManager: EvaluatorManager;
     let addressStorage: AddressStorage;
 
     const proposalCreateData = {
@@ -41,6 +48,7 @@ describe("Test for AssessmentController", () => {
         receptionController = deployments.getContract("ReceptionController") as ReceptionController;
         assessmentController = deployments.getContract("AssessmentController") as AssessmentController;
         participantManager = deployments.getContract("ParticipantManager") as ParticipantManager;
+        evaluatorManager = deployments.getContract("EvaluatorManager") as EvaluatorManager;
         addressStorage = deployments.getContract("AddressStorage") as AddressStorage;
 
         expect(await receptionController.getLength()).to.be.equal(0);
@@ -56,6 +64,15 @@ describe("Test for AssessmentController", () => {
             await participantManager
                 .connect(deployments.accounts.deployer)
                 .addParticipants(deployments.accounts.validators.slice(idx, idx + size));
+        }
+    });
+
+    it("addEvaluator", async () => {
+        const size = 24;
+        for (let idx = 0; idx < deployments.accounts.evaluators.length; idx += size) {
+            await evaluatorManager
+                .connect(deployments.accounts.deployer)
+                .addMembers(deployments.accounts.evaluators.slice(idx, idx + size).map((m) => m.address));
         }
     });
 
@@ -81,35 +98,47 @@ describe("Test for AssessmentController", () => {
 
     it("postScore", async () => {
         await assessmentController
-            .connect(deployments.accounts.voters[0])
+            .connect(deployments.accounts.evaluators[0])
             .postScore(proposalCreateData.proposalId, [5, 5, 5, 5, 5]);
         await assessmentController
-            .connect(deployments.accounts.voters[1])
+            .connect(deployments.accounts.evaluators[1])
             .postScore(proposalCreateData.proposalId, [6, 6, 6, 6, 6]);
         await assessmentController
-            .connect(deployments.accounts.voters[2])
+            .connect(deployments.accounts.evaluators[2])
             .postScore(proposalCreateData.proposalId, [7, 7, 7, 7, 7]);
     });
 
     it("getScore", async () => {
         expect(
-            (await assessmentController.getScore(proposalCreateData.proposalId, deployments.accounts.voters[0].address))
-                .voter
-        ).to.be.equal(deployments.accounts.voters[0].address);
+            (
+                await assessmentController.getScore(
+                    proposalCreateData.proposalId,
+                    deployments.accounts.evaluators[0].address
+                )
+            ).evaluator
+        ).to.be.equal(deployments.accounts.evaluators[0].address);
         expect(
-            (await assessmentController.getScore(proposalCreateData.proposalId, deployments.accounts.voters[1].address))
-                .voter
-        ).to.be.equal(deployments.accounts.voters[1].address);
+            (
+                await assessmentController.getScore(
+                    proposalCreateData.proposalId,
+                    deployments.accounts.evaluators[1].address
+                )
+            ).evaluator
+        ).to.be.equal(deployments.accounts.evaluators[1].address);
         expect(
-            (await assessmentController.getScore(proposalCreateData.proposalId, deployments.accounts.voters[2].address))
-                .voter
-        ).to.be.equal(deployments.accounts.voters[2].address);
+            (
+                await assessmentController.getScore(
+                    proposalCreateData.proposalId,
+                    deployments.accounts.evaluators[2].address
+                )
+            ).evaluator
+        ).to.be.equal(deployments.accounts.evaluators[2].address);
 
         expect(
             (
                 await assessmentController.getScore(
                     proposalCreateData.proposalId,
-                    deployments.accounts.voters[0].address
+                    deployments.accounts.evaluators[0].address
                 )
             ).items.map((m) => m.toNumber())
         ).to.be.deep.equal([5, 5, 5, 5, 5]);
@@ -117,7 +146,7 @@ describe("Test for AssessmentController", () => {
             (
                 await assessmentController.getScore(
                     proposalCreateData.proposalId,
-                    deployments.accounts.voters[1].address
+                    deployments.accounts.evaluators[1].address
                 )
             ).items.map((m) => m.toNumber())
         ).to.be.deep.equal([6, 6, 6, 6, 6]);
@@ -125,7 +154,7 @@ describe("Test for AssessmentController", () => {
             (
                 await assessmentController.getScore(
                     proposalCreateData.proposalId,
-                    deployments.accounts.voters[2].address
+                    deployments.accounts.evaluators[2].address
                 )
             ).items.map((m) => m.toNumber())
         ).to.be.deep.equal([7, 7, 7, 7, 7]);
@@ -143,36 +172,36 @@ describe("Test for AssessmentController", () => {
     it("getScoreList", async () => {
         expect(
             (await assessmentController.getScoreList(proposalCreateData.proposalId, 0, 1, SortType.ASC)).map(
-                (m) => m.voter
+                (m) => m.evaluator
             )
-        ).to.be.deep.equal([deployments.accounts.voters[0].address]);
+        ).to.be.deep.equal([deployments.accounts.evaluators[0].address]);
         expect(
             (await assessmentController.getScoreList(proposalCreateData.proposalId, 0, 2, SortType.ASC)).map(
-                (m) => m.voter
+                (m) => m.evaluator
             )
-        ).to.be.deep.equal([deployments.accounts.voters[0].address, deployments.accounts.voters[1].address]);
+        ).to.be.deep.equal([deployments.accounts.evaluators[0].address, deployments.accounts.evaluators[1].address]);
         expect(
             (await assessmentController.getScoreList(proposalCreateData.proposalId, 1, 3, SortType.ASC)).map(
-                (m) => m.voter
+                (m) => m.evaluator
             )
-        ).to.be.deep.equal([deployments.accounts.voters[1].address, deployments.accounts.voters[2].address]);
+        ).to.be.deep.equal([deployments.accounts.evaluators[1].address, deployments.accounts.evaluators[2].address]);
         expect(
             (await assessmentController.getScoreList(proposalCreateData.proposalId, 0, 3, SortType.ASC)).map(
-                (m) => m.voter
+                (m) => m.evaluator
             )
         ).to.be.deep.equal([
-            deployments.accounts.voters[0].address,
-            deployments.accounts.voters[1].address,
-            deployments.accounts.voters[2].address,
+            deployments.accounts.evaluators[0].address,
+            deployments.accounts.evaluators[1].address,
+            deployments.accounts.evaluators[2].address,
         ]);
         expect(
             (await assessmentController.getScoreList(proposalCreateData.proposalId, 0, 4, SortType.ASC)).map(
-                (m) => m.voter
+                (m) => m.evaluator
             )
         ).to.be.deep.equal([
-            deployments.accounts.voters[0].address,
-            deployments.accounts.voters[1].address,
-            deployments.accounts.voters[2].address,
+            deployments.accounts.evaluators[0].address,
+            deployments.accounts.evaluators[1].address,
+            deployments.accounts.evaluators[2].address,
         ]);
     });
 

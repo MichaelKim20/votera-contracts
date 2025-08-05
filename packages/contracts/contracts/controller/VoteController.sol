@@ -118,4 +118,44 @@ contract VoteController is Initializable, OwnableUpgradeable, UUPSUpgradeable, C
     function isVoter(bytes32 proposalId, address item) external view override returns (bool) {
         return getParticipantStorage().isVoter(proposalId, item);
     }
+
+    /// @notice 인덱스에 해당하는 사전평가 구성원의 지갑주소를 제공한다
+    /// @param proposalId 제안아이디
+    /// @param idx 인덱스
+    /// @param sortType 정렬방식
+    function getEvaluatorByIndex(
+        bytes32 proposalId,
+        uint256 idx,
+        IComponent.SortType sortType
+    ) external view override returns (address) {
+        return getEvaluatorStorage().getEvaluatorByIndex(proposalId, idx, sortType);
+    }
+
+    /// @notice 전체 사전평가 구성원들 중 지정된 범위에 존재하는 사전평가 구성원들을 제공한다
+    /// @param proposalId 제안아이디
+    /// @param startIndex 시작 인덱스
+    /// @param endIndex 마지막 인덱스
+    /// @param sortType 정렬방식
+    function getEvaluatorList(
+        bytes32 proposalId,
+        uint256 startIndex,
+        uint256 endIndex,
+        IComponent.SortType sortType
+    ) external view override returns (address[] memory) {
+        return getEvaluatorStorage().getEvaluatorList(proposalId, startIndex, endIndex, sortType);
+    }
+
+    /// @notice 전체 사전평가 구성원들의 갯수를 제공한다
+    /// @param proposalId 제안아이디
+    function getEvaluatorLength(bytes32 proposalId) external view override returns (uint256) {
+        return getEvaluatorStorage().getEvaluatorLength(proposalId);
+    }
+
+    /// @notice 사전평가 구성원인지 체크한다
+    /// @param proposalId 제안아이디
+    /// @param item 검사할 지갑의 주소
+    /// @return 사전평가 구성원이면 true 를 리턴하고 그렇지 않으면 false 를 리턴한다
+    function isEvaluator(bytes32 proposalId, address item) external view override returns (bool) {
+        return getEvaluatorStorage().isEvaluator(proposalId, item);
+    }
 }

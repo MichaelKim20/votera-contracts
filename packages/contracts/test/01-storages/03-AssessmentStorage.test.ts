@@ -4,7 +4,13 @@ import "@openzeppelin/hardhat-upgrades";
 
 import { ProposalPeriod, ProposalType, SortType, SystemProposalType, VoteraComponentID } from "../../src/types";
 import { ContractUtils } from "../../src/utils/ContractUtils";
-import { AddressStorage, AssessmentStorage, ParticipantStorage, ProposalStorage } from "../../typechain-types";
+import {
+    AddressStorage,
+    AssessmentStorage,
+    EvaluatorStorage,
+    ParticipantStorage,
+    ProposalStorage,
+} from "../../typechain-types";
 import { Deployments } from "./helper/Deployments";
 
 import { BigNumber } from "@ethersproject/bignumber";
@@ -20,6 +26,7 @@ describe("Test for AssessmentStorage", () => {
     let proposalStorage: ProposalStorage;
     let assessmentStorage: AssessmentStorage;
     let participantStorage: ParticipantStorage;
+    let evaluatorStorage: EvaluatorStorage;
 
     const proposalCreateData = {
         proposalType: ProposalType.FUND,
@@ -41,11 +48,13 @@ describe("Test for AssessmentStorage", () => {
         proposalStorage = deployments.getContract("ProposalStorage") as ProposalStorage;
         assessmentStorage = deployments.getContract("AssessmentStorage") as AssessmentStorage;
         participantStorage = deployments.getContract("ParticipantStorage") as ParticipantStorage;
+        evaluatorStorage = deployments.getContract("EvaluatorStorage") as EvaluatorStorage;
 
         await addressStorage.setAddress(VoteraComponentID.ASSESSMENT_CONTROLLER, deployments.accounts.owner.address);
         await addressStorage.setAddress(VoteraComponentID.RECEPTION_CONTROLLER, deployments.accounts.owner.address);
         await addressStorage.setAddress(VoteraComponentID.VOTE_CONTROLLER, deployments.accounts.owner.address);
         await addressStorage.setAddress(VoteraComponentID.PARTICIPANT_MANAGER, deployments.accounts.owner.address);
+        await addressStorage.setAddress(VoteraComponentID.EVALUATOR_MANAGER, deployments.accounts.owner.address);
 
         expect(await assessmentStorage.getLength()).to.be.equal(0);
     });
@@ -57,6 +66,11 @@ describe("Test for AssessmentStorage", () => {
     it("addParticipant", async () => {
         for (const validator of deployments.accounts.validators)
             await participantStorage.connect(deployments.accounts.owner).addParticipant(validator);
+    });
+
+    it("addEvaluator", async () => {
+        for (const evaluator of deployments.accounts.evaluators)
+            await evaluatorStorage.connect(deployments.accounts.owner).addMember(evaluator.address);
     });
 
     it("createProposal", async () => {
@@ -74,6 +88,10 @@ describe("Test for AssessmentStorage", () => {
         await participantStorage.connect(deployments.accounts.owner).createParticipant(proposalCreateData.proposalId);
     });
 
+    it("createEvaluator", async () => {
+        await evaluatorStorage.connect(deployments.accounts.owner).createEvaluator(proposalCreateData.proposalId);
+    });
+
     it("getLength", async () => {
         expect(await assessmentStorage.getLength()).to.be.equal(1);
     });
@@ -82,7 +100,7 @@ describe("Test for AssessmentStorage", () => {
         await expect(
             assessmentStorage
                 .connect(deployments.accounts.owner)
-                .postScore(proposalCreateData.proposalId, deployments.accounts.voters[0].address, [5, 5, 5, 5, 5])
+                .postScore(proposalCreateData.proposalId, deployments.accounts.evaluators[0].address, [5, 5, 5, 5, 5])
         )
             .to.be.emit(assessmentStorage, "PostScore")
             .withNamedArgs({
@@ -92,7 +110,7 @@ describe("Test for AssessmentStorage", () => {
         await expect(
             assessmentStorage
                 .connect(deployments.accounts.owner)
-                .postScore(proposalCreateData.proposalId, deployments.accounts.voters[1].address, [6, 6, 6, 6, 6])
+                .postScore(proposalCreateData.proposalId, deployments.accounts.evaluators[1].address, [6, 6, 6, 6, 6])
         )
             .to.be.emit(assessmentStorage, "PostScore")
             .withNamedArgs({
@@ -102,7 +120,7 @@ describe("Test for AssessmentStorage", () => {
         await expect(
             assessmentStorage
                 .connect(deployments.accounts.owner)
-                .postScore(proposalCreateData.proposalId, deployments.accounts.voters[2].address, [7, 7, 7, 7, 7])
+                .postScore(proposalCreateData.proposalId, deployments.accounts.evaluators[2].address, [7, 7, 7, 7, 7])
         )
             .to.be.emit(assessmentStorage, "PostScore")
             .withNamedArgs({
@@ -113,31 +131,52 @@ describe("Test for AssessmentStorage", () => {
 
     it("getScore", async () => {
         expect(
-            (await assessmentStorage.getScore(proposalCreateData.proposalId, deployments.accounts.voters[0].address))
-                .voter
-        ).to.be.equal(deployments.accounts.voters[0].address);
+            (
+                await assessmentStorage.getScore(
+                    proposalCreateData.proposalId,
+                    deployments.accounts.evaluators[0].address
+                )
+            ).evaluator
+        ).to.be.equal(deployments.accounts.evaluators[0].address);
         expect(
-            (await assessmentStorage.getScore(proposalCreateData.proposalId, deployments.accounts.voters[1].address))
-                .voter
-        ).to.be.equal(deployments.accounts.voters[1].address);
+            (
+                await assessmentStorage.getScore(
+                    proposalCreateData.proposalId,
+                    deployments.accounts.evaluators[1].address
+                )
+            ).evaluator
+        ).to.be.equal(deployments.accounts.evaluators[1].address);
         expect(
-            (await assessmentStorage.getScore(proposalCreateData.proposalId, deployments.accounts.voters[2].address))
-                .voter
-        ).to.be.equal(deployments.accounts.voters[2].address);
+            (
+                await assessmentStorage.getScore(
+                    proposalCreateData.proposalId,
+                    deployments.accounts.evaluators[2].address
+                )
+            ).evaluator
+        ).to.be.equal(deployments.accounts.evaluators[2].address);
 
         expect(
             (
-                await assessmentStorage.getScore(proposalCreateData.proposalId, deployments.accounts.voters[0].address)
+                await assessmentStorage.getScore(
+                    proposalCreateData.proposalId,
+                    deployments.accounts.evaluators[0].address
+                )
             ).items.map((m) => m.toNumber())
         ).to.be.deep.equal([5, 5, 5, 5, 5]);
         expect(
             (
-                await assessmentStorage.getScore(proposalCreateData.proposalId, deployments.accounts.voters[1].address)
+                await assessmentStorage.getScore(
+                    proposalCreateData.proposalId,
+                    deployments.accounts.evaluators[1].address
+                )
             ).items.map((m) => m.toNumber())
         ).to.be.deep.equal([6, 6, 6, 6, 6]);
         expect(
             (
-                await assessmentStorage.getScore(proposalCreateData.proposalId, deployments.accounts.voters[2].address)
+                await assessmentStorage.getScore(
+                    proposalCreateData.proposalId,
+                    deployments.accounts.evaluators[2].address
+                )
             ).items.map((m) => m.toNumber())
         ).to.be.deep.equal([7, 7, 7, 7, 7]);
     });
@@ -155,70 +194,70 @@ describe("Test for AssessmentStorage", () => {
     it("getScoreList", async () => {
         expect(
             (await assessmentStorage.getScoreList(proposalCreateData.proposalId, 0, 1, SortType.ASC)).map(
-                (m) => m.voter
+                (m) => m.evaluator
             )
-        ).to.be.deep.equal([deployments.accounts.voters[0].address]);
+        ).to.be.deep.equal([deployments.accounts.evaluators[0].address]);
         expect(
             (await assessmentStorage.getScoreList(proposalCreateData.proposalId, 0, 2, SortType.ASC)).map(
-                (m) => m.voter
+                (m) => m.evaluator
             )
-        ).to.be.deep.equal([deployments.accounts.voters[0].address, deployments.accounts.voters[1].address]);
+        ).to.be.deep.equal([deployments.accounts.evaluators[0].address, deployments.accounts.evaluators[1].address]);
         expect(
             (await assessmentStorage.getScoreList(proposalCreateData.proposalId, 1, 3, SortType.ASC)).map(
-                (m) => m.voter
+                (m) => m.evaluator
             )
-        ).to.be.deep.equal([deployments.accounts.voters[1].address, deployments.accounts.voters[2].address]);
+        ).to.be.deep.equal([deployments.accounts.evaluators[1].address, deployments.accounts.evaluators[2].address]);
         expect(
             (await assessmentStorage.getScoreList(proposalCreateData.proposalId, 0, 3, SortType.ASC)).map(
-                (m) => m.voter
+                (m) => m.evaluator
             )
         ).to.be.deep.equal([
-            deployments.accounts.voters[0].address,
-            deployments.accounts.voters[1].address,
-            deployments.accounts.voters[2].address,
+            deployments.accounts.evaluators[0].address,
+            deployments.accounts.evaluators[1].address,
+            deployments.accounts.evaluators[2].address,
         ]);
         expect(
             (await assessmentStorage.getScoreList(proposalCreateData.proposalId, 0, 4, SortType.ASC)).map(
-                (m) => m.voter
+                (m) => m.evaluator
             )
         ).to.be.deep.equal([
-            deployments.accounts.voters[0].address,
-            deployments.accounts.voters[1].address,
-            deployments.accounts.voters[2].address,
+            deployments.accounts.evaluators[0].address,
+            deployments.accounts.evaluators[1].address,
+            deployments.accounts.evaluators[2].address,
         ]);
 
         expect(
             (await assessmentStorage.getScoreList(proposalCreateData.proposalId, 0, 1, SortType.DSC)).map(
-                (m) => m.voter
+                (m) => m.evaluator
             )
-        ).to.be.deep.equal([deployments.accounts.voters[2].address]);
+        ).to.be.deep.equal([deployments.accounts.evaluators[2].address]);
         expect(
             (await assessmentStorage.getScoreList(proposalCreateData.proposalId, 0, 2, SortType.DSC)).map(
-                (m) => m.voter
+                (m) => m.evaluator
             )
-        ).to.be.deep.equal([deployments.accounts.voters[2].address, deployments.accounts.voters[1].address]);
+        ).to.be.deep.equal([deployments.accounts.evaluators[2].address, deployments.accounts.evaluators[1].address]);
         expect(
             (await assessmentStorage.getScoreList(proposalCreateData.proposalId, 1, 3, SortType.DSC)).map(
-                (m) => m.voter
+                (m) => m.evaluator
             )
-        ).to.be.deep.equal([deployments.accounts.voters[1].address, deployments.accounts.voters[0].address]);
+        ).to.be.deep.equal([deployments.accounts.evaluators[1].address, deployments.accounts.evaluators[0].address]);
         expect(
             (await assessmentStorage.getScoreList(proposalCreateData.proposalId, 0, 3, SortType.DSC)).map(
-                (m) => m.voter
+                (m) => m.evaluator
             )
         ).to.be.deep.equal([
-            deployments.accounts.voters[2].address,
-            deployments.accounts.voters[1].address,
-            deployments.accounts.voters[0].address,
+            deployments.accounts.evaluators[2].address,
+            deployments.accounts.evaluators[1].address,
+            deployments.accounts.evaluators[0].address,
         ]);
         expect(
             (await assessmentStorage.getScoreList(proposalCreateData.proposalId, 0, 4, SortType.DSC)).map(
-                (m) => m.voter
+                (m) => m.evaluator
             )
         ).to.be.deep.equal([
-            deployments.accounts.voters[2].address,
-            deployments.accounts.voters[1].address,
-            deployments.accounts.voters[0].address,
+            deployments.accounts.evaluators[2].address,
+            deployments.accounts.evaluators[1].address,
+            deployments.accounts.evaluators[0].address,
         ]);
     });
 
