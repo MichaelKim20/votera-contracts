@@ -11,6 +11,7 @@ import {
     IssuedContract,
     ParticipantManager,
     ReceptionController,
+    VoteController,
 } from "../../typechain-types";
 import { Deployments } from "./helper/Deployments";
 
@@ -28,6 +29,8 @@ describe("Test for ReceptionController - Business proposal ", () => {
     let issuedContract: IssuedContract;
     let participantManager: ParticipantManager;
     let addressStorage: AddressStorage;
+    let voteController: VoteController;
+
     const proposalCreateData = [
         {
             proposalType: ProposalType.FUND,
@@ -77,6 +80,7 @@ describe("Test for ReceptionController - Business proposal ", () => {
         issuedContract = deployments.getContract("IssuedContract") as IssuedContract;
         participantManager = deployments.getContract("ParticipantManager") as ParticipantManager;
         addressStorage = deployments.getContract("AddressStorage") as AddressStorage;
+        voteController = deployments.getContract("VoteController") as VoteController;
         expect(await receptionController.getLength()).to.be.equal(0);
     });
 
@@ -118,6 +122,8 @@ describe("Test for ReceptionController - Business proposal ", () => {
             .connect(deployments.accounts.voters[0])
             .createProposal(proposalCreateData[0], { value: fee });
         expect(await receptionController.isAvailableProposalId(proposalCreateData[0].proposalId)).to.be.equal(false);
+
+        await voteController.connect(deployments.accounts.owner).sendVoteCost(proposalCreateData[0].proposalId);
 
         const balance2 = await ethers.provider.getBalance(issuedContract.address);
         expect(balance2).to.be.equal(balance1.add(fee));
@@ -211,6 +217,8 @@ describe("Test for ReceptionController - System proposal ", () => {
     let issuedContract: IssuedContract;
     let participantManager: ParticipantManager;
     let addressStorage: AddressStorage;
+    let voteController: VoteController;
+
     const proposalCreateData = [
         {
             proposalType: ProposalType.SYSTEM,
@@ -260,6 +268,7 @@ describe("Test for ReceptionController - System proposal ", () => {
         issuedContract = deployments.getContract("IssuedContract") as IssuedContract;
         participantManager = deployments.getContract("ParticipantManager") as ParticipantManager;
         addressStorage = deployments.getContract("AddressStorage") as AddressStorage;
+        voteController = deployments.getContract("VoteController") as VoteController;
 
         expect(await receptionController.getLength()).to.be.equal(0);
     });
@@ -302,6 +311,8 @@ describe("Test for ReceptionController - System proposal ", () => {
             .connect(deployments.accounts.voters[0])
             .createProposal(proposalCreateData[0], { value: fee });
         expect(await receptionController.isAvailableProposalId(proposalCreateData[0].proposalId)).to.be.equal(false);
+
+        await voteController.connect(deployments.accounts.owner).sendVoteCost(proposalCreateData[0].proposalId);
 
         const voteCost = BOACoin.make(0.005).value.mul(deployments.accounts.voters.length);
         const balance2 = await ethers.provider.getBalance(issuedContract.address);

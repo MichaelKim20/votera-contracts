@@ -190,11 +190,15 @@ describe("Test for Transition", () => {
     });
 
     it("transition", async () => {
-        const paramValue = await paramStorage.getVoteCost();
-        const voteCost = paramValue.value.div(paramValue.multiple);
         await expect(receptionController.transition(proposalData.proposalId))
             .to.be.emit(proposalStorage, "UpdatedProposalPeriod")
-            .withNamedArgs({ proposalId: proposalData.proposalId, newPeriod: ProposalPeriod.VOTE })
+            .withNamedArgs({ proposalId: proposalData.proposalId, newPeriod: ProposalPeriod.VOTE });
+    });
+
+    it("send cost of voting", async () => {
+        const paramValue = await paramStorage.getVoteCost();
+        const voteCost = paramValue.value.div(paramValue.multiple);
+        await expect(voteController.sendVoteCost(proposalData.proposalId))
             .emit(budgetManager, "SentVoteCost")
             .withNamedArgs({
                 proposalId: proposalData.proposalId,

@@ -158,4 +158,8 @@ contract VoteController is Initializable, OwnableUpgradeable, UUPSUpgradeable, C
     function isEvaluator(bytes32 proposalId, address item) external view override returns (bool) {
         return getEvaluatorStorage().isEvaluator(proposalId, item);
     }
+
+    function sendVoteCost(bytes32 proposalId) external override {
+        getBudgetManager().sendVoteCost(proposalId);
+    }
 }

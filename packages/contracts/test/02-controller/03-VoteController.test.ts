@@ -92,6 +92,8 @@ describe("Test for VoteController", () => {
             .connect(deployments.accounts.voters[0])
             .createProposal(proposalCreateData[0], { value: fee });
         expect(await receptionController.isAvailableProposalId(proposalCreateData[0].proposalId)).to.be.equal(false);
+
+        await voteController.connect(deployments.accounts.owner).sendVoteCost(proposalCreateData[0].proposalId);
     });
 
     it("getLength", async () => {
