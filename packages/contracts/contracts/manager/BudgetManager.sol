@@ -82,11 +82,12 @@ contract BudgetManager is Initializable, OwnableUpgradeable, UUPSUpgradeable, Co
 
     /// @notice 투표비용을 유권자에게 제공한다
     /// @param proposalId 제안아이디
-    function sendVoteCost(bytes32 proposalId) external override onlyProposalStorage whenNotPaused {
+    function sendVoteCost(bytes32 proposalId) external override onlyVoteController whenNotPaused {
         // 1. Checks
         IProposalStorage.ProposalData memory proposal = getProposalStorage().getProposal(proposalId);
         if (proposal.sendVoteCost) return;
         if (proposal.states != IProposalStorage.ProposalStates.OPENED) return;
+        if (proposal.assessmentResult != IProposalStorage.AssessmentResult.APPROVED) return;
 
         IParticipantStorage participantStorage = getParticipantStorage();
         uint256 length = participantStorage.getVoterLength(proposalId);

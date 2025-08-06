@@ -100,4 +100,8 @@ interface IVoteController {
     /// @param item 검사할 지갑의 주소
     /// @return 사전평가 구성원이면 true 를 리턴하고 그렇지 않으면 false 를 리턴한다
     function isEvaluator(bytes32 proposalId, address item) external view returns (bool);
+
+    /// @notice 투표비용을 유권자에게 제공한다
+    /// @param proposalId 제안아이디
+    function sendVoteCost(bytes32 proposalId) external;
 }

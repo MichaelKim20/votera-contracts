@@ -11,6 +11,7 @@ import {
     EvaluatorManager,
     ParticipantManager,
     ReceptionController,
+    VoteController,
 } from "../../typechain-types";
 import { Deployments } from "./helper/Deployments";
 
@@ -28,6 +29,7 @@ describe("Test for AssessmentController", () => {
     let participantManager: ParticipantManager;
     let evaluatorManager: EvaluatorManager;
     let addressStorage: AddressStorage;
+    let voteController: VoteController;
 
     const proposalCreateData = {
         proposalType: ProposalType.FUND,
@@ -50,6 +52,7 @@ describe("Test for AssessmentController", () => {
         participantManager = deployments.getContract("ParticipantManager") as ParticipantManager;
         evaluatorManager = deployments.getContract("EvaluatorManager") as EvaluatorManager;
         addressStorage = deployments.getContract("AddressStorage") as AddressStorage;
+        voteController = deployments.getContract("VoteController") as VoteController;
 
         expect(await receptionController.getLength()).to.be.equal(0);
     });
@@ -90,6 +93,8 @@ describe("Test for AssessmentController", () => {
             .connect(deployments.accounts.voters[0])
             .createProposal(proposalCreateData, { value: fee });
         expect(await receptionController.isAvailableProposalId(proposalCreateData.proposalId)).to.be.equal(false);
+
+        await voteController.connect(deployments.accounts.owner).sendVoteCost(proposalCreateData.proposalId);
     });
 
     it("getLength", async () => {

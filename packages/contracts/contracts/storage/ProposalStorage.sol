@@ -171,11 +171,6 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
             ExecutionStates.NONE // 초기 실��� 상태
         );
 
-        // 외부 호출은 상태 변경 후에 수행 (CEI 패턴)
-        if (data.proposalType == ProposalType.SYSTEM) {
-            getBudgetManager().sendVoteCost(proposal.proposalId);
-        }
-
         emit ProposalCreated(data.proposalId, data.proposer, data.proposalType, data.fundAmount, block.timestamp);
     }
 
@@ -295,18 +290,6 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
                             ProposalPeriod.VOTE,
                             proposal.executionStates
                         );
-
-                        try getBudgetManager().sendVoteCost(proposal.proposalId) {
-                            // 성공
-                        } catch {
-                            _updateProposalState(
-                                proposalId,
-                                ProposalStates.CLOSED,
-                                proposal.period,
-                                proposal.executionStates
-                            );
-                            revert("1150");
-                        }
                     } else {
                         _updateProposalState(
                             proposalId,

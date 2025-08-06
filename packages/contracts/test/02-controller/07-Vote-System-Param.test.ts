@@ -14,6 +14,7 @@ import {
 import { Amount } from "../../src/utils/Amount";
 import { ContractUtils } from "../../src/utils/ContractUtils";
 import {
+    BudgetManager,
     EvaluatorManager,
     ParamStorage,
     ParticipantManager,
@@ -40,6 +41,7 @@ describe("Test for Vote - System Param - VoteCost", () => {
     let evaluatorManager: EvaluatorManager;
     let paramStorage: ParamStorage;
     let proposalStorage: ProposalStorage;
+    let budgetManager: BudgetManager;
     let endVoteTimeStamp: number;
 
     const proposalData = {
@@ -70,6 +72,7 @@ describe("Test for Vote - System Param - VoteCost", () => {
         evaluatorManager = deployments.getContract("EvaluatorManager") as EvaluatorManager;
         paramStorage = deployments.getContract("ParamStorage") as ParamStorage;
         proposalStorage = deployments.getContract("ProposalStorage") as ProposalStorage;
+        budgetManager = deployments.getContract("BudgetManager") as BudgetManager;
     });
 
     it("addParticipant", async () => {
@@ -101,6 +104,18 @@ describe("Test for Vote - System Param - VoteCost", () => {
             .withNamedArgs({ proposalId: proposalData.proposalId, newPeriod: ProposalPeriod.VOTE });
         const data = await receptionController.getProposal(proposalData.proposalId);
         endVoteTimeStamp = data.endVote.toNumber();
+    });
+
+    it("send cost of voting", async () => {
+        const paramValue = await paramStorage.getVoteCost();
+        const voteCost = paramValue.value.div(paramValue.multiple);
+        await expect(voteController.sendVoteCost(proposalData.proposalId))
+            .emit(budgetManager, "SentVoteCost")
+            .withNamedArgs({
+                proposalId: proposalData.proposalId,
+                amount: voteCost,
+                voterCount: deployments.accounts.voters.length,
+            });
     });
 
     it("postBallot", async () => {
@@ -167,6 +182,7 @@ describe("Test for Vote - System Param - AssessmentAverage / AssessmentIndividua
     let evaluatorManager: EvaluatorManager;
     let paramStorage: ParamStorage;
     let proposalStorage: ProposalStorage;
+    let budgetManager: BudgetManager;
     let endVoteTimeStamp: number;
 
     const proposalData = {
@@ -202,6 +218,7 @@ describe("Test for Vote - System Param - AssessmentAverage / AssessmentIndividua
         evaluatorManager = deployments.getContract("EvaluatorManager") as EvaluatorManager;
         paramStorage = deployments.getContract("ParamStorage") as ParamStorage;
         proposalStorage = deployments.getContract("ProposalStorage") as ProposalStorage;
+        budgetManager = deployments.getContract("BudgetManager") as BudgetManager;
     });
 
     it("addParticipant", async () => {
@@ -233,6 +250,18 @@ describe("Test for Vote - System Param - AssessmentAverage / AssessmentIndividua
             .withNamedArgs({ proposalId: proposalData.proposalId, newPeriod: ProposalPeriod.VOTE });
         const data = await receptionController.getProposal(proposalData.proposalId);
         endVoteTimeStamp = data.endVote.toNumber();
+    });
+
+    it("send cost of voting", async () => {
+        const paramValue = await paramStorage.getVoteCost();
+        const voteCost = paramValue.value.div(paramValue.multiple);
+        await expect(voteController.sendVoteCost(proposalData.proposalId))
+            .emit(budgetManager, "SentVoteCost")
+            .withNamedArgs({
+                proposalId: proposalData.proposalId,
+                amount: voteCost,
+                voterCount: deployments.accounts.voters.length,
+            });
     });
 
     it("postBallot", async () => {
@@ -302,6 +331,7 @@ describe("Test for Vote - System Param - VoteQuorumFactor / ApprovalDiffPercent"
     let evaluatorManager: EvaluatorManager;
     let paramStorage: ParamStorage;
     let proposalStorage: ProposalStorage;
+    let budgetManager: BudgetManager;
     let endVoteTimeStamp: number;
 
     const proposalData = {
@@ -337,6 +367,7 @@ describe("Test for Vote - System Param - VoteQuorumFactor / ApprovalDiffPercent"
         evaluatorManager = deployments.getContract("EvaluatorManager") as EvaluatorManager;
         paramStorage = deployments.getContract("ParamStorage") as ParamStorage;
         proposalStorage = deployments.getContract("ProposalStorage") as ProposalStorage;
+        budgetManager = deployments.getContract("BudgetManager") as BudgetManager;
     });
 
     it("addParticipant", async () => {
@@ -368,6 +399,18 @@ describe("Test for Vote - System Param - VoteQuorumFactor / ApprovalDiffPercent"
             .withNamedArgs({ proposalId: proposalData.proposalId, newPeriod: ProposalPeriod.VOTE });
         const data = await receptionController.getProposal(proposalData.proposalId);
         endVoteTimeStamp = data.endVote.toNumber();
+    });
+
+    it("send cost of voting", async () => {
+        const paramValue = await paramStorage.getVoteCost();
+        const voteCost = paramValue.value.div(paramValue.multiple);
+        await expect(voteController.sendVoteCost(proposalData.proposalId))
+            .emit(budgetManager, "SentVoteCost")
+            .withNamedArgs({
+                proposalId: proposalData.proposalId,
+                amount: voteCost,
+                voterCount: deployments.accounts.voters.length,
+            });
     });
 
     it("postBallot", async () => {
@@ -437,6 +480,7 @@ describe("Test for Vote - System Param - FundProposalFee / SystemProposalFee", (
     let evaluatorManager: EvaluatorManager;
     let paramStorage: ParamStorage;
     let proposalStorage: ProposalStorage;
+    let budgetManager: BudgetManager;
     let endVoteTimeStamp: number;
 
     const proposalData = {
@@ -472,6 +516,7 @@ describe("Test for Vote - System Param - FundProposalFee / SystemProposalFee", (
         evaluatorManager = deployments.getContract("EvaluatorManager") as EvaluatorManager;
         paramStorage = deployments.getContract("ParamStorage") as ParamStorage;
         proposalStorage = deployments.getContract("ProposalStorage") as ProposalStorage;
+        budgetManager = deployments.getContract("BudgetManager") as BudgetManager;
     });
 
     it("addParticipant", async () => {
@@ -503,6 +548,18 @@ describe("Test for Vote - System Param - FundProposalFee / SystemProposalFee", (
             .withNamedArgs({ proposalId: proposalData.proposalId, newPeriod: ProposalPeriod.VOTE });
         const data = await receptionController.getProposal(proposalData.proposalId);
         endVoteTimeStamp = data.endVote.toNumber();
+    });
+
+    it("send cost of voting", async () => {
+        const paramValue = await paramStorage.getVoteCost();
+        const voteCost = paramValue.value.div(paramValue.multiple);
+        await expect(voteController.sendVoteCost(proposalData.proposalId))
+            .emit(budgetManager, "SentVoteCost")
+            .withNamedArgs({
+                proposalId: proposalData.proposalId,
+                amount: voteCost,
+                voterCount: deployments.accounts.voters.length,
+            });
     });
 
     it("postBallot", async () => {

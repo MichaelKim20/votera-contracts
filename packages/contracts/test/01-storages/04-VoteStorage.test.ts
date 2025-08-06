@@ -7,6 +7,7 @@ import { Amount } from "../../src/utils/Amount";
 import { ContractUtils } from "../../src/utils/ContractUtils";
 import {
     AddressStorage,
+    BudgetManager,
     EvaluatorStorage,
     ParamStorage,
     ParticipantStorage,
@@ -31,6 +32,7 @@ describe("Test for VoteStorage", () => {
     let participantStorage: ParticipantStorage;
     let paramStorage: ParamStorage;
     let evaluatorStorage: EvaluatorStorage;
+    let budgetManager: BudgetManager;
     const balances: Map<string, BigNumber> = new Map<string, BigNumber>();
 
     const proposalCreateData = {
@@ -55,6 +57,7 @@ describe("Test for VoteStorage", () => {
         participantStorage = deployments.getContract("ParticipantStorage") as ParticipantStorage;
         paramStorage = deployments.getContract("ParamStorage") as ParamStorage;
         evaluatorStorage = deployments.getContract("EvaluatorStorage") as EvaluatorStorage;
+        budgetManager = deployments.getContract("BudgetManager") as BudgetManager;
 
         await addressStorage.setAddress(VoteraComponentID.ASSESSMENT_CONTROLLER, deployments.accounts.owner.address);
         await addressStorage.setAddress(VoteraComponentID.RECEPTION_CONTROLLER, deployments.accounts.owner.address);
@@ -102,6 +105,10 @@ describe("Test for VoteStorage", () => {
 
     it("createEvaluator", async () => {
         await evaluatorStorage.connect(deployments.accounts.owner).createEvaluator(proposalCreateData.proposalId);
+    });
+
+    it("send cost of voting", async () => {
+        await budgetManager.connect(deployments.accounts.owner).sendVoteCost(proposalCreateData.proposalId);
     });
 
     it("check the cost of voting", async () => {
