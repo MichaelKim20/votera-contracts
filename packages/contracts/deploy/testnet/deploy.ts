@@ -7,6 +7,8 @@ import {
     AssessmentController,
     AssessmentStorage,
     BudgetManager,
+    EvaluatorManager,
+    EvaluatorStorage,
     ExecutionManager,
     IssuedContract,
     ParamStorage,
@@ -37,6 +39,7 @@ export interface IAccount {
     deployer: Wallet;
     commons_budget_contract_owner: Wallet;
     participant_manager_contract_owner: Wallet;
+    evaluator_manager_contract_owner: Wallet;
 }
 
 type FnDeployer = (accounts: IAccount, deployment: Deployments) => Promise<any>;
@@ -60,6 +63,7 @@ export class Deployments {
             deployer,
             commons_budget_contract_owner,
             participant_manager_contract_owner,
+            evaluator_manager_contract_owner,
             user01,
             user02,
             user03,
@@ -75,6 +79,7 @@ export class Deployments {
             deployer,
             commons_budget_contract_owner,
             participant_manager_contract_owner,
+            evaluator_manager_contract_owner,
         };
         console.log("deployer: ", this.accounts.deployer.address);
         console.log("commons_budget_contract_owner: ", this.accounts.commons_budget_contract_owner.address);
@@ -324,6 +329,25 @@ async function deployVoteStorage(accounts: IAccount, deployment: Deployments) {
     }
 }
 
+async function deployEvaluatorStorage(accounts: IAccount, deployment: Deployments) {
+    const contractName = "EvaluatorStorage";
+    console.log(`Deploy ${contractName}...`);
+
+    const addressStorage = deployment.getContract("AddressStorage") as AddressStorage;
+    if (addressStorage !== undefined) {
+        const factory = await ethers.getContractFactory("EvaluatorStorage");
+        const contract = (await upgrades.deployProxy(factory.connect(accounts.deployer), [addressStorage.address], {
+            initializer: "initialize",
+            kind: "uups",
+        })) as EvaluatorStorage;
+        await contract.deployed();
+        await contract.deployTransaction.wait();
+
+        deployment.addContract(contractName, contract.address, contract);
+        console.log(`Deployed ${contractName} to ${contract.address}`);
+    }
+}
+
 async function deployReceptionController(accounts: IAccount, deployment: Deployments) {
     const contractName = "ReceptionController";
     console.log(`Deploy ${contractName}...`);
@@ -404,6 +428,29 @@ async function deployParticipantManager(accounts: IAccount, deployment: Deployme
     }
 }
 
+async function deployEvaluatorManager(accounts: IAccount, deployment: Deployments) {
+    const contractName = "EvaluatorManager";
+    console.log(`Deploy ${contractName}...`);
+
+    const addressStorage = deployment.getContract("AddressStorage") as AddressStorage;
+    if (addressStorage !== undefined) {
+        const factory = await ethers.getContractFactory("EvaluatorManager");
+        const contract = (await upgrades.deployProxy(
+            factory.connect(accounts.evaluator_manager_contract_owner),
+            [addressStorage.address],
+            {
+                initializer: "initialize",
+                kind: "uups",
+            }
+        )) as EvaluatorManager;
+        await contract.deployed();
+        await contract.deployTransaction.wait();
+
+        deployment.addContract(contractName, contract.address, contract);
+        console.log(`Deployed ${contractName} to ${contract.address}`);
+    }
+}
+
 async function deployExecutionManager(accounts: IAccount, deployment: Deployments) {
     const contractName = "ExecutionManager";
     console.log(`Deploy ${contractName}...`);
@@ -433,6 +480,7 @@ async function main() {
     deployments.addDeployer(deployBudgetManager);
     deployments.addDeployer(deployParamStorage);
     deployments.addDeployer(deployParticipantStorage);
+    deployments.addDeployer(deployEvaluatorStorage);
     deployments.addDeployer(deployProposalStorage);
     deployments.addDeployer(deployAssessmentStorage);
     deployments.addDeployer(deployVoteStorage);
@@ -441,6 +489,7 @@ async function main() {
     deployments.addDeployer(deployVoteController);
     deployments.addDeployer(deployParticipantManager);
     deployments.addDeployer(deployExecutionManager);
+    deployments.addDeployer(deployEvaluatorManager);
 
     await deployments.loadContractInfo();
 

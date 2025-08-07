@@ -1,0 +1,8 @@
+=============== Aug 7, 2025 (UTC) ===============
+02:19:00.884348 log@legend F·NumFile S·FileSize N·Entry C·BadEntry B·BadBlock Ke·KeyError D·DroppedEntry L·Level Q·SeqNum T·TimeElapsed
+02:19:00.885160 db@open opening
+02:19:00.886522 version@stat F·[] S·0B[] Sc·[]
+02:19:00.886896 db@janitor F·2 G·0
+02:19:00.886918 db@open done T·1.707792ms
+02:27:29.613007 db@close closing
+02:27:29.613371 db@close done T·363.75µs

@@ -17,9 +17,11 @@ import "votera-contracts/contracts/controller/VoteController.sol";
 import "votera-contracts/contracts/manager/BudgetManager.sol";
 import "votera-contracts/contracts/manager/ExecutionManager.sol";
 import "votera-contracts/contracts/manager/ParticipantManager.sol";
+import "votera-contracts/contracts/manager/EvaluatorManager.sol";
 
 import "votera-contracts/contracts/storage/AssessmentStorage.sol";
 import "votera-contracts/contracts/storage/ParamStorage.sol";
 import "votera-contracts/contracts/storage/ParticipantStorage.sol";
 import "votera-contracts/contracts/storage/ProposalStorage.sol";
 import "votera-contracts/contracts/storage/VoteStorage.sol";
+import "votera-contracts/contracts/storage/EvaluatorStorage.sol";

@@ -58,6 +58,18 @@ function getAccounts() {
         accounts.push(process.env.PARTICIPANT_MANAGER_CONTRACT_OWNER);
     }
 
+    if (
+        process.env.EVALUATOR_MANAGER_CONTRACT_OWNER !== undefined &&
+        process.env.EVALUATOR_MANAGER_CONTRACT_OWNER.trim() !== "" &&
+        reg_bytes64.test(process.env.EVALUATOR_MANAGER_CONTRACT_OWNER)
+    ) {
+        accounts.push(process.env.EVALUATOR_MANAGER_CONTRACT_OWNER);
+    } else {
+        process.env.EVALUATOR_MANAGER_CONTRACT_OWNER =
+            "0x49493146c487c0c4f77b87a8bfa07e334fb8d12d944b05431520ad949598a5ed";
+        accounts.push(process.env.EVALUATOR_MANAGER_CONTRACT_OWNER);
+    }
+
     accounts.push(
         ...[
             "0x7ca325a11f5cfe1bd7ef855da5648401d4656befe7d5de3593ec6124af5dea80",
