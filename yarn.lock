@@ -7621,16 +7621,6 @@ verror@1.10.0:
     core-util-is "1.0.2"
     extsprintf "^1.2.0"
 
-votera-contracts@1.3.2:
-  version "1.3.2"
-  resolved "https://registry.yarnpkg.com/votera-contracts/-/votera-contracts-1.3.2.tgz#4da714c164900ec30acbf764509aae0c3e0b415d"
-  integrity sha512-K0p4H0YBii1vgsCgp4FEN7aY9I+ziPBD9M5qZV/cWkNwsIAbmVXbbAHsk3/dpruK0rn81woMZ9PHK1Ql0HNn8w==
-  dependencies:
-    "@openzeppelin/contracts" "^4.9.5"
-    "@openzeppelin/contracts-upgradeable" "^4.9.5"
-    "@openzeppelin/hardhat-upgrades" "^1.28.0"
-    commons-budget-contract "^2.0.0"
-
 web3-utils@^1.3.6:
   version "1.10.4"
   resolved "https://registry.yarnpkg.com/web3-utils/-/web3-utils-1.10.4.tgz#0daee7d6841641655d8b3726baf33b08eda1cbec"

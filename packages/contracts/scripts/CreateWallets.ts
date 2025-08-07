@@ -2,7 +2,7 @@ import { Wallet } from "ethers";
 const keys = ["DEPLOYER", "OWNER"];
 async function main() {
     const wallets = [];
-    for (let idx = 0; idx < 2; idx++) {
+    for (let idx = 0; idx < 10; idx++) {
         wallets.push(Wallet.createRandom());
     }
 

@@ -8,6 +8,8 @@ import {
     AssessmentController,
     AssessmentStorage,
     BudgetManager,
+    EvaluatorManager,
+    EvaluatorStorage,
     ExecutionManager,
     IssuedContract,
     ParamStorage,
@@ -43,7 +45,9 @@ export interface IAccount {
     deployer: Wallet;
     commons_budget_contract_owner: Wallet;
     participant_manager_contract_owner: Wallet;
+    evaluator_manager_contract_owner: Wallet;
     voters: Wallet[];
+    evaluators: Wallet[];
     validators: IParticipantData[];
 }
 
@@ -68,6 +72,7 @@ export class Deployments {
             deployer,
             commons_budget_contract_owner,
             participant_manager_contract_owner,
+            evaluator_manager_contract_owner,
             user01,
             user02,
             user03,
@@ -80,11 +85,14 @@ export class Deployments {
             user10,
         ] = raws;
         const voters: any = JSON.parse(fs.readFileSync("./deploy/devnet/votes.json", "utf8"));
+        const evaluators: any = JSON.parse(fs.readFileSync("./test/data/evaluator.json", "utf8"));
         this.accounts = {
             deployer,
             commons_budget_contract_owner,
             participant_manager_contract_owner,
+            evaluator_manager_contract_owner,
             voters: voters.map((m: string) => new Wallet(m, ethers.provider)),
+            evaluators: evaluators.map((m: any) => new Wallet(m.privateKey, ethers.provider)),
             validators: voters.map((m: any) => {
                 return { voter: m.address, validatorKey: m.validatorKey };
             }),
@@ -337,6 +345,25 @@ async function deployVoteStorage(accounts: IAccount, deployment: Deployments) {
     }
 }
 
+async function deployEvaluatorStorage(accounts: IAccount, deployment: Deployments) {
+    const contractName = "EvaluatorStorage";
+    console.log(`Deploy ${contractName}...`);
+
+    const addressStorage = deployment.getContract("AddressStorage") as AddressStorage;
+    if (addressStorage !== undefined) {
+        const factory = await ethers.getContractFactory("EvaluatorStorage");
+        const contract = (await upgrades.deployProxy(factory.connect(accounts.deployer), [addressStorage.address], {
+            initializer: "initialize",
+            kind: "uups",
+        })) as EvaluatorStorage;
+        await contract.deployed();
+        await contract.deployTransaction.wait();
+
+        deployment.addContract(contractName, contract.address, contract);
+        console.log(`Deployed ${contractName} to ${contract.address}`);
+    }
+}
+
 async function deployReceptionController(accounts: IAccount, deployment: Deployments) {
     const contractName = "ReceptionController";
     console.log(`Deploy ${contractName}...`);
@@ -417,6 +444,29 @@ async function deployParticipantManager(accounts: IAccount, deployment: Deployme
     }
 }
 
+async function deployEvaluatorManager(accounts: IAccount, deployment: Deployments) {
+    const contractName = "EvaluatorManager";
+    console.log(`Deploy ${contractName}...`);
+
+    const addressStorage = deployment.getContract("AddressStorage") as AddressStorage;
+    if (addressStorage !== undefined) {
+        const factory = await ethers.getContractFactory("EvaluatorManager");
+        const contract = (await upgrades.deployProxy(
+            factory.connect(accounts.evaluator_manager_contract_owner),
+            [addressStorage.address],
+            {
+                initializer: "initialize",
+                kind: "uups",
+            }
+        )) as EvaluatorManager;
+        await contract.deployed();
+        await contract.deployTransaction.wait();
+
+        deployment.addContract(contractName, contract.address, contract);
+        console.log(`Deployed ${contractName} to ${contract.address}`);
+    }
+}
+
 async function deployExecutionManager(accounts: IAccount, deployment: Deployments) {
     const contractName = "ExecutionManager";
     console.log(`Deploy ${contractName}...`);
@@ -451,6 +501,21 @@ async function addParticipant(accounts: IAccount, deployment: Deployments) {
     }
 }
 
+async function addEvaluator(accounts: IAccount, deployment: Deployments) {
+    console.log(`Add Participant...`);
+    const evaluatorManager = deployment.getContract("EvaluatorManager") as EvaluatorManager;
+    if (evaluatorManager !== undefined) {
+        const size = 12;
+        for (let idx = 0; idx < accounts.evaluators.length; idx += size) {
+            await (
+                await evaluatorManager
+                    .connect(accounts.evaluator_manager_contract_owner)
+                    .addMembers(accounts.evaluators.slice(idx, idx + size).map((m) => m.address))
+            ).wait();
+        }
+    }
+}
+
 async function depositCommonsBudget(accounts: IAccount, deployment: Deployments) {
     console.log(`Deposit CommonsBudget...`);
     const contract = deployment.getContract("IssuedContract") as ParticipantManager;
@@ -476,6 +541,7 @@ async function main() {
     deployments.addDeployer(deployBudgetManager);
     deployments.addDeployer(deployParamStorage);
     deployments.addDeployer(deployParticipantStorage);
+    deployments.addDeployer(deployEvaluatorStorage);
     deployments.addDeployer(deployProposalStorage);
     deployments.addDeployer(deployAssessmentStorage);
     deployments.addDeployer(deployVoteStorage);
@@ -484,8 +550,10 @@ async function main() {
     deployments.addDeployer(deployVoteController);
     deployments.addDeployer(deployParticipantManager);
     deployments.addDeployer(deployExecutionManager);
+    deployments.addDeployer(deployEvaluatorManager);
 
     deployments.addDeployer(addParticipant);
+    deployments.addDeployer(addEvaluator);
     deployments.addDeployer(depositCommonsBudget);
 
     await deployments.loadContractInfo();

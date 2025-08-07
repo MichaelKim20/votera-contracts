@@ -11,8 +11,7 @@ import { ethers } from "hardhat";
 
 export class ContractManager {
     public static KEY_IDX_DEPLOY = 0;
-    public static KEY_IDX_CBC_OWNER = 1;
-    public static KEY_IDX_PMC_OWNER = 2;
+    public static KEY_IDX_PMC_OWNER = 1;
 
     private readonly config: Config;
 
