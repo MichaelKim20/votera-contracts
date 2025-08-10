@@ -1,0 +1,12 @@
+node_modules
+test
+.git
+.idea
+.gitignore
+.prettierignore
+.prettierrc
+docker-build.sh
+docker-buildx.sh
+Dockerfile
+LICENSE
+README.md
