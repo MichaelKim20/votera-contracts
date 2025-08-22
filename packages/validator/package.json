@@ -89,7 +89,7 @@
         "typechain": "^8.1.0",
         "typescript": "^4.5.5",
         "urijs": "^1.19.7",
-        "votera-contracts": "1.4.0",
+        "votera-contracts": "1.5.0",
         "winston": "^3.3.3",
         "yaml-env-defaults": "^1.1.3"
     }
