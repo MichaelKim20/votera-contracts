@@ -92,6 +92,7 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
         // 2. 제안 상태 및 기간 검증
         IProposalStorage.ProposalData memory proposalData = getProposalStorage().getProposal(proposalId);
         require(proposalData.period == IProposalStorage.ProposalPeriod.ASSESSMENT, "1158");
+        require(proposalData.assessmentResult == IProposalStorage.AssessmentResult.NONE, "1160");
 
         // 3. 투표자 자격 검증
         require(getEvaluatorStorage().isEvaluator(proposalId, evaluator), "1153");
