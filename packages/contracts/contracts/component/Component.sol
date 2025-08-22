@@ -81,12 +81,12 @@ abstract contract Component is IComponent {
     }
 
     modifier whenNotPaused() {
-        require(!addressStorage.paused(), "1181");
+        require(!addressStorage.paused(), "1341");
         _;
     }
 
     modifier whenPaused() {
-        require(addressStorage.paused(), "1182");
+        require(addressStorage.paused(), "1342");
         _;
     }
 

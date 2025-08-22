@@ -91,15 +91,15 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
     }
 
     function _authorizeUpgrade(address newImplementation) internal virtual override {
-        require(_msgSender() == owner(), "1128");
-        require(newImplementation != address(0), "1129");
+        require(_msgSender() == owner(), "1209");
+        require(newImplementation != address(0), "1210");
     }
 
     modifier onlyExecutable() {
         address budgetManager = addressStorage.getAddress(VoteraConst.BUDGET_MANAGER_ID());
         address paramStorage = addressStorage.getAddress(VoteraConst.PARAM_STORAGE_ID());
 
-        require(budgetManager != address(0) && paramStorage != address(0), "1122");
+        require(budgetManager != address(0) && paramStorage != address(0), "1203");
         require(msg.sender == budgetManager || msg.sender == paramStorage, "1071");
         _;
     }
@@ -115,15 +115,15 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
     /// @param data 제안 생성 정보
     function createProposal(ProposalCreateData calldata data) external override onlyReceptionController {
         require(data.proposalId != bytes32(0x0), "1103");
-        require(data.proposer != address(0x0), "1110");
+        require(data.proposer != address(0x0), "1151");
         require(_proposals[data.proposalId].proposalId == bytes32(0x00), "1104");
-        require(data.proposalType == ProposalType.FUND || data.proposalType == ProposalType.SYSTEM, "1111");
+        require(data.proposalType == ProposalType.FUND || data.proposalType == ProposalType.SYSTEM, "1152");
         if (data.proposalType == ProposalType.FUND)
-            require(data.assessmentPeriod >= minAssessmentDays && data.assessmentPeriod <= maxAssessmentDays, "1117");
-        require(data.votePeriod >= minVoteDays && data.votePeriod <= maxVoteDays, "1118");
-        require(bytes(data.title).length > 0 && bytes(data.title).length <= VoteraConst.MAX_TITLE_LENGTH, "1119");
-        require(bytes(data.description).length <= VoteraConst.MAX_DESCRIPTION_LENGTH, "1120");
-        require(data.params.length <= VoteraConst.MAX_PARAMS_LENGTH, "1121");
+            require(data.assessmentPeriod >= minAssessmentDays && data.assessmentPeriod <= maxAssessmentDays, "1158");
+        require(data.votePeriod >= minVoteDays && data.votePeriod <= maxVoteDays, "1159");
+        require(bytes(data.title).length > 0 && bytes(data.title).length <= VoteraConst.MAX_TITLE_LENGTH, "1211");
+        require(bytes(data.description).length <= VoteraConst.MAX_DESCRIPTION_LENGTH, "1201");
+        require(data.params.length <= VoteraConst.MAX_PARAMS_LENGTH, "1202");
 
         ProposalData storage proposal = _proposals[data.proposalId];
         // 초기 상태 설정
@@ -389,9 +389,9 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
         ProposalData storage proposal = _proposals[proposalId];
 
         // 상태 전이 유효성 검증
-        require(_isValidProposalStateTransition(proposal.states, states), "1162");
-        require(_isValidProposalPeriodTransition(proposal.period, period), "1160");
-        require(_isValidExecutionStateTransition(proposal.executionStates, executionStates), "1161");
+        require(_isValidProposalStateTransition(proposal.states, states), "1323");
+        require(_isValidProposalPeriodTransition(proposal.period, period), "1321");
+        require(_isValidExecutionStateTransition(proposal.executionStates, executionStates), "1322");
 
         // 모든 상태 변경을 하나의 원자적 작업으로 처리
         bool hasChanges = false;
@@ -515,7 +515,7 @@ contract ProposalStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, 
     /// @param proposalId 제안아이디
     function revertExecutionStates(bytes32 proposalId) external override onlyExecutionManager {
         require(_proposals[proposalId].proposalId == proposalId, "1101");
-        require(_proposals[proposalId].executionStates == IProposalStorage.ExecutionStates.IN_PROCESS, "1124");
+        require(_proposals[proposalId].executionStates == IProposalStorage.ExecutionStates.IN_PROCESS, "1205");
 
         // 실행 상태를 NONE 으로 되돌림
         _proposals[proposalId].executionStates = IProposalStorage.ExecutionStates.NONE;

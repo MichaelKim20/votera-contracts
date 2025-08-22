@@ -41,8 +41,8 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
     }
 
     function _authorizeUpgrade(address newImplementation) internal virtual override {
-        require(_msgSender() == owner(), "1128");
-        require(newImplementation != address(0), "1129");
+        require(_msgSender() == owner(), "1209");
+        require(newImplementation != address(0), "1210");
     }
 
     /// @notice 사용가능한 제안아이디인지 확인해 준다
@@ -91,14 +91,14 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
 
         // 2. 제안 상태 및 기간 검증
         IProposalStorage.ProposalData memory proposalData = getProposalStorage().getProposal(proposalId);
-        require(proposalData.period == IProposalStorage.ProposalPeriod.ASSESSMENT, "1120");
+        require(proposalData.period == IProposalStorage.ProposalPeriod.ASSESSMENT, "1158");
 
         // 3. 투표자 자격 검증
-        require(getEvaluatorStorage().isEvaluator(proposalId, evaluator), "1112");
+        require(getEvaluatorStorage().isEvaluator(proposalId, evaluator), "1153");
 
         // 4. 점수 범위 검증
         for (uint256 idx = 0; idx < items.length; idx++) {
-            require(items[idx] <= 10, "1115");
+            require(items[idx] <= 10, "1156");
         }
 
         // 상태 변경 로직
@@ -143,7 +143,7 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
         uint256 endIndex,
         SortType sortType
     ) external view override returns (ScoreData[] memory) {
-        require(endIndex >= startIndex && endIndex - startIndex <= VoteraConst.MAX_PAGE_SIZE, "1122");
+        require(endIndex >= startIndex && endIndex - startIndex <= VoteraConst.MAX_PAGE_SIZE, "1203");
         require(_assessments[proposalId].proposalId == proposalId, "1101");
 
         // storage 값을 한 번만 읽도록 수정
@@ -184,9 +184,9 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
         require(
             getParticipantStorage().isVoter(proposalId, writer) ||
                 getEvaluatorStorage().isEvaluator(proposalId, writer),
-            "1113"
+            "1154"
         );
-        require(bytes(message).length > 0 && bytes(message).length <= VoteraConst.MAX_COMMENT_LENGTH, "1119");
+        require(bytes(message).length > 0 && bytes(message).length <= VoteraConst.MAX_COMMENT_LENGTH, "1211");
 
         CommentData storage comment = _assessments[proposalId].comments.push();
         comment.writer = writer;
@@ -207,7 +207,7 @@ contract AssessmentStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable
         uint256 endIndex,
         SortType sortType
     ) external view override returns (CommentData[] memory) {
-        require(endIndex >= startIndex && endIndex - startIndex <= VoteraConst.MAX_PAGE_SIZE, "1122");
+        require(endIndex >= startIndex && endIndex - startIndex <= VoteraConst.MAX_PAGE_SIZE, "1203");
         require(_assessments[proposalId].proposalId == proposalId, "1101");
 
         // storage 값을 한 번만 읽도록 수정

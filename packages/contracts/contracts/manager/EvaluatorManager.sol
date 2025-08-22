@@ -32,8 +32,8 @@ contract EvaluatorManager is Initializable, OwnableUpgradeable, UUPSUpgradeable,
     }
 
     function _authorizeUpgrade(address newImplementation) internal virtual override {
-        require(_msgSender() == owner(), "1128");
-        require(newImplementation != address(0), "1129");
+        require(_msgSender() == owner(), "1209");
+        require(newImplementation != address(0), "1210");
     }
 
     /// @notice 사전평가 구성원인지 체크한다
@@ -51,7 +51,7 @@ contract EvaluatorManager is Initializable, OwnableUpgradeable, UUPSUpgradeable,
     /// @notice 새로운 사전평가 구성원들을 추가한다
     /// @param items 사전평가 구성원들의 지갑주소로 구성된 배열
     function addMembers(address[] calldata items) external override onlyOwner whenNotPaused {
-        require(items.length > 0, "1111");
+        require(items.length > 0, "1152");
         for (uint i = 0; i < items.length; i++) {
             require(items[i] != address(0), "1001");
         }

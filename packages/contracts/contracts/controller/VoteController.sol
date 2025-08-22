@@ -31,8 +31,8 @@ contract VoteController is Initializable, OwnableUpgradeable, UUPSUpgradeable, C
     }
 
     function _authorizeUpgrade(address newImplementation) internal virtual override {
-        require(_msgSender() == owner(), "1128");
-        require(newImplementation != address(0), "1129");
+        require(_msgSender() == owner(), "1209");
+        require(newImplementation != address(0), "1210");
     }
 
     /// @notice 투표에 대한 결과를 제공한다.

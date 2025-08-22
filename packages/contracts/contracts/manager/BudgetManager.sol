@@ -43,8 +43,8 @@ contract BudgetManager is Initializable, OwnableUpgradeable, UUPSUpgradeable, Co
     }
 
     function _authorizeUpgrade(address newImplementation) internal virtual override {
-        require(_msgSender() == owner(), "1128");
-        require(newImplementation != address(0), "1129");
+        require(_msgSender() == owner(), "1209");
+        require(newImplementation != address(0), "1210");
     }
 
     /// @notice 승인된 제안의 요청한 펀딩자금을 인출한다.
@@ -54,11 +54,11 @@ contract BudgetManager is Initializable, OwnableUpgradeable, UUPSUpgradeable, Co
     function withdraw(bytes32 proposalId, address proposer) external override onlyExecutionManager whenNotPaused {
         // 1. Checks
         IProposalStorage.ProposalData memory proposal = getProposalStorage().getProposal(proposalId);
-        require(proposal.states == IProposalStorage.ProposalStates.OPENED, "1124");
+        require(proposal.states == IProposalStorage.ProposalStates.OPENED, "1205");
         require(proposal.proposalType == IProposalStorage.ProposalType.FUND, "1106");
         require(proposal.period == IProposalStorage.ProposalPeriod.EXECUTION, "1107");
         require(proposal.executionStates == IProposalStorage.ExecutionStates.NONE, "1108");
-        require(proposal.proposer == proposer, "1110");
+        require(proposal.proposer == proposer, "1151");
 
         uint256 amount = proposal.fundAmount;
         if (address(this).balance < amount) {

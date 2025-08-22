@@ -53,7 +53,7 @@ contract ParamStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Com
     }
 
     function _authorizeUpgrade(address newImplementation) internal virtual override {
-        require(_msgSender() == owner(), "1128");
+        require(_msgSender() == owner(), "1209");
     }
 
     /// @notice 사업제안의 생성 수수료를 리턴한다
@@ -108,17 +108,17 @@ contract ParamStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Com
                 proposal.systemType == IProposalStorage.SystemProposalType.PARAMETER &&
                 proposal.period == IProposalStorage.ProposalPeriod.EXECUTION &&
                 proposal.executionStates == IProposalStorage.ExecutionStates.IN_PROCESS,
-            "1124"
+            "1205"
         );
 
         IProposalStorage.SystemProposalParam[] memory proposalParams = proposal.params;
         uint256 paramsLength = proposalParams.length;
-        require(paramsLength > 0, "1123");
+        require(paramsLength > 0, "1204");
 
         // 반복문에서 상태변경 전에 유효성 검사 수행
         for (uint256 idx = 0; idx < paramsLength; idx++) {
-            require(bytes(proposalParams[idx].name).length > 0, "1122");
-            require(proposalParams[idx].multiple > 0, "1125");
+            require(bytes(proposalParams[idx].name).length > 0, "1203");
+            require(proposalParams[idx].multiple > 0, "1206");
         }
 
         // 검증이 완료된 후에 상태 변경 수행
@@ -131,8 +131,8 @@ contract ParamStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Com
     }
 
     function _setParam(string memory name, uint256 value, uint256 multiple) internal {
-        require(bytes(name).length > 0, "1122");
-        require(multiple > 0, "1125");
+        require(bytes(name).length > 0, "1203");
+        require(multiple > 0, "1206");
 
         // 이전 값 저장
         uint256 oldValue = _paramValues[name].value;

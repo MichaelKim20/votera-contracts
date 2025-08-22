@@ -255,7 +255,7 @@ describe("Test for VoteController", () => {
 
         await expect(
             voteController.connect(deployments.accounts.voters[0]).postBallot(proposalCreateData[0].proposalId, 0)
-        ).to.be.revertedWith("1181");
+        ).to.be.revertedWith("1341");
 
         // Read operations should still work when paused
         await expect(voteController.getBallot(proposalCreateData[0].proposalId, deployments.accounts.voters[0].address))

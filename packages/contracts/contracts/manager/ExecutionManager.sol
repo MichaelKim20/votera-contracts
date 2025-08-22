@@ -31,8 +31,8 @@ contract ExecutionManager is Initializable, OwnableUpgradeable, UUPSUpgradeable,
     }
 
     function _authorizeUpgrade(address newImplementation) internal virtual override {
-        require(_msgSender() == owner(), "1128");
-        require(newImplementation != address(0), "1129");
+        require(_msgSender() == owner(), "1209");
+        require(newImplementation != address(0), "1210");
     }
 
     /// @notice 제안의 유형을 제공한다
@@ -94,12 +94,12 @@ contract ExecutionManager is Initializable, OwnableUpgradeable, UUPSUpgradeable,
     /// @param proposalId 제안아이디
     function execute(bytes32 proposalId) external override whenNotPaused {
         IProposalStorage.ProposalData memory proposal = getProposalStorage().getProposal(proposalId);
-        require(proposal.states == IProposalStorage.ProposalStates.OPENED, "1124");
-        require(proposal.period == IProposalStorage.ProposalPeriod.EXECUTION, "1160");
+        require(proposal.states == IProposalStorage.ProposalStates.OPENED, "1205");
+        require(proposal.period == IProposalStorage.ProposalPeriod.EXECUTION, "1321");
         require(
             proposal.executionStates == IProposalStorage.ExecutionStates.NONE ||
                 proposal.executionStates == IProposalStorage.ExecutionStates.IN_PROCESS,
-            "1161"
+            "1322"
         );
 
         if (proposal.proposalType == IProposalStorage.ProposalType.FUND) {

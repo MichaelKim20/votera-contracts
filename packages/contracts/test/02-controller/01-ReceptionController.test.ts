@@ -111,7 +111,7 @@ describe("Test for ReceptionController - Business proposal ", () => {
             receptionController
                 .connect(deployments.accounts.voters[0])
                 .createProposal(proposalCreateData[0], { value: fee })
-        ).to.be.revertedWith("1150");
+        ).to.be.revertedWith("1301");
     });
 
     it("createProposal", async () => {
@@ -203,7 +203,7 @@ describe("Test for ReceptionController - Business proposal ", () => {
             receptionController
                 .connect(deployments.accounts.voters[0])
                 .createProposal(proposalCreateData[0], { value: fee })
-        ).to.be.revertedWith("1181"); // System paused
+        ).to.be.revertedWith("1341"); // System paused
 
         // Unpause for other tests
         await addressStorage.connect(deployments.accounts.deployer).unpause();
@@ -300,7 +300,7 @@ describe("Test for ReceptionController - System proposal ", () => {
             receptionController
                 .connect(deployments.accounts.voters[0])
                 .createProposal(proposalCreateData[0], { value: fee })
-        ).to.be.revertedWith("1150");
+        ).to.be.revertedWith("1301");
     });
 
     it("createProposal", async () => {
@@ -393,7 +393,7 @@ describe("Test for ReceptionController - System proposal ", () => {
             receptionController
                 .connect(deployments.accounts.voters[0])
                 .createProposal(proposalCreateData[0], { value: fee })
-        ).to.be.revertedWith("1181"); // System paused
+        ).to.be.revertedWith("1341"); // System paused
 
         // Unpause for other tests
         await addressStorage.connect(deployments.accounts.deployer).unpause();

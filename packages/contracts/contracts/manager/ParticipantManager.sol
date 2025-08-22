@@ -32,8 +32,8 @@ contract ParticipantManager is Initializable, OwnableUpgradeable, UUPSUpgradeabl
     }
 
     function _authorizeUpgrade(address newImplementation) internal virtual override {
-        require(_msgSender() == owner(), "1128");
-        require(newImplementation != address(0), "1129");
+        require(_msgSender() == owner(), "1209");
+        require(newImplementation != address(0), "1210");
     }
 
     /// @notice 유권자의 지갑주소를 제공한다.
@@ -47,10 +47,10 @@ contract ParticipantManager is Initializable, OwnableUpgradeable, UUPSUpgradeabl
     function addParticipants(
         IParticipantStorage.ParticipantData[] calldata items
     ) external override onlyOwner whenNotPaused {
-        require(items.length > 0, "1111");
+        require(items.length > 0, "1152");
         for (uint i = 0; i < items.length; i++) {
             require(items[i].voter != address(0), "1001");
-            require(items[i].validatorKey.length > 0, "1113");
+            require(items[i].validatorKey.length > 0, "1154");
         }
         getParticipantStorage().addParticipants(items);
     }

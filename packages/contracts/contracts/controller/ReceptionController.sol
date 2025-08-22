@@ -33,8 +33,8 @@ contract ReceptionController is Initializable, OwnableUpgradeable, UUPSUpgradeab
     }
 
     function _authorizeUpgrade(address newImplementation) internal virtual override {
-        require(_msgSender() == owner(), "1128");
-        require(newImplementation != address(0), "1129");
+        require(_msgSender() == owner(), "1209");
+        require(newImplementation != address(0), "1210");
     }
 
     /// @notice 사용가능한 제안아이디인지 확인해 준다
@@ -54,8 +54,8 @@ contract ReceptionController is Initializable, OwnableUpgradeable, UUPSUpgradeab
             IParamStorage.ParamValue memory value = getParamStorage().getFundProposalFee();
             appropriateFee = (data.fundAmount * value.value) / value.multiple;
         }
-        require(msg.value >= appropriateFee, "1150");
-        require(getParticipantStorage().isParticipant(msg.sender), "1121");
+        require(msg.value >= appropriateFee, "1301");
+        require(getParticipantStorage().isParticipant(msg.sender), "1202");
         payable(address(getIssuedContract())).transfer(msg.value);
         IProposalStorage.ProposalCreateData memory createData;
         createData.proposalType = data.proposalType;

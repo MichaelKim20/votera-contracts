@@ -50,8 +50,8 @@ contract ParticipantStorage is Initializable, OwnableUpgradeable, UUPSUpgradeabl
     }
 
     function _authorizeUpgrade(address newImplementation) internal virtual override {
-        require(_msgSender() == owner(), "1128");
-        require(newImplementation != address(0), "1129");
+        require(_msgSender() == owner(), "1209");
+        require(newImplementation != address(0), "1210");
     }
 
     function voterOf(bytes calldata validatorKey) external view override returns (address) {
@@ -81,7 +81,7 @@ contract ParticipantStorage is Initializable, OwnableUpgradeable, UUPSUpgradeabl
     /// @notice 새로운 유권자들을 추가한다
     /// @param items 유권자들의 지갑주소로 구성된 배열
     function addParticipants(ParticipantData[] calldata items) external override onlyParticipantManager {
-        require(items.length <= VoteraConst.MAX_PARTICIPANTS, "1133");
+        require(items.length <= VoteraConst.MAX_PARTICIPANTS, "1251");
         for (uint256 idx = 0; idx < items.length; idx++) {
             if (items[idx].voter != address(0x0)) _addParticipant(items[idx]);
         }
@@ -96,10 +96,10 @@ contract ParticipantStorage is Initializable, OwnableUpgradeable, UUPSUpgradeabl
 
     function _addParticipant(ParticipantData calldata item) internal {
         uint256 idx = _indexes[item.voter];
-        require(idx >= _participants.length || _participants[idx].voter != item.voter, "1126");
+        require(idx >= _participants.length || _participants[idx].voter != item.voter, "1207");
 
-        require(item.validatorKey.length > 0, "1134");
-        require(item.validatorKey.length <= 100, "1135");
+        require(item.validatorKey.length > 0, "1252");
+        require(item.validatorKey.length <= 100, "1253");
 
         _participants.push(item);
         _indexes[item.voter] = _participants.length - 1;
@@ -126,7 +126,7 @@ contract ParticipantStorage is Initializable, OwnableUpgradeable, UUPSUpgradeabl
 
     function _removeParticipant(address item) internal {
         uint256 idx = _indexes[item];
-        require(idx < _participants.length && _participants[idx].voter == item, "1127");
+        require(idx < _participants.length && _participants[idx].voter == item, "1208");
 
         uint256 lastIdx = _participants.length - 1;
         ParticipantData memory lastParticipant = _participants[lastIdx];

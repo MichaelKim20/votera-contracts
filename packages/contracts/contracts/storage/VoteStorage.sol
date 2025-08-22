@@ -36,8 +36,8 @@ contract VoteStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Comp
     }
 
     function _authorizeUpgrade(address newImplementation) internal virtual override {
-        require(_msgSender() == owner(), "1128");
-        require(newImplementation != address(0), "1129");
+        require(_msgSender() == owner(), "1209");
+        require(newImplementation != address(0), "1210");
     }
 
     /// @notice 사용가능한 제안아이디인지 확인해 준다
@@ -79,12 +79,12 @@ contract VoteStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable, Comp
         // 1. 유효성 검증 단계
         require(voter != address(0x0), "1105");
         require(_votes[proposalId].proposalId == proposalId, "1101");
-        require(uint256(choice) <= 2, "1116");
+        require(uint256(choice) <= 2, "1157");
 
         // 외부 컨트랙트 상태 검증
-        require(getParticipantStorage().isVoter(proposalId, voter), "1112");
+        require(getParticipantStorage().isVoter(proposalId, voter), "1153");
         IProposalStorage.ProposalData memory proposalData = getProposalStorage().getProposal(proposalId);
-        require(proposalData.period == IProposalStorage.ProposalPeriod.VOTE, "1118");
+        require(proposalData.period == IProposalStorage.ProposalPeriod.VOTE, "1159");
 
         // 2. 상태 변경 단계
         BallotData storage ballot = _votes[proposalId].ballots[voter];

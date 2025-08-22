@@ -50,8 +50,8 @@ contract EvaluatorStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable,
     }
 
     function _authorizeUpgrade(address newImplementation) internal virtual override {
-        require(_msgSender() == owner(), "1128");
-        require(newImplementation != address(0), "1129");
+        require(_msgSender() == owner(), "1209");
+        require(newImplementation != address(0), "1210");
     }
 
     /// @notice 사전평가 구성원인지 체크한다
@@ -75,7 +75,7 @@ contract EvaluatorStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable,
     /// @notice 새로운 사전평가 구성원들을 추가한다
     /// @param items 사전평가 구성원들의 지갑주소로 구성된 배열
     function addMembers(address[] calldata items) external override onlyEvaluatorManager {
-        require(items.length <= VoteraConst.MAX_ITEMS, "1133");
+        require(items.length <= VoteraConst.MAX_ITEMS, "1251");
         for (uint256 idx = 0; idx < items.length; idx++) {
             if (items[idx] != address(0x0)) _addMember(items[idx]);
         }
@@ -90,7 +90,7 @@ contract EvaluatorStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable,
 
     function _addMember(address item) internal {
         uint256 idx = _indexes[item];
-        require(idx >= _members.length || _members[idx] != item, "1126");
+        require(idx >= _members.length || _members[idx] != item, "1207");
 
         _members.push(item);
         _indexes[item] = _members.length - 1;
@@ -115,7 +115,7 @@ contract EvaluatorStorage is Initializable, OwnableUpgradeable, UUPSUpgradeable,
 
     function _removeMember(address item) internal {
         uint256 idx = _indexes[item];
-        require(idx < _members.length && _members[idx] == item, "1127");
+        require(idx < _members.length && _members[idx] == item, "1208");
 
         uint256 lastIdx = _members.length - 1;
         address lastMember = _members[lastIdx];

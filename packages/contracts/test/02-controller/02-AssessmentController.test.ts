@@ -271,13 +271,13 @@ describe("Test for AssessmentController", () => {
             assessmentController
                 .connect(deployments.accounts.voters[0])
                 .postScore(proposalCreateData.proposalId, [5, 5, 5, 5, 5])
-        ).to.be.revertedWith("1181");
+        ).to.be.revertedWith("1341");
 
         await expect(
             assessmentController
                 .connect(deployments.accounts.voters[0])
                 .postComment(proposalCreateData.proposalId, "Test comment")
-        ).to.be.revertedWith("1181");
+        ).to.be.revertedWith("1341");
 
         await addressStorage.connect(deployments.accounts.deployer).unpause();
     });

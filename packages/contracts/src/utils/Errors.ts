@@ -9,7 +9,7 @@ export class ResponseMessage {
         ["1001", "Invalid address: Address cannot be null or zero address."],
         ["1002", "Transfer failed: BOA transfer operation failed."],
 
-        // Authorization & Access Control (1050-1099)
+        // Authorization & Access Control (1051-1100)
         ["1051", "Access denied: Caller must be Assessment Controller."],
         ["1052", "Access denied: Caller must be Reception Controller."],
         ["1053", "Access denied: Caller must be Vote Controller."],
@@ -19,7 +19,7 @@ export class ResponseMessage {
         ["1066", "Access denied: Caller must be Proposal Storage."],
         ["1071", "Access denied: Caller must be authorized for final execution."],
 
-        // Proposal Related (1100-1109)
+        // Proposal Related (1101-1150)
         ["1101", "Proposal not found: No data exists for the given proposal ID."],
         ["1102", "Invalid index or range: Index out of bounds or range exceeds limits."],
         ["1103", "Invalid proposal ID: Proposal ID cannot be null."],
@@ -30,46 +30,48 @@ export class ResponseMessage {
         ["1108", "Invalid execution state: Execution state must be NONE."],
         ["1109", "Invalid proposal fee: Insufficient fee amount provided."],
 
-        // Participant Related (1110-1119)
-        ["1110", "Invalid proposer: Address does not match the proposal creator."],
-        ["1111", "Empty participant list: Cannot add empty participant list."],
-        ["1112", "Invalid voter: Address is not a registered voter for this proposal."],
-        ["1113", "Invalid validator key: Validator key cannot be empty."],
-        ["1114", "Duplicate validator key: This validator key is already registered."],
-        ["1115", "Duplicate participant: This address is already registered."],
-        ["1116", "Invalid vote choice: Choice must be within valid range (0-2)."],
-        ["1117", "Invalid assessment period: Period must be within allowed range."],
-        ["1118", "Invalid vote period: Must be in VOTE period or within allowed range."],
-        ["1119", "Invalid title length: Title length exceeds maximum allowed."],
+        // Participant Related (1151-1200)
+        ["1151", "Invalid proposer: Address does not match the proposal creator."],
+        ["1152", "Empty participant list: Cannot add empty participant list."],
+        ["1153", "Invalid voter: Address is not a registered voter for this proposal."],
+        ["1154", "Invalid validator key: Validator key cannot be empty."],
+        ["1155", "Duplicate validator key: This validator key is already registered."],
+        ["1156", "Duplicate participant: This address is already registered."],
+        ["1157", "Invalid vote choice: Choice must be within valid range (0-2)."],
+        ["1158", "Invalid assessment period: Period must be within allowed range."],
+        ["1159", "Invalid vote period: Must be in vote period or within allowed range."],
+        ["1160", "Invalid assessment period: The assessment period is already over"],
+        ["1161", "Invalid vote period: The vote period is already over"],
 
-        // Process State (1120-1129)
-        ["1120", "Invalid description length: Description length exceeds maximum allowed."],
-        ["1121", "Invalid participant: Must be a registered participant."],
-        ["1122", "Invalid name: Name cannot be empty."],
-        ["1123", "Invalid params: Parameters array cannot be empty."],
-        ["1124", "Invalid state: Proposal state or execution state is not valid."],
-        ["1125", "Invalid multiple: Multiple must be greater than zero."],
-        ["1126", "Duplicate participant: Address already exists in the list."],
-        ["1127", "Participant not found: Address is not in the participant list."],
-        ["1128", "Unauthorized upgrade: Caller does not have upgrade privileges."],
-        ["1129", "Invalid implementation: New implementation address is invalid."],
+        // Process State (1201-1250)
+        ["1201", "Invalid description length: Description length exceeds maximum allowed."],
+        ["1202", "Invalid participant: Must be a registered participant."],
+        ["1203", "Invalid name: Name cannot be empty."],
+        ["1204", "Invalid params: Parameters array cannot be empty."],
+        ["1205", "Invalid state: Proposal state or execution state is not valid."],
+        ["1206", "Invalid multiple: Multiple must be greater than zero."],
+        ["1207", "Duplicate participant: Address already exists in the list."],
+        ["1208", "Participant not found: Address is not in the participant list."],
+        ["1209", "Unauthorized upgrade: Caller does not have upgrade privileges."],
+        ["1210", "Invalid implementation: New implementation address is invalid."],
+        ["1211", "Invalid title length: Title length exceeds maximum allowed."],
 
-        // Validation Related (1130-1139)
-        ["1133", "Maximum participants exceeded: Cannot add more participants."],
-        ["1134", "Invalid validator key: Key length must be greater than zero."],
-        ["1135", "Invalid validator key: Key length exceeds maximum allowed (100)."],
+        // Validation Related (1251-1300)
+        ["1251", "Maximum participants exceeded: Cannot add more participants."],
+        ["1252", "Invalid validator key: Key length must be greater than zero."],
+        ["1253", "Invalid validator key: Key length exceeds maximum allowed (100)."],
 
-        // Fee Related (1150-1159)
-        ["1150", "Insufficient fee: The provided fee amount is less than required."],
+        // Fee Related (1301-1320)
+        ["1301", "Insufficient fee: The provided fee amount is less than required."],
 
-        // Execution Related (1160-1169)
-        ["1160", "Invalid period transition: Cannot transition to the requested period."],
-        ["1161", "Invalid execution state: Cannot transition to the requested state."],
-        ["1162", "Invalid state transition: Cannot transition to the requested state."],
+        // Execution Related (1321-1169)
+        ["1321", "Invalid period transition: Cannot transition to the requested period."],
+        ["1322", "Invalid execution state: Cannot transition to the requested state."],
+        ["1323", "Invalid state transition: Cannot transition to the requested state."],
 
-        // System State (1180-1199)
-        ["1181", "System paused: Operations are temporarily suspended."],
-        ["1182", "System active: Operations are currently running."],
+        // System State (1341-1360)
+        ["1341", "System paused: Operations are temporarily suspended."],
+        ["1342", "System active: Operations are currently running."],
 
         // Component Related (2001-2020)
         ["2001", "Invalid IssuedContract address"],
