@@ -292,7 +292,7 @@ async function deployProposalStorage(accounts: IAccount, deployment: Deployments
             factory.connect(accounts.deployer),
             [
                 addressStorage.address,
-                { minAssessmentDays: 10, maxAssessmentDays: 14400, minVoteDays: 10, maxVoteDays: 14400, units: 60 },
+                { minAssessmentDays: 1, maxAssessmentDays: 100, minVoteDays: 1, maxVoteDays: 100, units: 60 },
             ],
             {
                 initializer: "initialize",
