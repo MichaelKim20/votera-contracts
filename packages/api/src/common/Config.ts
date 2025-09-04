@@ -114,33 +114,35 @@ export class LoggingConfig implements ILoggingConfig {
 }
 
 export class Storage implements IStorage {
-    public s3_region: string;
-    public s3_access_key: string;
-    public s3_secret_key: string;
-    public s3_bucket: string;
+    public items: IStorageItem[];
 
     constructor() {
         const defaults = Storage.defaultValue();
-        this.s3_region = defaults.s3_region;
-        this.s3_access_key = defaults.s3_access_key;
-        this.s3_secret_key = defaults.s3_secret_key;
-        this.s3_bucket = defaults.s3_bucket;
+        this.items = defaults.items;
     }
 
     public static defaultValue(): IStorage {
         return {
-            s3_region: "",
-            s3_access_key: "",
-            s3_secret_key: "",
-            s3_bucket: "",
-        };
+            items: [
+                {
+                    network: "devnet",
+                    s3_region: "",
+                    s3_access_key: "",
+                    s3_secret_key: "",
+                    s3_bucket: "",
+                },
+            ],
+        } as unknown as IStorage;
     }
 
     public readFromObject(config: IStorage) {
-        if (config.s3_region !== undefined) this.s3_region = config.s3_region;
-        if (config.s3_access_key !== undefined) this.s3_access_key = config.s3_access_key;
-        if (config.s3_secret_key !== undefined) this.s3_secret_key = config.s3_secret_key;
-        if (config.s3_bucket !== undefined) this.s3_bucket = config.s3_bucket;
+        this.items = [];
+        if (config === undefined) return;
+        if (config.items !== undefined) this.items = config.items;
+    }
+
+    public getStorage(network: string): IStorageItem | undefined {
+        return this.items.find((m) => m.network === network);
     }
 }
 
@@ -153,11 +155,17 @@ export interface ILoggingConfig {
     level: string;
 }
 
-export interface IStorage {
+export interface IStorageItem {
+    network: string;
     s3_region: string;
     s3_access_key: string;
     s3_secret_key: string;
     s3_bucket: string;
+}
+
+export interface IStorage {
+    items: IStorageItem[];
+    getStorage(network: string): IStorageItem | undefined;
 }
 
 export interface IConfig {

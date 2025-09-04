@@ -3,6 +3,7 @@ import { WebService } from "../service/WebService";
 import { ResponseMessage } from "../utils/Errors";
 
 import express from "express";
+import { param } from "express-validator";
 
 // @ts-ignore
 import multer from "multer";
@@ -30,8 +31,14 @@ export class DefaultRouter {
         const upload = multer({
             dest: "uploads/",
         });
+
         this.app.get("/", [], this.getHealthStatus.bind(this));
-        this.app.post("/upload", upload.single("proposal"), [], this.uploadProposal.bind(this));
+        this.app.post(
+            "/upload/:network",
+            upload.single("proposal"),
+            [param("network").exists().trim().toLowerCase().isIn(["mainnet", "testnet", "devnet"])],
+            this.uploadProposal.bind(this)
+        );
     }
 
     private async getHealthStatus(req: express.Request, res: express.Response) {
@@ -50,6 +57,7 @@ export class DefaultRouter {
         if (req.file === undefined) {
             return res.status(200).json(ResponseMessage.getErrorMessage("2001"));
         }
+        const network = req.params.network;
         const original = req.file.originalname.split(".");
         const filename = original.slice(0, 1).join("");
         const ext = original.filter(Boolean).slice(1).join(".").toLowerCase();
@@ -68,8 +76,8 @@ export class DefaultRouter {
             const nonceBuffer = ContractUtils.nonceBuffer(nonce);
             hash = ContractUtils.getHash(contentsBuffer, nonceBuffer);
             filename_storage = `${hash}.${ext}`.toLowerCase();
-            if (!(await this.s3manager.exists(filename_storage))) {
-                await this.s3manager.add(Buffer.concat([contentsBuffer, nonceBuffer]), filename_storage);
+            if (!(await this.s3manager.exists(network, filename_storage))) {
+                await this.s3manager.add(network, Buffer.concat([contentsBuffer, nonceBuffer]), filename_storage);
                 break;
             }
             nonce++;

@@ -15,7 +15,9 @@ logging:
   level: http
 
 storage:
-  s3_region: "${S3_REGION}"
-  s3_access_key: "${S3_ACCESS_KEY}"
-  s3_secret_key: "${S3_SECRET_KEY}"
-  s3_bucket: "${S3_BUCKET}"
+  items:
+    - network: "devnet"
+      s3_region: "${S3_REGION}"
+      s3_access_key: "${S3_ACCESS_KEY}"
+      s3_secret_key: "${S3_SECRET_KEY}"
+      s3_bucket: "${S3_BUCKET}"
