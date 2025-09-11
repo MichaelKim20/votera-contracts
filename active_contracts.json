@@ -1,7 +1,7 @@
 {
   "mainnet": {
     "AddressStorage": "0xE67dfD5cb1C33f9ceaC9184B8A2d232cDdce0F09",
-    "IssuedContract": "0x9FE03824C27df0a997Fcf5e4De2727D016bc5b7b",
+    "IssuedContract": "0x71D208bfd49375285301343C719e1EA087c87b43",
     "BudgetManager": "0x532181F6d7a75c21F08146a242278e5b75648847",
     "ParamStorage": "0x1889f9fe1D044225460185B50F5e50BdD4Df5d9f",
     "ParticipantStorage": "0x61291779733BBc5101a3200c8F735ca61ba24aA9",
