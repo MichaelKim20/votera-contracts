@@ -108,19 +108,21 @@ export class WatchScheduler extends Scheduler {
             const changed = this._storage.createChangedValidators(votes);
             logger.info(`added: ${changed.added.length}; removed: ${changed.removed.length}`);
             if (changed.added.length > 0) {
-                const size = 24;
+                const size = 12;
                 for (let idx = 0; idx < changed.added.length; idx += size) {
-                    await this.contractManager.participantManager
+                    const tx = await this.contractManager.participantManager
                         .connect(wallet)
                         .addParticipants(changed.added.slice(idx, idx + size));
+                    await tx.wait();
                 }
             }
             if (changed.removed.length > 0) {
-                const size = 24;
+                const size = 12;
                 for (let idx = 0; idx < changed.removed.length; idx += size) {
-                    await this.contractManager.participantManager
+                    const tx = await this.contractManager.participantManager
                         .connect(wallet)
                         .removeParticipants(changed.removed.slice(idx, idx + size).map((m) => m.voter));
+                    await tx.wait();
                 }
             }
 
