@@ -42,6 +42,7 @@ export class ResponseMessage {
         ["1159", "Invalid vote period: Must be in vote period or within allowed range."],
         ["1160", "Invalid assessment period: The assessment period is already over"],
         ["1161", "Invalid vote period: The vote period is already over"],
+        ["1170", "The voter registration period for the proposal has expired"],
 
         // Process State (1201-1250)
         ["1201", "Invalid description length: Description length exceeds maximum allowed."],

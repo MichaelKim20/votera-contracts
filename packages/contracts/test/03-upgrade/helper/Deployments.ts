@@ -2,6 +2,7 @@ import "@nomiclabs/hardhat-ethers";
 import "@nomiclabs/hardhat-waffle";
 import "@openzeppelin/hardhat-upgrades";
 import { HardhatAccount } from "../../../src/HardhatAccount";
+import { Amount, BOACoin } from "../../../src/utils/Amount";
 import {
     AddressStorage,
     AssessmentController,
@@ -14,8 +15,10 @@ import {
     ParamStorage,
     ParticipantManager,
     ParticipantStorage,
+    ParticipantStorageV2,
     ProposalStorage,
     ReceptionController,
+    ReceptionControllerV2,
     VoteController,
     VoteStorage,
 } from "../../../typechain-types";
@@ -23,8 +26,8 @@ import {
 import { BaseContract, Wallet } from "ethers";
 import { ethers, upgrades } from "hardhat";
 
+import { expect } from "chai";
 import * as fs from "fs";
-import { Amount, BOACoin } from "../../../src/utils/Amount";
 
 interface IDeployedContract {
     name: string;
@@ -72,7 +75,7 @@ export class Deployments {
             user09,
             user10,
         ] = raws;
-        const voters: any = JSON.parse(fs.readFileSync("./test/data/votes.json", "utf8"));
+        const voters: any = JSON.parse(fs.readFileSync("./test/data/votes_big.json", "utf8"));
         const evaluators: any = JSON.parse(fs.readFileSync("./test/data/evaluator.json", "utf8"));
         this.accounts = {
             deployer,
@@ -88,11 +91,17 @@ export class Deployments {
     }
 
     public addContract(name: string, address: string, contract: BaseContract) {
-        this.deployments.set(name, {
-            name,
-            address,
-            contract,
-        });
+        const value = this.deployments.get(name);
+        if (value === undefined) {
+            this.deployments.set(name, {
+                name,
+                address,
+                contract,
+            });
+        } else {
+            value.address = address;
+            value.contract = contract;
+        }
     }
 
     public getContract(name: string): BaseContract | undefined {
@@ -131,6 +140,8 @@ export class Deployments {
             deployEvaluatorManager,
             deployParticipantManager,
             deployExecutionManager,
+            upgradeParticipantStorage,
+            upgradeReceptionController,
         ];
         for (const elem of deployers) {
             try {
@@ -453,5 +464,39 @@ async function deployExecutionManager(accounts: IAccount, deployment: Deployment
 
         deployment.addContract(contractName, contract.address, contract);
         console.log(`Deployed ${contractName} to ${contract.address}`);
+    }
+}
+
+async function upgradeParticipantStorage(accounts: IAccount, deployment: Deployments) {
+    const contractName = "ParticipantStorage";
+    console.log(`Upgrade ${contractName}...`);
+
+    const participantStorage = deployment.getContract("ParticipantStorage") as ParticipantStorage;
+    if (participantStorage !== undefined) {
+        const factory = await ethers.getContractFactory("ParticipantStorageV2");
+        const upgraded = (await upgrades.upgradeProxy(participantStorage.address, factory)) as ParticipantStorageV2;
+        await upgraded.deployed();
+
+        expect(upgraded.address).to.equal(participantStorage.address);
+
+        deployment.addContract(contractName, upgraded.address, upgraded);
+        console.log(`Upgraded ${contractName} to ${upgraded.address}`);
+    }
+}
+
+async function upgradeReceptionController(accounts: IAccount, deployment: Deployments) {
+    const contractName = "ReceptionController";
+    console.log(`Upgrade ${contractName}...`);
+
+    const receptionController = deployment.getContract("ReceptionController") as ReceptionController;
+    if (receptionController !== undefined) {
+        const factory = await ethers.getContractFactory("ReceptionControllerV2");
+        const upgraded = (await upgrades.upgradeProxy(receptionController.address, factory)) as ReceptionControllerV2;
+        await upgraded.deployed();
+
+        expect(upgraded.address).to.equal(receptionController.address);
+
+        deployment.addContract(contractName, upgraded.address, upgraded);
+        console.log(`Upgraded ${contractName} to ${upgraded.address}`);
     }
 }

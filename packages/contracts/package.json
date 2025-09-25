@@ -29,7 +29,8 @@
         "test:controller:05-Assessment": "hardhat test test/02-controller/05-Assessment.test.ts",
         "test:controller:06-Vote": "hardhat test test/02-controller/06-Vote.test.ts",
         "test:controller:07-Vote-System-Param": "hardhat test test/02-controller/07-Vote-System-Param.test.ts",
-        "test:upgrade:01-ParticipantStorage": "hardhat test test/03-upgrade/01-ParticipantStorage.test.ts"
+        "test:upgrade:01-ParticipantStorage": "hardhat test test/03-upgrade/01-ParticipantStorage.test.ts",
+        "test:upgrade:01-ReceptionController": "hardhat test test/03-upgrade/01-ReceptionController.test.ts"
     },
     "repository": {
         "type": "git",

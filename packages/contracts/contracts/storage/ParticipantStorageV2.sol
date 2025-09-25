@@ -216,6 +216,16 @@ contract ParticipantStorageV2 is Initializable, OwnableUpgradeable, UUPSUpgradea
     ) external override onlyReceptionController {
         require(proposalId != bytes32(0x0), "1103");
 
+        address storageAddress = addressStorage.getAddress(VoteraConst.PROPOSAL_STORAGE_ID());
+        if (storageAddress != address(0)) {
+            IProposalStorage.ProposalData memory proposal = IProposalStorage(storageAddress).getProposal(proposalId);
+            if (proposal.beginAssess != 0) {
+                require(block.timestamp < proposal.beginAssess + 3600 * 10, "1170");
+            } else if (proposal.beginVote != 0) {
+                require(block.timestamp < proposal.beginVote + 3600 * 10, "1170");
+            }
+        }
+
         ParticipantPackage storage package = _participantPackages[proposalId];
         package.proposalId = proposalId;
         require(endIndex > startIndex, "1102");

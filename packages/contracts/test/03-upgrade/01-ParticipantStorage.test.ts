@@ -82,7 +82,7 @@ describe("UUPS Upgrade: ParticipantStorage -> ParticipantStorageV2", () => {
 
         // Existing data should persist
         const length = await upgraded.getLength();
-        expect(length.toNumber()).to.be.greaterThanOrEqual(3);
+        expect(length.toNumber()).to.be.equal(3);
 
         // createParticipant / createParticipantPart safety path (no revert on small range)
         const proposalId = ethers.utils.formatBytes32String("test-proposal");
@@ -93,6 +93,6 @@ describe("UUPS Upgrade: ParticipantStorage -> ParticipantStorageV2", () => {
 
         // Verify getVoterLength matches at least the part inserted
         const voterLen = await upgraded.getVoterLength(proposalId);
-        expect(voterLen.toNumber()).to.be.greaterThan(0);
+        expect(voterLen.toNumber()).to.be.equal(2);
     });
 });
