@@ -491,18 +491,22 @@ async function addParticipant(accounts: IAccount, deployment: Deployments) {
     const participantManager = deployment.getContract("ParticipantManager") as ParticipantManager;
     if (participantManager !== undefined) {
         const size = 12;
+        let page = 0;
+        const maxPage = Math.round(Math.ceil(accounts.validators.length / 12));
         for (let idx = 0; idx < accounts.validators.length; idx += size) {
+            console.log(`Adding participant validator ${page + 1}/${maxPage}...`);
             await (
                 await participantManager
                     .connect(accounts.participant_manager_contract_owner)
                     .addParticipants(accounts.validators.slice(idx, idx + size))
             ).wait();
+            page++;
         }
     }
 }
 
 async function addEvaluator(accounts: IAccount, deployment: Deployments) {
-    console.log(`Add Participant...`);
+    console.log(`Add Evaluator...`);
     const evaluatorManager = deployment.getContract("EvaluatorManager") as EvaluatorManager;
     if (evaluatorManager !== undefined) {
         const size = 12;
