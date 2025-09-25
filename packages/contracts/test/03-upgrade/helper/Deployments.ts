@@ -8,6 +8,7 @@ import {
     AssessmentController,
     AssessmentStorage,
     BudgetManager,
+    BudgetManagerV2,
     EvaluatorManager,
     EvaluatorStorage,
     ExecutionManager,
@@ -20,6 +21,7 @@ import {
     ReceptionController,
     ReceptionControllerV2,
     VoteController,
+    VoteControllerV2,
     VoteStorage,
 } from "../../../typechain-types";
 
@@ -142,6 +144,8 @@ export class Deployments {
             deployExecutionManager,
             upgradeParticipantStorage,
             upgradeReceptionController,
+            upgradeBudgetManager,
+            upgradeVoteController,
         ];
         for (const elem of deployers) {
             try {
@@ -495,6 +499,40 @@ async function upgradeReceptionController(accounts: IAccount, deployment: Deploy
         await upgraded.deployed();
 
         expect(upgraded.address).to.equal(receptionController.address);
+
+        deployment.addContract(contractName, upgraded.address, upgraded);
+        console.log(`Upgraded ${contractName} to ${upgraded.address}`);
+    }
+}
+
+async function upgradeBudgetManager(accounts: IAccount, deployment: Deployments) {
+    const contractName = "BudgetManager";
+    console.log(`Upgrade ${contractName}...`);
+
+    const budgetManager = deployment.getContract("BudgetManager") as BudgetManager;
+    if (budgetManager !== undefined) {
+        const factory = await ethers.getContractFactory("BudgetManagerV2");
+        const upgraded = (await upgrades.upgradeProxy(budgetManager.address, factory)) as BudgetManagerV2;
+        await upgraded.deployed();
+
+        expect(upgraded.address).to.equal(budgetManager.address);
+
+        deployment.addContract(contractName, upgraded.address, upgraded);
+        console.log(`Upgraded ${contractName} to ${upgraded.address}`);
+    }
+}
+
+async function upgradeVoteController(accounts: IAccount, deployment: Deployments) {
+    const contractName = "VoteController";
+    console.log(`Upgrade ${contractName}...`);
+
+    const voteController = deployment.getContract("VoteController") as VoteController;
+    if (voteController !== undefined) {
+        const factory = await ethers.getContractFactory("VoteControllerV2");
+        const upgraded = (await upgrades.upgradeProxy(voteController.address, factory)) as VoteControllerV2;
+        await upgraded.deployed();
+
+        expect(upgraded.address).to.equal(voteController.address);
 
         deployment.addContract(contractName, upgraded.address, upgraded);
         console.log(`Upgraded ${contractName} to ${upgraded.address}`);
