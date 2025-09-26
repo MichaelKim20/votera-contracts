@@ -162,7 +162,7 @@ const config = {
     solidity: {
         compilers: [
             {
-                version: "0.8.16",
+                version: "0.8.2",
                 settings: {
                     optimizer: {
                         enabled: true,

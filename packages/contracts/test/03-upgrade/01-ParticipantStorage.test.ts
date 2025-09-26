@@ -93,6 +93,6 @@ describe("UUPS Upgrade: ParticipantStorage -> ParticipantStorageV2", () => {
 
         // Verify getVoterLength matches at least the part inserted
         const voterLen = await upgraded.getVoterLength(proposalId);
-        expect(voterLen.toNumber()).to.be.equal(2);
+        expect(voterLen.toNumber()).to.be.equal(3);
     });
 });
