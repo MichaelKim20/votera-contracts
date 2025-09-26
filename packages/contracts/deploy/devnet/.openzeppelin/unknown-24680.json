@@ -1,0 +1,2461 @@
+{
+    "manifestVersion": "3.2",
+    "proxies": [
+        {
+            "address": "0xbb19B3f01BA67A9aF3132f4b9CbED75C1C120629",
+            "txHash": "0x077cbd6bddab25ef062dc59dc15e5d0e079b938d126f105c0d5bfad9b89c3a44",
+            "kind": "uups"
+        },
+        {
+            "address": "0x5557a592BB8f2137C5b8F4f031497f5c283EFC53",
+            "txHash": "0xbdf7662d64397cf29dba6d3924cab0c4f20da189cd0d80ff8a585a6fb86151e7",
+            "kind": "uups"
+        },
+        {
+            "address": "0xd9216Ca41DAb92f784aeCf4E08bF7A6a46B62f73",
+            "txHash": "0xb28a0d2b41ee066c61c55daae8e6d9c0f9744e077fd366587f7236767b646c53",
+            "kind": "uups"
+        },
+        {
+            "address": "0x5d4fED705Eb4419e13C1E4946CBe844b0Eb7e06D",
+            "txHash": "0x1e4916ccaeea08d364adcd0d7b00d30d094203966a98d7e2cf13eb7997a032fa",
+            "kind": "uups"
+        },
+        {
+            "address": "0xD00E7B3AC2CEEE793cF6eBe4a1FC2d33785ED3CB",
+            "txHash": "0x0584addc81eb65218bd51208a786f4ea435b537e5bdd052d70cf951b0f7be7d4",
+            "kind": "uups"
+        },
+        {
+            "address": "0x5c18B764f340cb6A25B40C5BBE9F5D4EE0A2972b",
+            "txHash": "0xdf3e44fbcb610fa914c70bbed6ab4dc65c343f4c666c9a6eb4c520aeebdad8d7",
+            "kind": "uups"
+        },
+        {
+            "address": "0xeaD64BfB43D9BDACe40035aE24642b7eaa67Dc71",
+            "txHash": "0xe582920f70fd23bb621034c069eefe16babe92a354ebf0d7bf1e27fe97d87669",
+            "kind": "uups"
+        },
+        {
+            "address": "0xE7819E0dfd25DC03C3b2d42106AE434fEc42e4A8",
+            "txHash": "0x64f678add549e414fa6ae5545241765f6ee5d1ac3b14a1a26d20a025b873b065",
+            "kind": "uups"
+        },
+        {
+            "address": "0xD3Bb4e011d6D5CFf71Cd6410B6B094556E326Dc9",
+            "txHash": "0xf9426aeacd7f1ac2021fd9dcc27a82dd53bc9e6a70c8639c66a3e791ae685fed",
+            "kind": "uups"
+        },
+        {
+            "address": "0x5e29c34113572F6277A31A1869E63444B75e5cc1",
+            "txHash": "0xe6f9cdcd553630184b4c105740ad8f231c6b2b31d3cf64ccf5e2e40d22180e88",
+            "kind": "uups"
+        },
+        {
+            "address": "0xDd7D1029b1D7A131dd64b3c4c6bc10D7a2302853",
+            "txHash": "0xd170d505125ce9351a4787f560b32aae3774052b133d9a6f6000aff532890aa2",
+            "kind": "uups"
+        },
+        {
+            "address": "0x940CC39e36748e5E0352020B43064A42F15A14AC",
+            "txHash": "0x0cd6ce40a736353352a004e09e636dcac618ccba0db7f9c5ad129808deb57b4f",
+            "kind": "uups"
+        },
+        {
+            "address": "0x6259610591b664ea8f7527cF7FBa3e3d74622A9c",
+            "txHash": "0x2065544d6edc5991a1345ff817ecbf3df96d97cdc2d82738e8da6d8fb43b183e",
+            "kind": "uups"
+        },
+        {
+            "address": "0x49673fCB4a8952B891188A6e719b09F11E6A8Bc2",
+            "txHash": "0x6dec2622a05073d5ff30f0ea4a179843eb8522219a1f09fb5a0fb0e7a70abc91",
+            "kind": "uups"
+        }
+    ],
+    "impls": {
+        "030be8094825131825c3bcd2571fe76d14514d66032900df84e1b7d7dee2661b": {
+            "address": "0x4C6e7d89De69e3BbCa5a338dD09441B9cb6c363f",
+            "txHash": "0x054280bc50b108385404fc2de0e1e2b01cbd6f2694f19c8ff8ab7b9fe33a4231",
+            "layout": {
+                "solcVersion": "0.8.16",
+                "storage": [
+                    {
+                        "label": "_initialized",
+                        "offset": 0,
+                        "slot": "0",
+                        "type": "t_uint8",
+                        "contract": "Initializable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:63",
+                        "retypedFrom": "bool"
+                    },
+                    {
+                        "label": "_initializing",
+                        "offset": 1,
+                        "slot": "0",
+                        "type": "t_bool",
+                        "contract": "Initializable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:68"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "1",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "ContextUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/utils/ContextUpgradeable.sol:40"
+                    },
+                    {
+                        "label": "_paused",
+                        "offset": 0,
+                        "slot": "51",
+                        "type": "t_bool",
+                        "contract": "PausableUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/security/PausableUpgradeable.sol:29"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "52",
+                        "type": "t_array(t_uint256)49_storage",
+                        "contract": "PausableUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/security/PausableUpgradeable.sol:116"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "101",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "ERC165Upgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/utils/introspection/ERC165Upgradeable.sol:41"
+                    },
+                    {
+                        "label": "_roles",
+                        "offset": 0,
+                        "slot": "151",
+                        "type": "t_mapping(t_bytes32,t_struct(RoleData)23_storage)",
+                        "contract": "AccessControlUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/access/AccessControlUpgradeable.sol:57"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "152",
+                        "type": "t_array(t_uint256)49_storage",
+                        "contract": "AccessControlUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/access/AccessControlUpgradeable.sol:260"
+                    },
+                    {
+                        "label": "_owner",
+                        "offset": 0,
+                        "slot": "201",
+                        "type": "t_address",
+                        "contract": "OwnableUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:22"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "202",
+                        "type": "t_array(t_uint256)49_storage",
+                        "contract": "OwnableUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:94"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "251",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "ERC1967UpgradeUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/ERC1967/ERC1967UpgradeUpgradeable.sol:169"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "301",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "UUPSUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol:111"
+                    },
+                    {
+                        "label": "addresses",
+                        "offset": 0,
+                        "slot": "351",
+                        "type": "t_mapping(t_string_memory_ptr,t_address)",
+                        "contract": "AddressStorage",
+                        "src": "contracts/component/AddressStorage.sol:35"
+                    }
+                ],
+                "types": {
+                    "t_address": {
+                        "label": "address",
+                        "numberOfBytes": "20"
+                    },
+                    "t_array(t_uint256)49_storage": {
+                        "label": "uint256[49]",
+                        "numberOfBytes": "1568"
+                    },
+                    "t_array(t_uint256)50_storage": {
+                        "label": "uint256[50]",
+                        "numberOfBytes": "1600"
+                    },
+                    "t_bool": {
+                        "label": "bool",
+                        "numberOfBytes": "1"
+                    },
+                    "t_bytes32": {
+                        "label": "bytes32",
+                        "numberOfBytes": "32"
+                    },
+                    "t_mapping(t_address,t_bool)": {
+                        "label": "mapping(address => bool)",
+                        "numberOfBytes": "32"
+                    },
+                    "t_mapping(t_bytes32,t_struct(RoleData)23_storage)": {
+                        "label": "mapping(bytes32 => struct AccessControlUpgradeable.RoleData)",
+                        "numberOfBytes": "32"
+                    },
+                    "t_mapping(t_string_memory_ptr,t_address)": {
+                        "label": "mapping(string => address)",
+                        "numberOfBytes": "32"
+                    },
+                    "t_string_memory_ptr": {
+                        "label": "string",
+                        "numberOfBytes": "32"
+                    },
+                    "t_struct(RoleData)23_storage": {
+                        "label": "struct AccessControlUpgradeable.RoleData",
+                        "members": [
+                            {
+                                "label": "members",
+                                "type": "t_mapping(t_address,t_bool)",
+                                "offset": 0,
+                                "slot": "0"
+                            },
+                            {
+                                "label": "adminRole",
+                                "type": "t_bytes32",
+                                "offset": 0,
+                                "slot": "1"
+                            }
+                        ],
+                        "numberOfBytes": "64"
+                    },
+                    "t_uint256": {
+                        "label": "uint256",
+                        "numberOfBytes": "32"
+                    },
+                    "t_uint8": {
+                        "label": "uint8",
+                        "numberOfBytes": "1"
+                    },
+                    "t_string_storage": {
+                        "label": "string"
+                    }
+                },
+                "namespaces": {}
+            }
+        },
+        "26253047fa61fbdecab6d20d98e2ac488e8a9ede3f01e5ce8f7d76498cf538b9": {
+            "address": "0xc1858D4a0BA28b76aDb2787b7fc12A16B2f05915",
+            "txHash": "0x58ba048ff23815419a38e5824ba50a84023e9a5dd61c292f37ff9690aea8ff3c",
+            "layout": {
+                "solcVersion": "0.8.16",
+                "storage": [
+                    {
+                        "label": "_initialized",
+                        "offset": 0,
+                        "slot": "0",
+                        "type": "t_uint8",
+                        "contract": "Initializable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:63",
+                        "retypedFrom": "bool"
+                    },
+                    {
+                        "label": "_initializing",
+                        "offset": 1,
+                        "slot": "0",
+                        "type": "t_bool",
+                        "contract": "Initializable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:68"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "1",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "ContextUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/utils/ContextUpgradeable.sol:40"
+                    },
+                    {
+                        "label": "_owner",
+                        "offset": 0,
+                        "slot": "51",
+                        "type": "t_address",
+                        "contract": "OwnableUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:22"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "52",
+                        "type": "t_array(t_uint256)49_storage",
+                        "contract": "OwnableUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:94"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "101",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "ERC1967UpgradeUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/ERC1967/ERC1967UpgradeUpgradeable.sol:169"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "151",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "UUPSUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol:111"
+                    },
+                    {
+                        "label": "addressStorage",
+                        "offset": 0,
+                        "slot": "201",
+                        "type": "t_contract(AddressStorage)3525",
+                        "contract": "Component",
+                        "src": "contracts/component/Component.sol:34"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "202",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "BudgetManager",
+                        "src": "contracts/manager/BudgetManager.sol:22"
+                    }
+                ],
+                "types": {
+                    "t_address": {
+                        "label": "address",
+                        "numberOfBytes": "20"
+                    },
+                    "t_array(t_uint256)49_storage": {
+                        "label": "uint256[49]",
+                        "numberOfBytes": "1568"
+                    },
+                    "t_array(t_uint256)50_storage": {
+                        "label": "uint256[50]",
+                        "numberOfBytes": "1600"
+                    },
+                    "t_bool": {
+                        "label": "bool",
+                        "numberOfBytes": "1"
+                    },
+                    "t_contract(AddressStorage)3525": {
+                        "label": "contract AddressStorage",
+                        "numberOfBytes": "20"
+                    },
+                    "t_uint256": {
+                        "label": "uint256",
+                        "numberOfBytes": "32"
+                    },
+                    "t_uint8": {
+                        "label": "uint8",
+                        "numberOfBytes": "1"
+                    }
+                },
+                "namespaces": {}
+            }
+        },
+        "5959c178b105eb3b39311952478063e6b4ae43028c8b071c2ed2beb01689fecd": {
+            "address": "0xD3e35a410AC8E39E3B0c5B9DBDdE773B17D4b579",
+            "txHash": "0x8481236251d1b484fac6df77b7647fa66a09263c1545b2cb014917a50183d21a",
+            "layout": {
+                "solcVersion": "0.8.16",
+                "storage": [
+                    {
+                        "label": "_initialized",
+                        "offset": 0,
+                        "slot": "0",
+                        "type": "t_uint8",
+                        "contract": "Initializable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:63",
+                        "retypedFrom": "bool"
+                    },
+                    {
+                        "label": "_initializing",
+                        "offset": 1,
+                        "slot": "0",
+                        "type": "t_bool",
+                        "contract": "Initializable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:68"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "1",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "ContextUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/utils/ContextUpgradeable.sol:40"
+                    },
+                    {
+                        "label": "_owner",
+                        "offset": 0,
+                        "slot": "51",
+                        "type": "t_address",
+                        "contract": "OwnableUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:22"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "52",
+                        "type": "t_array(t_uint256)49_storage",
+                        "contract": "OwnableUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:94"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "101",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "ERC1967UpgradeUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/ERC1967/ERC1967UpgradeUpgradeable.sol:169"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "151",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "UUPSUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol:111"
+                    },
+                    {
+                        "label": "addressStorage",
+                        "offset": 0,
+                        "slot": "201",
+                        "type": "t_contract(AddressStorage)3525",
+                        "contract": "Component",
+                        "src": "contracts/component/Component.sol:34"
+                    },
+                    {
+                        "label": "_paramValues",
+                        "offset": 0,
+                        "slot": "202",
+                        "type": "t_mapping(t_string_memory_ptr,t_struct(ParamValue)9971_storage)",
+                        "contract": "ParamStorage",
+                        "src": "contracts/storage/ParamStorage.sol:19"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "203",
+                        "type": "t_array(t_uint256)49_storage",
+                        "contract": "ParamStorage",
+                        "src": "contracts/storage/ParamStorage.sol:24"
+                    }
+                ],
+                "types": {
+                    "t_address": {
+                        "label": "address",
+                        "numberOfBytes": "20"
+                    },
+                    "t_array(t_uint256)49_storage": {
+                        "label": "uint256[49]",
+                        "numberOfBytes": "1568"
+                    },
+                    "t_array(t_uint256)50_storage": {
+                        "label": "uint256[50]",
+                        "numberOfBytes": "1600"
+                    },
+                    "t_bool": {
+                        "label": "bool",
+                        "numberOfBytes": "1"
+                    },
+                    "t_contract(AddressStorage)3525": {
+                        "label": "contract AddressStorage",
+                        "numberOfBytes": "20"
+                    },
+                    "t_mapping(t_string_memory_ptr,t_struct(ParamValue)9971_storage)": {
+                        "label": "mapping(string => struct IParamStorage.ParamValue)",
+                        "numberOfBytes": "32"
+                    },
+                    "t_string_memory_ptr": {
+                        "label": "string",
+                        "numberOfBytes": "32"
+                    },
+                    "t_struct(ParamValue)9971_storage": {
+                        "label": "struct IParamStorage.ParamValue",
+                        "members": [
+                            {
+                                "label": "value",
+                                "type": "t_uint256",
+                                "offset": 0,
+                                "slot": "0"
+                            },
+                            {
+                                "label": "multiple",
+                                "type": "t_uint256",
+                                "offset": 0,
+                                "slot": "1"
+                            }
+                        ],
+                        "numberOfBytes": "64"
+                    },
+                    "t_uint256": {
+                        "label": "uint256",
+                        "numberOfBytes": "32"
+                    },
+                    "t_uint8": {
+                        "label": "uint8",
+                        "numberOfBytes": "1"
+                    },
+                    "t_string_storage": {
+                        "label": "string"
+                    }
+                },
+                "namespaces": {}
+            }
+        },
+        "3359830d52c853e15fc9d1dfa1a443d64defb0913512a391a8e807af83158c09": {
+            "address": "0x9C37dD93809f02788bdBcB7aC0Db55955EC31c9d",
+            "txHash": "0xab25dddfbd7ce2aceaec8d61f363c7ed33391e2d64d9ea19c88d43aedf9b6bc0",
+            "layout": {
+                "solcVersion": "0.8.16",
+                "storage": [
+                    {
+                        "label": "_initialized",
+                        "offset": 0,
+                        "slot": "0",
+                        "type": "t_uint8",
+                        "contract": "Initializable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:63",
+                        "retypedFrom": "bool"
+                    },
+                    {
+                        "label": "_initializing",
+                        "offset": 1,
+                        "slot": "0",
+                        "type": "t_bool",
+                        "contract": "Initializable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:68"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "1",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "ContextUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/utils/ContextUpgradeable.sol:40"
+                    },
+                    {
+                        "label": "_owner",
+                        "offset": 0,
+                        "slot": "51",
+                        "type": "t_address",
+                        "contract": "OwnableUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:22"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "52",
+                        "type": "t_array(t_uint256)49_storage",
+                        "contract": "OwnableUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:94"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "101",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "ERC1967UpgradeUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/ERC1967/ERC1967UpgradeUpgradeable.sol:169"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "151",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "UUPSUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol:111"
+                    },
+                    {
+                        "label": "addressStorage",
+                        "offset": 0,
+                        "slot": "201",
+                        "type": "t_contract(AddressStorage)3525",
+                        "contract": "Component",
+                        "src": "contracts/component/Component.sol:34"
+                    },
+                    {
+                        "label": "_participants",
+                        "offset": 0,
+                        "slot": "202",
+                        "type": "t_array(t_struct(ParticipantData)10045_storage)dyn_storage",
+                        "contract": "ParticipantStorage",
+                        "src": "contracts/storage/ParticipantStorage.sol:22"
+                    },
+                    {
+                        "label": "_indexes",
+                        "offset": 0,
+                        "slot": "203",
+                        "type": "t_mapping(t_address,t_uint256)",
+                        "contract": "ParticipantStorage",
+                        "src": "contracts/storage/ParticipantStorage.sol:26"
+                    },
+                    {
+                        "label": "_toValidatorKeys",
+                        "offset": 0,
+                        "slot": "204",
+                        "type": "t_mapping(t_address,t_bytes_storage)",
+                        "contract": "ParticipantStorage",
+                        "src": "contracts/storage/ParticipantStorage.sol:29"
+                    },
+                    {
+                        "label": "_toVoter",
+                        "offset": 0,
+                        "slot": "205",
+                        "type": "t_mapping(t_bytes_memory_ptr,t_address)",
+                        "contract": "ParticipantStorage",
+                        "src": "contracts/storage/ParticipantStorage.sol:34"
+                    },
+                    {
+                        "label": "_participantPackages",
+                        "offset": 0,
+                        "slot": "206",
+                        "type": "t_mapping(t_bytes32,t_struct(ParticipantPackage)11706_storage)",
+                        "contract": "ParticipantStorage",
+                        "src": "contracts/storage/ParticipantStorage.sol:37"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "207",
+                        "type": "t_array(t_uint256)45_storage",
+                        "contract": "ParticipantStorage",
+                        "src": "contracts/storage/ParticipantStorage.sol:41"
+                    }
+                ],
+                "types": {
+                    "t_address": {
+                        "label": "address",
+                        "numberOfBytes": "20"
+                    },
+                    "t_array(t_address)dyn_storage": {
+                        "label": "address[]",
+                        "numberOfBytes": "32"
+                    },
+                    "t_array(t_struct(ParticipantData)10045_storage)dyn_storage": {
+                        "label": "struct IParticipantStorage.ParticipantData[]",
+                        "numberOfBytes": "32"
+                    },
+                    "t_array(t_uint256)45_storage": {
+                        "label": "uint256[45]",
+                        "numberOfBytes": "1440"
+                    },
+                    "t_array(t_uint256)49_storage": {
+                        "label": "uint256[49]",
+                        "numberOfBytes": "1568"
+                    },
+                    "t_array(t_uint256)50_storage": {
+                        "label": "uint256[50]",
+                        "numberOfBytes": "1600"
+                    },
+                    "t_bool": {
+                        "label": "bool",
+                        "numberOfBytes": "1"
+                    },
+                    "t_bytes32": {
+                        "label": "bytes32",
+                        "numberOfBytes": "32"
+                    },
+                    "t_bytes_memory_ptr": {
+                        "label": "bytes",
+                        "numberOfBytes": "32"
+                    },
+                    "t_bytes_storage": {
+                        "label": "bytes",
+                        "numberOfBytes": "32"
+                    },
+                    "t_contract(AddressStorage)3525": {
+                        "label": "contract AddressStorage",
+                        "numberOfBytes": "20"
+                    },
+                    "t_mapping(t_address,t_bool)": {
+                        "label": "mapping(address => bool)",
+                        "numberOfBytes": "32"
+                    },
+                    "t_mapping(t_address,t_bytes_storage)": {
+                        "label": "mapping(address => bytes)",
+                        "numberOfBytes": "32"
+                    },
+                    "t_mapping(t_address,t_uint256)": {
+                        "label": "mapping(address => uint256)",
+                        "numberOfBytes": "32"
+                    },
+                    "t_mapping(t_bytes32,t_struct(ParticipantPackage)11706_storage)": {
+                        "label": "mapping(bytes32 => struct ParticipantStorage.ParticipantPackage)",
+                        "numberOfBytes": "32"
+                    },
+                    "t_mapping(t_bytes_memory_ptr,t_address)": {
+                        "label": "mapping(bytes => address)",
+                        "numberOfBytes": "32"
+                    },
+                    "t_struct(ParticipantData)10045_storage": {
+                        "label": "struct IParticipantStorage.ParticipantData",
+                        "members": [
+                            {
+                                "label": "voter",
+                                "type": "t_address",
+                                "offset": 0,
+                                "slot": "0"
+                            },
+                            {
+                                "label": "validatorKey",
+                                "type": "t_bytes_storage",
+                                "offset": 0,
+                                "slot": "1"
+                            }
+                        ],
+                        "numberOfBytes": "64"
+                    },
+                    "t_struct(ParticipantPackage)11706_storage": {
+                        "label": "struct ParticipantStorage.ParticipantPackage",
+                        "members": [
+                            {
+                                "label": "proposalId",
+                                "type": "t_bytes32",
+                                "offset": 0,
+                                "slot": "0"
+                            },
+                            {
+                                "label": "participants",
+                                "type": "t_array(t_address)dyn_storage",
+                                "offset": 0,
+                                "slot": "1"
+                            },
+                            {
+                                "label": "exists",
+                                "type": "t_mapping(t_address,t_bool)",
+                                "offset": 0,
+                                "slot": "2"
+                            }
+                        ],
+                        "numberOfBytes": "96"
+                    },
+                    "t_uint256": {
+                        "label": "uint256",
+                        "numberOfBytes": "32"
+                    },
+                    "t_uint8": {
+                        "label": "uint8",
+                        "numberOfBytes": "1"
+                    }
+                },
+                "namespaces": {}
+            }
+        },
+        "491e8754522caa01c01af4975077d6765443f32d25c7ecad4ebb466c1a5581e3": {
+            "address": "0xE611909Ef87062830409cf0d20e0882989Cade12",
+            "txHash": "0x2cc032a99296dc018f697bdaf65641a68ae082d6b6e8a4f1370a32a2e9860bbe",
+            "layout": {
+                "solcVersion": "0.8.16",
+                "storage": [
+                    {
+                        "label": "_initialized",
+                        "offset": 0,
+                        "slot": "0",
+                        "type": "t_uint8",
+                        "contract": "Initializable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:63",
+                        "retypedFrom": "bool"
+                    },
+                    {
+                        "label": "_initializing",
+                        "offset": 1,
+                        "slot": "0",
+                        "type": "t_bool",
+                        "contract": "Initializable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:68"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "1",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "ContextUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/utils/ContextUpgradeable.sol:40"
+                    },
+                    {
+                        "label": "_owner",
+                        "offset": 0,
+                        "slot": "51",
+                        "type": "t_address",
+                        "contract": "OwnableUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:22"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "52",
+                        "type": "t_array(t_uint256)49_storage",
+                        "contract": "OwnableUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:94"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "101",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "ERC1967UpgradeUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/ERC1967/ERC1967UpgradeUpgradeable.sol:169"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "151",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "UUPSUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol:111"
+                    },
+                    {
+                        "label": "addressStorage",
+                        "offset": 0,
+                        "slot": "201",
+                        "type": "t_contract(AddressStorage)3525",
+                        "contract": "Component",
+                        "src": "contracts/component/Component.sol:34"
+                    },
+                    {
+                        "label": "_members",
+                        "offset": 0,
+                        "slot": "202",
+                        "type": "t_array(t_address)dyn_storage",
+                        "contract": "EvaluatorStorage",
+                        "src": "contracts/storage/EvaluatorStorage.sol:23"
+                    },
+                    {
+                        "label": "_indexes",
+                        "offset": 0,
+                        "slot": "203",
+                        "type": "t_mapping(t_address,t_uint256)",
+                        "contract": "EvaluatorStorage",
+                        "src": "contracts/storage/EvaluatorStorage.sol:26"
+                    },
+                    {
+                        "label": "_memberPackage",
+                        "offset": 0,
+                        "slot": "204",
+                        "type": "t_mapping(t_bytes32,t_struct(MemberPackage)8762_storage)",
+                        "contract": "EvaluatorStorage",
+                        "src": "contracts/storage/EvaluatorStorage.sol:29"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "205",
+                        "type": "t_array(t_uint256)45_storage",
+                        "contract": "EvaluatorStorage",
+                        "src": "contracts/storage/EvaluatorStorage.sol:34"
+                    }
+                ],
+                "types": {
+                    "t_address": {
+                        "label": "address",
+                        "numberOfBytes": "20"
+                    },
+                    "t_array(t_address)dyn_storage": {
+                        "label": "address[]",
+                        "numberOfBytes": "32"
+                    },
+                    "t_array(t_uint256)45_storage": {
+                        "label": "uint256[45]",
+                        "numberOfBytes": "1440"
+                    },
+                    "t_array(t_uint256)49_storage": {
+                        "label": "uint256[49]",
+                        "numberOfBytes": "1568"
+                    },
+                    "t_array(t_uint256)50_storage": {
+                        "label": "uint256[50]",
+                        "numberOfBytes": "1600"
+                    },
+                    "t_bool": {
+                        "label": "bool",
+                        "numberOfBytes": "1"
+                    },
+                    "t_bytes32": {
+                        "label": "bytes32",
+                        "numberOfBytes": "32"
+                    },
+                    "t_contract(AddressStorage)3525": {
+                        "label": "contract AddressStorage",
+                        "numberOfBytes": "20"
+                    },
+                    "t_mapping(t_address,t_bool)": {
+                        "label": "mapping(address => bool)",
+                        "numberOfBytes": "32"
+                    },
+                    "t_mapping(t_address,t_uint256)": {
+                        "label": "mapping(address => uint256)",
+                        "numberOfBytes": "32"
+                    },
+                    "t_mapping(t_bytes32,t_struct(MemberPackage)8762_storage)": {
+                        "label": "mapping(bytes32 => struct EvaluatorStorage.MemberPackage)",
+                        "numberOfBytes": "32"
+                    },
+                    "t_struct(MemberPackage)8762_storage": {
+                        "label": "struct EvaluatorStorage.MemberPackage",
+                        "members": [
+                            {
+                                "label": "proposalId",
+                                "type": "t_bytes32",
+                                "offset": 0,
+                                "slot": "0"
+                            },
+                            {
+                                "label": "members",
+                                "type": "t_array(t_address)dyn_storage",
+                                "offset": 0,
+                                "slot": "1"
+                            },
+                            {
+                                "label": "exists",
+                                "type": "t_mapping(t_address,t_bool)",
+                                "offset": 0,
+                                "slot": "2"
+                            }
+                        ],
+                        "numberOfBytes": "96"
+                    },
+                    "t_uint256": {
+                        "label": "uint256",
+                        "numberOfBytes": "32"
+                    },
+                    "t_uint8": {
+                        "label": "uint8",
+                        "numberOfBytes": "1"
+                    }
+                },
+                "namespaces": {}
+            }
+        },
+        "7f91e403df552b78a77fcee3ad5665d2b32b831638fe3138dfa7bce8e8a8328c": {
+            "address": "0xF23C6e8Eec7D62a7BB277e828b06ab08AFca34CE",
+            "txHash": "0xb49274916d2ae4bafa7f5f4f89fa51f0e5b88ee26df413bd44f6b00f66175e6e",
+            "layout": {
+                "solcVersion": "0.8.16",
+                "storage": [
+                    {
+                        "label": "_initialized",
+                        "offset": 0,
+                        "slot": "0",
+                        "type": "t_uint8",
+                        "contract": "Initializable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:63",
+                        "retypedFrom": "bool"
+                    },
+                    {
+                        "label": "_initializing",
+                        "offset": 1,
+                        "slot": "0",
+                        "type": "t_bool",
+                        "contract": "Initializable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:68"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "1",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "ContextUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/utils/ContextUpgradeable.sol:40"
+                    },
+                    {
+                        "label": "_owner",
+                        "offset": 0,
+                        "slot": "51",
+                        "type": "t_address",
+                        "contract": "OwnableUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:22"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "52",
+                        "type": "t_array(t_uint256)49_storage",
+                        "contract": "OwnableUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:94"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "101",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "ERC1967UpgradeUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/ERC1967/ERC1967UpgradeUpgradeable.sol:169"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "151",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "UUPSUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol:111"
+                    },
+                    {
+                        "label": "addressStorage",
+                        "offset": 0,
+                        "slot": "201",
+                        "type": "t_contract(AddressStorage)3525",
+                        "contract": "Component",
+                        "src": "contracts/component/Component.sol:34"
+                    },
+                    {
+                        "label": "_keys",
+                        "offset": 0,
+                        "slot": "202",
+                        "type": "t_array(t_bytes32)dyn_storage",
+                        "contract": "ProposalStorage",
+                        "src": "contracts/storage/ProposalStorage.sol:23"
+                    },
+                    {
+                        "label": "_proposals",
+                        "offset": 0,
+                        "slot": "203",
+                        "type": "t_mapping(t_bytes32,t_struct(ProposalData)10301_storage)",
+                        "contract": "ProposalStorage",
+                        "src": "contracts/storage/ProposalStorage.sol:25"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "204",
+                        "type": "t_array(t_uint256)48_storage",
+                        "contract": "ProposalStorage",
+                        "src": "contracts/storage/ProposalStorage.sol:29"
+                    },
+                    {
+                        "label": "minAssessmentDays",
+                        "offset": 0,
+                        "slot": "252",
+                        "type": "t_uint256",
+                        "contract": "ProposalStorage",
+                        "src": "contracts/storage/ProposalStorage.sol:30"
+                    },
+                    {
+                        "label": "maxAssessmentDays",
+                        "offset": 0,
+                        "slot": "253",
+                        "type": "t_uint256",
+                        "contract": "ProposalStorage",
+                        "src": "contracts/storage/ProposalStorage.sol:31"
+                    },
+                    {
+                        "label": "minVoteDays",
+                        "offset": 0,
+                        "slot": "254",
+                        "type": "t_uint256",
+                        "contract": "ProposalStorage",
+                        "src": "contracts/storage/ProposalStorage.sol:34"
+                    },
+                    {
+                        "label": "maxVoteDays",
+                        "offset": 0,
+                        "slot": "255",
+                        "type": "t_uint256",
+                        "contract": "ProposalStorage",
+                        "src": "contracts/storage/ProposalStorage.sol:35"
+                    },
+                    {
+                        "label": "units",
+                        "offset": 0,
+                        "slot": "256",
+                        "type": "t_uint256",
+                        "contract": "ProposalStorage",
+                        "src": "contracts/storage/ProposalStorage.sol:35"
+                    }
+                ],
+                "types": {
+                    "t_address": {
+                        "label": "address",
+                        "numberOfBytes": "20"
+                    },
+                    "t_array(t_bytes32)dyn_storage": {
+                        "label": "bytes32[]",
+                        "numberOfBytes": "32"
+                    },
+                    "t_array(t_struct(SystemProposalParam)10226_storage)dyn_storage": {
+                        "label": "struct IProposalStorage.SystemProposalParam[]",
+                        "numberOfBytes": "32"
+                    },
+                    "t_array(t_uint256)48_storage": {
+                        "label": "uint256[48]",
+                        "numberOfBytes": "1536"
+                    },
+                    "t_array(t_uint256)49_storage": {
+                        "label": "uint256[49]",
+                        "numberOfBytes": "1568"
+                    },
+                    "t_array(t_uint256)50_storage": {
+                        "label": "uint256[50]",
+                        "numberOfBytes": "1600"
+                    },
+                    "t_bool": {
+                        "label": "bool",
+                        "numberOfBytes": "1"
+                    },
+                    "t_bytes32": {
+                        "label": "bytes32",
+                        "numberOfBytes": "32"
+                    },
+                    "t_contract(AddressStorage)3525": {
+                        "label": "contract AddressStorage",
+                        "numberOfBytes": "20"
+                    },
+                    "t_enum(AssessmentResult)10204": {
+                        "label": "enum IProposalStorage.AssessmentResult",
+                        "members": ["NONE", "APPROVED", "REJECTED"],
+                        "numberOfBytes": "1"
+                    },
+                    "t_enum(ExecutionStates)10213": {
+                        "label": "enum IProposalStorage.ExecutionStates",
+                        "members": ["NONE", "IN_PROCESS", "FINISHED"],
+                        "numberOfBytes": "1"
+                    },
+                    "t_enum(ProposalPeriod)10200": {
+                        "label": "enum IProposalStorage.ProposalPeriod",
+                        "members": ["NONE", "ASSESSMENT", "VOTE", "EXECUTION", "FINISHED"],
+                        "numberOfBytes": "1"
+                    },
+                    "t_enum(ProposalStates)10194": {
+                        "label": "enum IProposalStorage.ProposalStates",
+                        "members": ["NONE", "OPENED", "CLOSED"],
+                        "numberOfBytes": "1"
+                    },
+                    "t_enum(ProposalType)10216": {
+                        "label": "enum IProposalStorage.ProposalType",
+                        "members": ["SYSTEM", "FUND"],
+                        "numberOfBytes": "1"
+                    },
+                    "t_enum(SystemProposalType)10219": {
+                        "label": "enum IProposalStorage.SystemProposalType",
+                        "members": ["NORMAL", "PARAMETER"],
+                        "numberOfBytes": "1"
+                    },
+                    "t_enum(VoteResult)10209": {
+                        "label": "enum IProposalStorage.VoteResult",
+                        "members": ["NONE", "APPROVED", "REJECTED", "INVALID_QUORUM"],
+                        "numberOfBytes": "1"
+                    },
+                    "t_mapping(t_bytes32,t_struct(ProposalData)10301_storage)": {
+                        "label": "mapping(bytes32 => struct IProposalStorage.ProposalData)",
+                        "numberOfBytes": "32"
+                    },
+                    "t_string_storage": {
+                        "label": "string",
+                        "numberOfBytes": "32"
+                    },
+                    "t_struct(ProposalData)10301_storage": {
+                        "label": "struct IProposalStorage.ProposalData",
+                        "members": [
+                            {
+                                "label": "proposalType",
+                                "type": "t_enum(ProposalType)10216",
+                                "offset": 0,
+                                "slot": "0"
+                            },
+                            {
+                                "label": "title",
+                                "type": "t_string_storage",
+                                "offset": 0,
+                                "slot": "1"
+                            },
+                            {
+                                "label": "description",
+                                "type": "t_string_storage",
+                                "offset": 0,
+                                "slot": "2"
+                            },
+                            {
+                                "label": "proposer",
+                                "type": "t_address",
+                                "offset": 0,
+                                "slot": "3"
+                            },
+                            {
+                                "label": "proposalId",
+                                "type": "t_bytes32",
+                                "offset": 0,
+                                "slot": "4"
+                            },
+                            {
+                                "label": "fundAmount",
+                                "type": "t_uint256",
+                                "offset": 0,
+                                "slot": "5"
+                            },
+                            {
+                                "label": "documentId",
+                                "type": "t_bytes32",
+                                "offset": 0,
+                                "slot": "6"
+                            },
+                            {
+                                "label": "beginAssess",
+                                "type": "t_uint256",
+                                "offset": 0,
+                                "slot": "7"
+                            },
+                            {
+                                "label": "endAssess",
+                                "type": "t_uint256",
+                                "offset": 0,
+                                "slot": "8"
+                            },
+                            {
+                                "label": "beginVote",
+                                "type": "t_uint256",
+                                "offset": 0,
+                                "slot": "9"
+                            },
+                            {
+                                "label": "endVote",
+                                "type": "t_uint256",
+                                "offset": 0,
+                                "slot": "10"
+                            },
+                            {
+                                "label": "systemType",
+                                "type": "t_enum(SystemProposalType)10219",
+                                "offset": 0,
+                                "slot": "11"
+                            },
+                            {
+                                "label": "params",
+                                "type": "t_array(t_struct(SystemProposalParam)10226_storage)dyn_storage",
+                                "offset": 0,
+                                "slot": "12"
+                            },
+                            {
+                                "label": "states",
+                                "type": "t_enum(ProposalStates)10194",
+                                "offset": 0,
+                                "slot": "13"
+                            },
+                            {
+                                "label": "period",
+                                "type": "t_enum(ProposalPeriod)10200",
+                                "offset": 1,
+                                "slot": "13"
+                            },
+                            {
+                                "label": "assessmentResult",
+                                "type": "t_enum(AssessmentResult)10204",
+                                "offset": 2,
+                                "slot": "13"
+                            },
+                            {
+                                "label": "voteResult",
+                                "type": "t_enum(VoteResult)10209",
+                                "offset": 3,
+                                "slot": "13"
+                            },
+                            {
+                                "label": "executionStates",
+                                "type": "t_enum(ExecutionStates)10213",
+                                "offset": 4,
+                                "slot": "13"
+                            },
+                            {
+                                "label": "sendVoteCost",
+                                "type": "t_bool",
+                                "offset": 5,
+                                "slot": "13"
+                            }
+                        ],
+                        "numberOfBytes": "448"
+                    },
+                    "t_struct(SystemProposalParam)10226_storage": {
+                        "label": "struct IProposalStorage.SystemProposalParam",
+                        "members": [
+                            {
+                                "label": "name",
+                                "type": "t_string_storage",
+                                "offset": 0,
+                                "slot": "0"
+                            },
+                            {
+                                "label": "value",
+                                "type": "t_uint256",
+                                "offset": 0,
+                                "slot": "1"
+                            },
+                            {
+                                "label": "multiple",
+                                "type": "t_uint256",
+                                "offset": 0,
+                                "slot": "2"
+                            }
+                        ],
+                        "numberOfBytes": "96"
+                    },
+                    "t_uint256": {
+                        "label": "uint256",
+                        "numberOfBytes": "32"
+                    },
+                    "t_uint8": {
+                        "label": "uint8",
+                        "numberOfBytes": "1"
+                    }
+                },
+                "namespaces": {}
+            }
+        },
+        "1a90d265731a0f8cda768d67f5db87e0a597224d9e254c3b0cc23660d127e4fc": {
+            "address": "0xCD610c92b1e6Ba90AcC5Cf7703FbAB06EBCCD7E9",
+            "txHash": "0xfff9b7e17f6c56483598378b5e6d3e6ee2f52a5229fedcb8683d29e5a78c3586",
+            "layout": {
+                "solcVersion": "0.8.16",
+                "storage": [
+                    {
+                        "label": "_initialized",
+                        "offset": 0,
+                        "slot": "0",
+                        "type": "t_uint8",
+                        "contract": "Initializable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:63",
+                        "retypedFrom": "bool"
+                    },
+                    {
+                        "label": "_initializing",
+                        "offset": 1,
+                        "slot": "0",
+                        "type": "t_bool",
+                        "contract": "Initializable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:68"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "1",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "ContextUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/utils/ContextUpgradeable.sol:40"
+                    },
+                    {
+                        "label": "_owner",
+                        "offset": 0,
+                        "slot": "51",
+                        "type": "t_address",
+                        "contract": "OwnableUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:22"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "52",
+                        "type": "t_array(t_uint256)49_storage",
+                        "contract": "OwnableUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:94"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "101",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "ERC1967UpgradeUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/ERC1967/ERC1967UpgradeUpgradeable.sol:169"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "151",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "UUPSUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol:111"
+                    },
+                    {
+                        "label": "addressStorage",
+                        "offset": 0,
+                        "slot": "201",
+                        "type": "t_contract(AddressStorage)3525",
+                        "contract": "Component",
+                        "src": "contracts/component/Component.sol:34"
+                    },
+                    {
+                        "label": "_keys",
+                        "offset": 0,
+                        "slot": "202",
+                        "type": "t_array(t_bytes32)dyn_storage",
+                        "contract": "AssessmentStorage",
+                        "src": "contracts/storage/AssessmentStorage.sol:25"
+                    },
+                    {
+                        "label": "_assessments",
+                        "offset": 0,
+                        "slot": "203",
+                        "type": "t_mapping(t_bytes32,t_struct(AssessmentData)9713_storage)",
+                        "contract": "AssessmentStorage",
+                        "src": "contracts/storage/AssessmentStorage.sol:27"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "204",
+                        "type": "t_array(t_uint256)48_storage",
+                        "contract": "AssessmentStorage",
+                        "src": "contracts/storage/AssessmentStorage.sol:30"
+                    }
+                ],
+                "types": {
+                    "t_address": {
+                        "label": "address",
+                        "numberOfBytes": "20"
+                    },
+                    "t_array(t_address)dyn_storage": {
+                        "label": "address[]",
+                        "numberOfBytes": "32"
+                    },
+                    "t_array(t_bytes32)dyn_storage": {
+                        "label": "bytes32[]",
+                        "numberOfBytes": "32"
+                    },
+                    "t_array(t_struct(CommentData)9694_storage)dyn_storage": {
+                        "label": "struct IAssessmentStorage.CommentData[]",
+                        "numberOfBytes": "32"
+                    },
+                    "t_array(t_uint256)48_storage": {
+                        "label": "uint256[48]",
+                        "numberOfBytes": "1536"
+                    },
+                    "t_array(t_uint256)49_storage": {
+                        "label": "uint256[49]",
+                        "numberOfBytes": "1568"
+                    },
+                    "t_array(t_uint256)50_storage": {
+                        "label": "uint256[50]",
+                        "numberOfBytes": "1600"
+                    },
+                    "t_array(t_uint256)5_storage": {
+                        "label": "uint256[5]",
+                        "numberOfBytes": "160"
+                    },
+                    "t_bool": {
+                        "label": "bool",
+                        "numberOfBytes": "1"
+                    },
+                    "t_bytes32": {
+                        "label": "bytes32",
+                        "numberOfBytes": "32"
+                    },
+                    "t_contract(AddressStorage)3525": {
+                        "label": "contract AddressStorage",
+                        "numberOfBytes": "20"
+                    },
+                    "t_mapping(t_address,t_struct(ScoreData)9687_storage)": {
+                        "label": "mapping(address => struct IAssessmentStorage.ScoreData)",
+                        "numberOfBytes": "32"
+                    },
+                    "t_mapping(t_bytes32,t_struct(AssessmentData)9713_storage)": {
+                        "label": "mapping(bytes32 => struct IAssessmentStorage.AssessmentData)",
+                        "numberOfBytes": "32"
+                    },
+                    "t_string_storage": {
+                        "label": "string",
+                        "numberOfBytes": "32"
+                    },
+                    "t_struct(AssessmentData)9713_storage": {
+                        "label": "struct IAssessmentStorage.AssessmentData",
+                        "members": [
+                            {
+                                "label": "proposalId",
+                                "type": "t_bytes32",
+                                "offset": 0,
+                                "slot": "0"
+                            },
+                            {
+                                "label": "summary",
+                                "type": "t_array(t_uint256)5_storage",
+                                "offset": 0,
+                                "slot": "1"
+                            },
+                            {
+                                "label": "keys",
+                                "type": "t_array(t_address)dyn_storage",
+                                "offset": 0,
+                                "slot": "6"
+                            },
+                            {
+                                "label": "ballots",
+                                "type": "t_mapping(t_address,t_struct(ScoreData)9687_storage)",
+                                "offset": 0,
+                                "slot": "7"
+                            },
+                            {
+                                "label": "comments",
+                                "type": "t_array(t_struct(CommentData)9694_storage)dyn_storage",
+                                "offset": 0,
+                                "slot": "8"
+                            }
+                        ],
+                        "numberOfBytes": "288"
+                    },
+                    "t_struct(CommentData)9694_storage": {
+                        "label": "struct IAssessmentStorage.CommentData",
+                        "members": [
+                            {
+                                "label": "message",
+                                "type": "t_string_storage",
+                                "offset": 0,
+                                "slot": "0"
+                            },
+                            {
+                                "label": "writer",
+                                "type": "t_address",
+                                "offset": 0,
+                                "slot": "1"
+                            },
+                            {
+                                "label": "timestamp",
+                                "type": "t_uint256",
+                                "offset": 0,
+                                "slot": "2"
+                            }
+                        ],
+                        "numberOfBytes": "96"
+                    },
+                    "t_struct(ScoreData)9687_storage": {
+                        "label": "struct IAssessmentStorage.ScoreData",
+                        "members": [
+                            {
+                                "label": "evaluator",
+                                "type": "t_address",
+                                "offset": 0,
+                                "slot": "0"
+                            },
+                            {
+                                "label": "timestamp",
+                                "type": "t_uint256",
+                                "offset": 0,
+                                "slot": "1"
+                            },
+                            {
+                                "label": "items",
+                                "type": "t_array(t_uint256)5_storage",
+                                "offset": 0,
+                                "slot": "2"
+                            }
+                        ],
+                        "numberOfBytes": "224"
+                    },
+                    "t_uint256": {
+                        "label": "uint256",
+                        "numberOfBytes": "32"
+                    },
+                    "t_uint8": {
+                        "label": "uint8",
+                        "numberOfBytes": "1"
+                    }
+                },
+                "namespaces": {}
+            }
+        },
+        "81683335d9b16911511c1f49bd671140fd5dc1811fb84762e93881871ee97be1": {
+            "address": "0x63EB8E937e84bB56Fd51981AaBC629BE4889a389",
+            "txHash": "0xeae5a7fd64de5cc61668821950ec3569b42bcd31525b0666ec4830d4848dce28",
+            "layout": {
+                "solcVersion": "0.8.16",
+                "storage": [
+                    {
+                        "label": "_initialized",
+                        "offset": 0,
+                        "slot": "0",
+                        "type": "t_uint8",
+                        "contract": "Initializable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:63",
+                        "retypedFrom": "bool"
+                    },
+                    {
+                        "label": "_initializing",
+                        "offset": 1,
+                        "slot": "0",
+                        "type": "t_bool",
+                        "contract": "Initializable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:68"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "1",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "ContextUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/utils/ContextUpgradeable.sol:40"
+                    },
+                    {
+                        "label": "_owner",
+                        "offset": 0,
+                        "slot": "51",
+                        "type": "t_address",
+                        "contract": "OwnableUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:22"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "52",
+                        "type": "t_array(t_uint256)49_storage",
+                        "contract": "OwnableUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:94"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "101",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "ERC1967UpgradeUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/ERC1967/ERC1967UpgradeUpgradeable.sol:169"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "151",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "UUPSUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol:111"
+                    },
+                    {
+                        "label": "addressStorage",
+                        "offset": 0,
+                        "slot": "201",
+                        "type": "t_contract(AddressStorage)3525",
+                        "contract": "Component",
+                        "src": "contracts/component/Component.sol:34"
+                    },
+                    {
+                        "label": "_keys",
+                        "offset": 0,
+                        "slot": "202",
+                        "type": "t_array(t_bytes32)dyn_storage",
+                        "contract": "VoteStorage",
+                        "src": "contracts/storage/VoteStorage.sol:21"
+                    },
+                    {
+                        "label": "_votes",
+                        "offset": 0,
+                        "slot": "203",
+                        "type": "t_mapping(t_bytes32,t_struct(VoteData)10442_storage)",
+                        "contract": "VoteStorage",
+                        "src": "contracts/storage/VoteStorage.sol:23"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "204",
+                        "type": "t_array(t_uint256)48_storage",
+                        "contract": "VoteStorage",
+                        "src": "contracts/storage/VoteStorage.sol:26"
+                    }
+                ],
+                "types": {
+                    "t_address": {
+                        "label": "address",
+                        "numberOfBytes": "20"
+                    },
+                    "t_array(t_address)dyn_storage": {
+                        "label": "address[]",
+                        "numberOfBytes": "32"
+                    },
+                    "t_array(t_bytes32)dyn_storage": {
+                        "label": "bytes32[]",
+                        "numberOfBytes": "32"
+                    },
+                    "t_array(t_uint256)3_storage": {
+                        "label": "uint256[3]",
+                        "numberOfBytes": "96"
+                    },
+                    "t_array(t_uint256)48_storage": {
+                        "label": "uint256[48]",
+                        "numberOfBytes": "1536"
+                    },
+                    "t_array(t_uint256)49_storage": {
+                        "label": "uint256[49]",
+                        "numberOfBytes": "1568"
+                    },
+                    "t_array(t_uint256)50_storage": {
+                        "label": "uint256[50]",
+                        "numberOfBytes": "1600"
+                    },
+                    "t_bool": {
+                        "label": "bool",
+                        "numberOfBytes": "1"
+                    },
+                    "t_bytes32": {
+                        "label": "bytes32",
+                        "numberOfBytes": "32"
+                    },
+                    "t_contract(AddressStorage)3525": {
+                        "label": "contract AddressStorage",
+                        "numberOfBytes": "20"
+                    },
+                    "t_enum(Candidate)10419": {
+                        "label": "enum IVoteStorage.Candidate",
+                        "members": ["BLANK", "YES", "NO"],
+                        "numberOfBytes": "1"
+                    },
+                    "t_mapping(t_address,t_struct(BallotData)10427_storage)": {
+                        "label": "mapping(address => struct IVoteStorage.BallotData)",
+                        "numberOfBytes": "32"
+                    },
+                    "t_mapping(t_bytes32,t_struct(VoteData)10442_storage)": {
+                        "label": "mapping(bytes32 => struct IVoteStorage.VoteData)",
+                        "numberOfBytes": "32"
+                    },
+                    "t_struct(BallotData)10427_storage": {
+                        "label": "struct IVoteStorage.BallotData",
+                        "members": [
+                            {
+                                "label": "voter",
+                                "type": "t_address",
+                                "offset": 0,
+                                "slot": "0"
+                            },
+                            {
+                                "label": "timestamp",
+                                "type": "t_uint256",
+                                "offset": 0,
+                                "slot": "1"
+                            },
+                            {
+                                "label": "choice",
+                                "type": "t_enum(Candidate)10419",
+                                "offset": 0,
+                                "slot": "2"
+                            }
+                        ],
+                        "numberOfBytes": "96"
+                    },
+                    "t_struct(VoteData)10442_storage": {
+                        "label": "struct IVoteStorage.VoteData",
+                        "members": [
+                            {
+                                "label": "proposalId",
+                                "type": "t_bytes32",
+                                "offset": 0,
+                                "slot": "0"
+                            },
+                            {
+                                "label": "summary",
+                                "type": "t_array(t_uint256)3_storage",
+                                "offset": 0,
+                                "slot": "1"
+                            },
+                            {
+                                "label": "keys",
+                                "type": "t_array(t_address)dyn_storage",
+                                "offset": 0,
+                                "slot": "4"
+                            },
+                            {
+                                "label": "ballots",
+                                "type": "t_mapping(t_address,t_struct(BallotData)10427_storage)",
+                                "offset": 0,
+                                "slot": "5"
+                            }
+                        ],
+                        "numberOfBytes": "192"
+                    },
+                    "t_uint256": {
+                        "label": "uint256",
+                        "numberOfBytes": "32"
+                    },
+                    "t_uint8": {
+                        "label": "uint8",
+                        "numberOfBytes": "1"
+                    }
+                },
+                "namespaces": {}
+            }
+        },
+        "70e06ef7940d77d01ef3f967531d9302b889a50eb43daac26e1715955c1915a9": {
+            "address": "0x6d6Ec9624515be17953A99B9Bb9ADAA73F69655f",
+            "txHash": "0xb3f855c1237a9563967e01093cba874e31897fc82c0b65843294106877bd7fea",
+            "layout": {
+                "solcVersion": "0.8.16",
+                "storage": [
+                    {
+                        "label": "_initialized",
+                        "offset": 0,
+                        "slot": "0",
+                        "type": "t_uint8",
+                        "contract": "Initializable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:63",
+                        "retypedFrom": "bool"
+                    },
+                    {
+                        "label": "_initializing",
+                        "offset": 1,
+                        "slot": "0",
+                        "type": "t_bool",
+                        "contract": "Initializable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:68"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "1",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "ContextUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/utils/ContextUpgradeable.sol:40"
+                    },
+                    {
+                        "label": "_owner",
+                        "offset": 0,
+                        "slot": "51",
+                        "type": "t_address",
+                        "contract": "OwnableUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:22"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "52",
+                        "type": "t_array(t_uint256)49_storage",
+                        "contract": "OwnableUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:94"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "101",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "ERC1967UpgradeUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/ERC1967/ERC1967UpgradeUpgradeable.sol:169"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "151",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "UUPSUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol:111"
+                    },
+                    {
+                        "label": "addressStorage",
+                        "offset": 0,
+                        "slot": "201",
+                        "type": "t_contract(AddressStorage)3525",
+                        "contract": "Component",
+                        "src": "contracts/component/Component.sol:34"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "202",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "ReceptionController",
+                        "src": "contracts/controller/ReceptionController.sol:26"
+                    }
+                ],
+                "types": {
+                    "t_address": {
+                        "label": "address",
+                        "numberOfBytes": "20"
+                    },
+                    "t_array(t_uint256)49_storage": {
+                        "label": "uint256[49]",
+                        "numberOfBytes": "1568"
+                    },
+                    "t_array(t_uint256)50_storage": {
+                        "label": "uint256[50]",
+                        "numberOfBytes": "1600"
+                    },
+                    "t_bool": {
+                        "label": "bool",
+                        "numberOfBytes": "1"
+                    },
+                    "t_contract(AddressStorage)3525": {
+                        "label": "contract AddressStorage",
+                        "numberOfBytes": "20"
+                    },
+                    "t_uint256": {
+                        "label": "uint256",
+                        "numberOfBytes": "32"
+                    },
+                    "t_uint8": {
+                        "label": "uint8",
+                        "numberOfBytes": "1"
+                    }
+                },
+                "namespaces": {}
+            }
+        },
+        "c9e75338e82dbe86e4c90536b4667bb34b494391dd8d667b2313cc95ab1ff8dd": {
+            "address": "0x0fA71e586Bf36E34823cf90E54dA8DB563F35efC",
+            "txHash": "0xf016e97ae3798de0f59a49312757fc9729f8b68ab762b052b4aa93ae795f4adf",
+            "layout": {
+                "solcVersion": "0.8.16",
+                "storage": [
+                    {
+                        "label": "_initialized",
+                        "offset": 0,
+                        "slot": "0",
+                        "type": "t_uint8",
+                        "contract": "Initializable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:63",
+                        "retypedFrom": "bool"
+                    },
+                    {
+                        "label": "_initializing",
+                        "offset": 1,
+                        "slot": "0",
+                        "type": "t_bool",
+                        "contract": "Initializable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:68"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "1",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "ContextUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/utils/ContextUpgradeable.sol:40"
+                    },
+                    {
+                        "label": "_owner",
+                        "offset": 0,
+                        "slot": "51",
+                        "type": "t_address",
+                        "contract": "OwnableUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:22"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "52",
+                        "type": "t_array(t_uint256)49_storage",
+                        "contract": "OwnableUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:94"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "101",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "ERC1967UpgradeUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/ERC1967/ERC1967UpgradeUpgradeable.sol:169"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "151",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "UUPSUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol:111"
+                    },
+                    {
+                        "label": "addressStorage",
+                        "offset": 0,
+                        "slot": "201",
+                        "type": "t_contract(AddressStorage)3525",
+                        "contract": "Component",
+                        "src": "contracts/component/Component.sol:34"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "202",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "AssessmentController",
+                        "src": "contracts/controller/AssessmentController.sol:25"
+                    }
+                ],
+                "types": {
+                    "t_address": {
+                        "label": "address",
+                        "numberOfBytes": "20"
+                    },
+                    "t_array(t_uint256)49_storage": {
+                        "label": "uint256[49]",
+                        "numberOfBytes": "1568"
+                    },
+                    "t_array(t_uint256)50_storage": {
+                        "label": "uint256[50]",
+                        "numberOfBytes": "1600"
+                    },
+                    "t_bool": {
+                        "label": "bool",
+                        "numberOfBytes": "1"
+                    },
+                    "t_contract(AddressStorage)3525": {
+                        "label": "contract AddressStorage",
+                        "numberOfBytes": "20"
+                    },
+                    "t_uint256": {
+                        "label": "uint256",
+                        "numberOfBytes": "32"
+                    },
+                    "t_uint8": {
+                        "label": "uint8",
+                        "numberOfBytes": "1"
+                    }
+                },
+                "namespaces": {}
+            }
+        },
+        "b6bae5db57eecf9045b9dcc3b235386dc2e0656e48a9814947d87c9bc65dda75": {
+            "address": "0x5D3f9bC9E75b186839AE8582a19581F3A5296082",
+            "txHash": "0xe658ce14baa4b9afe1fe6af2ad0f8a832271810674f45fb8ef885d465ebe2b4b",
+            "layout": {
+                "solcVersion": "0.8.16",
+                "storage": [
+                    {
+                        "label": "_initialized",
+                        "offset": 0,
+                        "slot": "0",
+                        "type": "t_uint8",
+                        "contract": "Initializable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:63",
+                        "retypedFrom": "bool"
+                    },
+                    {
+                        "label": "_initializing",
+                        "offset": 1,
+                        "slot": "0",
+                        "type": "t_bool",
+                        "contract": "Initializable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:68"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "1",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "ContextUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/utils/ContextUpgradeable.sol:40"
+                    },
+                    {
+                        "label": "_owner",
+                        "offset": 0,
+                        "slot": "51",
+                        "type": "t_address",
+                        "contract": "OwnableUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:22"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "52",
+                        "type": "t_array(t_uint256)49_storage",
+                        "contract": "OwnableUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:94"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "101",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "ERC1967UpgradeUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/ERC1967/ERC1967UpgradeUpgradeable.sol:169"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "151",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "UUPSUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol:111"
+                    },
+                    {
+                        "label": "addressStorage",
+                        "offset": 0,
+                        "slot": "201",
+                        "type": "t_contract(AddressStorage)3525",
+                        "contract": "Component",
+                        "src": "contracts/component/Component.sol:34"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "202",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "VoteController",
+                        "src": "contracts/controller/VoteController.sol:24"
+                    }
+                ],
+                "types": {
+                    "t_address": {
+                        "label": "address",
+                        "numberOfBytes": "20"
+                    },
+                    "t_array(t_uint256)49_storage": {
+                        "label": "uint256[49]",
+                        "numberOfBytes": "1568"
+                    },
+                    "t_array(t_uint256)50_storage": {
+                        "label": "uint256[50]",
+                        "numberOfBytes": "1600"
+                    },
+                    "t_bool": {
+                        "label": "bool",
+                        "numberOfBytes": "1"
+                    },
+                    "t_contract(AddressStorage)3525": {
+                        "label": "contract AddressStorage",
+                        "numberOfBytes": "20"
+                    },
+                    "t_uint256": {
+                        "label": "uint256",
+                        "numberOfBytes": "32"
+                    },
+                    "t_uint8": {
+                        "label": "uint8",
+                        "numberOfBytes": "1"
+                    }
+                },
+                "namespaces": {}
+            }
+        },
+        "56c467a16da997f3b7e968bf4dfa52dd83e0b0673dc94a8ab5da34313aa4f950": {
+            "address": "0x38B3D714A669F7f5FE46782A17E780F6f5669213",
+            "txHash": "0x2bb9dbe0c39775fa51b63689153cabd95520407f14611d6226b8a73fc37c6468",
+            "layout": {
+                "solcVersion": "0.8.16",
+                "storage": [
+                    {
+                        "label": "_initialized",
+                        "offset": 0,
+                        "slot": "0",
+                        "type": "t_uint8",
+                        "contract": "Initializable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:63",
+                        "retypedFrom": "bool"
+                    },
+                    {
+                        "label": "_initializing",
+                        "offset": 1,
+                        "slot": "0",
+                        "type": "t_bool",
+                        "contract": "Initializable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:68"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "1",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "ContextUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/utils/ContextUpgradeable.sol:40"
+                    },
+                    {
+                        "label": "_owner",
+                        "offset": 0,
+                        "slot": "51",
+                        "type": "t_address",
+                        "contract": "OwnableUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:22"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "52",
+                        "type": "t_array(t_uint256)49_storage",
+                        "contract": "OwnableUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:94"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "101",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "ERC1967UpgradeUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/ERC1967/ERC1967UpgradeUpgradeable.sol:169"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "151",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "UUPSUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol:111"
+                    },
+                    {
+                        "label": "addressStorage",
+                        "offset": 0,
+                        "slot": "201",
+                        "type": "t_contract(AddressStorage)3525",
+                        "contract": "Component",
+                        "src": "contracts/component/Component.sol:34"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "202",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "ParticipantManager",
+                        "src": "contracts/manager/ParticipantManager.sol:20"
+                    }
+                ],
+                "types": {
+                    "t_address": {
+                        "label": "address",
+                        "numberOfBytes": "20"
+                    },
+                    "t_array(t_uint256)49_storage": {
+                        "label": "uint256[49]",
+                        "numberOfBytes": "1568"
+                    },
+                    "t_array(t_uint256)50_storage": {
+                        "label": "uint256[50]",
+                        "numberOfBytes": "1600"
+                    },
+                    "t_bool": {
+                        "label": "bool",
+                        "numberOfBytes": "1"
+                    },
+                    "t_contract(AddressStorage)3525": {
+                        "label": "contract AddressStorage",
+                        "numberOfBytes": "20"
+                    },
+                    "t_uint256": {
+                        "label": "uint256",
+                        "numberOfBytes": "32"
+                    },
+                    "t_uint8": {
+                        "label": "uint8",
+                        "numberOfBytes": "1"
+                    }
+                },
+                "namespaces": {}
+            }
+        },
+        "6d0884eef7e0b7cf4f22b39c81fe001ede95af6461b298a89fa39546ae935c28": {
+            "address": "0x116eeB85D443cD325D643155F8b0C1Fbb3D0850D",
+            "txHash": "0xeb1ddaf3a4cfde2e48c8bd62346f463068a5fe7de1a65a73b49f6dd11c937c09",
+            "layout": {
+                "solcVersion": "0.8.16",
+                "storage": [
+                    {
+                        "label": "_initialized",
+                        "offset": 0,
+                        "slot": "0",
+                        "type": "t_uint8",
+                        "contract": "Initializable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:63",
+                        "retypedFrom": "bool"
+                    },
+                    {
+                        "label": "_initializing",
+                        "offset": 1,
+                        "slot": "0",
+                        "type": "t_bool",
+                        "contract": "Initializable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:68"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "1",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "ContextUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/utils/ContextUpgradeable.sol:40"
+                    },
+                    {
+                        "label": "_owner",
+                        "offset": 0,
+                        "slot": "51",
+                        "type": "t_address",
+                        "contract": "OwnableUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:22"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "52",
+                        "type": "t_array(t_uint256)49_storage",
+                        "contract": "OwnableUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:94"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "101",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "ERC1967UpgradeUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/ERC1967/ERC1967UpgradeUpgradeable.sol:169"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "151",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "UUPSUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol:111"
+                    },
+                    {
+                        "label": "addressStorage",
+                        "offset": 0,
+                        "slot": "201",
+                        "type": "t_contract(AddressStorage)3525",
+                        "contract": "Component",
+                        "src": "contracts/component/Component.sol:34"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "202",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "ExecutionManager",
+                        "src": "contracts/manager/ExecutionManager.sol:20"
+                    }
+                ],
+                "types": {
+                    "t_address": {
+                        "label": "address",
+                        "numberOfBytes": "20"
+                    },
+                    "t_array(t_uint256)49_storage": {
+                        "label": "uint256[49]",
+                        "numberOfBytes": "1568"
+                    },
+                    "t_array(t_uint256)50_storage": {
+                        "label": "uint256[50]",
+                        "numberOfBytes": "1600"
+                    },
+                    "t_bool": {
+                        "label": "bool",
+                        "numberOfBytes": "1"
+                    },
+                    "t_contract(AddressStorage)3525": {
+                        "label": "contract AddressStorage",
+                        "numberOfBytes": "20"
+                    },
+                    "t_uint256": {
+                        "label": "uint256",
+                        "numberOfBytes": "32"
+                    },
+                    "t_uint8": {
+                        "label": "uint8",
+                        "numberOfBytes": "1"
+                    }
+                },
+                "namespaces": {}
+            }
+        },
+        "4af4fa5b5327ecd4293132c8421f6a1104ebf1b15f8034a43b18724203020fab": {
+            "address": "0xd042432FD978A0CF625624E02a79be963caD1304",
+            "txHash": "0xd09845e68e38dd7a92e748de8c0cc2459b40d40e76b96421a4d5ec54fcaee821",
+            "layout": {
+                "solcVersion": "0.8.16",
+                "storage": [
+                    {
+                        "label": "_initialized",
+                        "offset": 0,
+                        "slot": "0",
+                        "type": "t_uint8",
+                        "contract": "Initializable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:63",
+                        "retypedFrom": "bool"
+                    },
+                    {
+                        "label": "_initializing",
+                        "offset": 1,
+                        "slot": "0",
+                        "type": "t_bool",
+                        "contract": "Initializable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:68"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "1",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "ContextUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/utils/ContextUpgradeable.sol:40"
+                    },
+                    {
+                        "label": "_owner",
+                        "offset": 0,
+                        "slot": "51",
+                        "type": "t_address",
+                        "contract": "OwnableUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:22"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "52",
+                        "type": "t_array(t_uint256)49_storage",
+                        "contract": "OwnableUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:94"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "101",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "ERC1967UpgradeUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/ERC1967/ERC1967UpgradeUpgradeable.sol:169"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "151",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "UUPSUpgradeable",
+                        "src": "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol:111"
+                    },
+                    {
+                        "label": "addressStorage",
+                        "offset": 0,
+                        "slot": "201",
+                        "type": "t_contract(AddressStorage)3525",
+                        "contract": "Component",
+                        "src": "contracts/component/Component.sol:34"
+                    },
+                    {
+                        "label": "__gap",
+                        "offset": 0,
+                        "slot": "202",
+                        "type": "t_array(t_uint256)50_storage",
+                        "contract": "EvaluatorManager",
+                        "src": "contracts/manager/EvaluatorManager.sol:20"
+                    }
+                ],
+                "types": {
+                    "t_address": {
+                        "label": "address",
+                        "numberOfBytes": "20"
+                    },
+                    "t_array(t_uint256)49_storage": {
+                        "label": "uint256[49]",
+                        "numberOfBytes": "1568"
+                    },
+                    "t_array(t_uint256)50_storage": {
+                        "label": "uint256[50]",
+                        "numberOfBytes": "1600"
+                    },
+                    "t_bool": {
+                        "label": "bool",
+                        "numberOfBytes": "1"
+                    },
+                    "t_contract(AddressStorage)3525": {
+                        "label": "contract AddressStorage",
+                        "numberOfBytes": "20"
+                    },
+                    "t_uint256": {
+                        "label": "uint256",
+                        "numberOfBytes": "32"
+                    },
+                    "t_uint8": {
+                        "label": "uint8",
+                        "numberOfBytes": "1"
+                    }
+                },
+                "namespaces": {}
+            }
+        }
+    }
+}
