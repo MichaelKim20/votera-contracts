@@ -144,3 +144,4 @@ artifacts
 
 wallet/.testnet.wallet.env
 wallet/.testnet.wallet.env.enc
+/config/latest.json

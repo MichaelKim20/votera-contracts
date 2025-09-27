@@ -21,7 +21,10 @@ scheduler:
   enable: true
   items:
     - name: watch
-      enable: true
+      enable: "${ENABLE_WATCH}"
+      expression: "* */1 * * * *"
+    - name: voter
+      enable: "${ENABLE_VOTER}"
       expression: "* */1 * * * *"
 
 
@@ -31,10 +34,13 @@ scheduler:
 contracts:
   depositAddress : "${DEPOSIT_CONTRACT_ADDRESS}"
   participantAddress: "${PARTICIPANT_MANAGER_CONTRACT_ADDRESS}"
-
+  proposalStorageAddress: "${PROPOSAL_STORAGE_CONTRACT_ADDRESS}"
+  voteControllerAddress: "${VOTE_CONTROLLER_CONTRACT_ADDRESS}"
+  receptionControllerAddress: "${RECEPTION_CONTROLLER_CONTRACT_ADDRESS}"
 
 ################################################################################
 ##                             Setting options                              ##
 ################################################################################
 setting:
   CLNodeURL: "https://sync.testnet.bosagora.org"
+  voterStartBlockNumber: "${START_BLOCK_NUMBER}"

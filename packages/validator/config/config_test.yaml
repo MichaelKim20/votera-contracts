@@ -31,6 +31,9 @@ scheduler:
 contracts:
   depositAddress : "${DEPOSIT_CONTRACT_ADDRESS}"
   participantAddress: "${PARTICIPANT_MANAGER_CONTRACT_ADDRESS}"
+  proposalStorageAddress: "${PROPOSAL_STORAGE_CONTRACT_ADDRESS}"
+  voteControllerAddress: "${VOTE_CONTROLLER_CONTRACT_ADDRESS}"
+  receptionControllerAddress: "${RECEPTION_CONTROLLER_CONTRACT_ADDRESS}"
 
 
 ################################################################################
@@ -38,3 +41,4 @@ contracts:
 ################################################################################
 setting:
   CLNodeURL: "http://127.0.0.1:9990"
+  voterStartBlockNumber: "${START_BLOCK_NUMBER}"

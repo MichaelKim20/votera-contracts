@@ -13,6 +13,8 @@ import "votera-contracts/contracts/component/Component.sol";
 import "votera-contracts/contracts/controller/AssessmentController.sol";
 import "votera-contracts/contracts/controller/ReceptionController.sol";
 import "votera-contracts/contracts/controller/VoteController.sol";
+import "votera-contracts/contracts/controller/ReceptionControllerV2.sol";
+import "votera-contracts/contracts/controller/VoteControllerV2.sol";
 
 import "votera-contracts/contracts/manager/BudgetManager.sol";
 import "votera-contracts/contracts/manager/ExecutionManager.sol";

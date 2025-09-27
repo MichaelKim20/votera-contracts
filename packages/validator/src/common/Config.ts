@@ -102,43 +102,61 @@ export class ServerConfig implements IServerConfig {
 
 export class ContractsConfig implements IContractsConfig {
     public depositAddress: string;
-    public participantAddress: string;
+    public participantManagerAddress: string;
+    public proposalStorageAddress: string;
+    public voteControllerAddress: string;
+    public receptionControllerAddress: string;
 
     constructor() {
         const defaults = ContractsConfig.defaultValue();
         this.depositAddress = defaults.depositAddress;
-        this.participantAddress = defaults.participantAddress;
+        this.participantManagerAddress = defaults.participantManagerAddress;
+        this.proposalStorageAddress = defaults.proposalStorageAddress;
+        this.voteControllerAddress = defaults.voteControllerAddress;
+        this.receptionControllerAddress = defaults.receptionControllerAddress;
     }
 
     public static defaultValue(): IContractsConfig {
         return {
             depositAddress: process.env.DEPOSIT_CONTRACT_ADDRESS || "",
-            participantAddress: process.env.PARTICIPANT_MANAGER_CONTRACT_ADDRESS || "",
+            participantManagerAddress: process.env.PARTICIPANT_MANAGER_CONTRACT_ADDRESS || "",
+            proposalStorageAddress: process.env.PROPOSAL_STORAGE_CONTRACT_ADDRESS || "",
+            voteControllerAddress: process.env.VOTE_CONTROLLER_CONTRACT_ADDRESS || "",
+            receptionControllerAddress: process.env.RECEPTION_CONTROLLER_CONTRACT_ADDRESS || "",
         };
     }
 
     public readFromObject(config: IContractsConfig) {
         if (config.depositAddress !== undefined) this.depositAddress = config.depositAddress;
-        if (config.participantAddress !== undefined) this.participantAddress = config.participantAddress;
+        if (config.participantManagerAddress !== undefined)
+            this.participantManagerAddress = config.participantManagerAddress;
+        if (config.proposalStorageAddress !== undefined) this.proposalStorageAddress = config.proposalStorageAddress;
+        if (config.voteControllerAddress !== undefined) this.voteControllerAddress = config.voteControllerAddress;
+        if (config.receptionControllerAddress !== undefined)
+            this.receptionControllerAddress = config.receptionControllerAddress;
     }
 }
 
 export class SettingConfig implements ISettingConfig {
     public CLNodeURL: string;
+    public voterStartBlockNumber: string;
 
     constructor() {
         const defaults = SettingConfig.defaultValue();
         this.CLNodeURL = defaults.CLNodeURL;
+        this.voterStartBlockNumber = defaults.voterStartBlockNumber;
     }
 
     public static defaultValue(): ISettingConfig {
         return {
             CLNodeURL: process.env.CL_NODE_URL || "",
+            voterStartBlockNumber: "0",
         };
     }
 
     public readFromObject(config: ISettingConfig) {
         if (config.CLNodeURL !== undefined) this.CLNodeURL = config.CLNodeURL;
+        if (config.voterStartBlockNumber !== undefined) this.voterStartBlockNumber = config.voterStartBlockNumber;
     }
 }
 
@@ -189,7 +207,14 @@ export class SchedulerConfig implements ISchedulerConfig {
         this.items = [];
         if (config === undefined) return;
         if (config.enable !== undefined) this.enable = config.enable.toString().toLowerCase() === "true";
-        if (config.items !== undefined) this.items = config.items;
+        if (config.items !== undefined)
+            this.items = config.items.map((m) => {
+                return {
+                    name: m.name,
+                    enable: m.enable.toString().toLowerCase() === "true",
+                    expression: m.expression,
+                };
+            });
     }
 
     public getScheduler(name: string): ISchedulerItemConfig | undefined {
@@ -220,11 +245,15 @@ export interface ISchedulerConfig {
 
 export interface IContractsConfig {
     depositAddress: string;
-    participantAddress: string;
+    participantManagerAddress: string;
+    proposalStorageAddress: string;
+    voteControllerAddress: string;
+    receptionControllerAddress: string;
 }
 
 export interface ISettingConfig {
     CLNodeURL: string;
+    voterStartBlockNumber: string;
 }
 
 export interface IConfig {

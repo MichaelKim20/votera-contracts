@@ -4,6 +4,7 @@ import { ContractManager } from "./contract/ContractManager";
 import { DefaultServer } from "./DefaultServer";
 import { Scheduler } from "./scheduler/Scheduler";
 import { WatchScheduler } from "./scheduler/WatchScheduler";
+import { VoterScheduler } from "./scheduler/VoterScheduler";
 
 let server: DefaultServer;
 
@@ -20,9 +21,13 @@ async function main() {
 
     const schedulers: Scheduler[] = [];
     if (config.scheduler.enable) {
-        const scheduler = config.scheduler.getScheduler("watch");
+        let scheduler = config.scheduler.getScheduler("watch");
         if (scheduler && scheduler.enable) {
             schedulers.push(new WatchScheduler(scheduler.expression));
+        }
+        scheduler = config.scheduler.getScheduler("voter");
+        if (scheduler && scheduler.enable) {
+            schedulers.push(new VoterScheduler(scheduler.expression));
         }
     }
 
